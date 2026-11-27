@@ -1006,6 +1006,7 @@
             <div>
               <label class="form-label">1. Veri Tablosu (Zirve SQL)</label>
               <select class="form-select" id="wizTable" onchange="onWizardTableChange()">
+                <option value="capraz_cari_risk">🔗 ÇAPRAZ BİRLEŞİK: Cari + Çek + Fatura + Sipariş (Master)</option>
                 <option value="cek_senet">📑 CEKSENET (Çek & Senet Portföyü)</option>
                 <option value="alacaklar">↙️ CARI (120 Müşteri Alacakları)</option>
                 <option value="borclar">↗️ CARI (320 Tedarikçi Borçları)</option>
@@ -1068,10 +1069,56 @@
           <!-- Satır 4: Sütun (Kolon) Seçici -->
           <div id="wizColumnsWrapper" style="margin-top:6px;">
             <div style="display:flex; align-items:center; justify-content:space-between;">
-              <label class="form-label">8. Raporda Gösterilecek Sütunlar (Dokunarak Aç/Kapat):</label>
-              <button class="section-link" style="font-size:10px;" onclick="selectAllWizardColumns()">Tüm Sütunları Aç</button>
+              <label class="form-label">8. SQL'den Çekilecek Değerler / Sütunlar (İstediğiniz Değerleri Seçin):</label>
+              <button class="section-link" style="font-size:10px;" onclick="selectAllWizardColumns()">Tüm Değerleri Aç</button>
             </div>
             <div class="col-checks" id="wizColumnsContainer"></div>
+          </div>
+
+          <!-- Satır 5: SERBEST KOŞUL / FİLTRE KURALI OLUŞTURUCU (+ Koşul Ekle) -->
+          <div style="margin-top:10px; padding-top:9px; border-top:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label class="form-label" style="margin:0; color:#6ee7b7;">9. Serbest SQL Koşul / Filtre Kuralları (Dilediğiniz Değer İçin Kural Yazın):</label>
+              <button class="section-link" style="font-size:10.5px; color:#34d399;" onclick="addCustomRule()">➕ Yeni Koşul Ekle</button>
+            </div>
+            <div id="customRulesContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+
+          <!-- Satır 6: ÖZEL HESAPLAMA & FORMÜL SÜTUNU EKLEME (+ Formül Sütunu) -->
+          <div style="margin-top:10px; padding-top:9px; border-top:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label class="form-label" style="margin:0; color:#fcd34d;">10. Özel Hesaplama / Formül Sütunu Tasarla (İki SQL Değerini İşleme Sok):</label>
+              <button class="section-link" style="font-size:10.5px; color:#fcd34d;" onclick="toggleFormulaBuilder()">🧮 Formül Sütunu Ekle</button>
+            </div>
+            <div id="formulaBuilderBox" style="display:none; background:rgba(11,17,32,0.85); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px;">
+              <div class="studio-grid-2">
+                <div>
+                  <label class="form-label">Yeni Sütun Başlığı</label>
+                  <input type="text" class="form-input" id="fmlTitle" value="Özel Hesap" placeholder="Örn: Net Risk / Kâr" />
+                </div>
+                <div>
+                  <label class="form-label">İşlem (+, -, *, /, %)</label>
+                  <select class="form-select" id="fmlOp">
+                    <option value="+">➕ Topla (Değer 1 + Değer 2)</option>
+                    <option value="-">➖ Çıkar (Değer 1 - Değer 2)</option>
+                    <option value="*">✖️ Çarp (Değer 1 × Değer 2)</option>
+                    <option value="PCT">📊 Oran % (Değer 1 / Değer 2 × 100)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">1. SQL Değeri</label>
+                  <select class="form-select" id="fmlField1"></select>
+                </div>
+                <div>
+                  <label class="form-label">2. SQL Değeri</label>
+                  <select class="form-select" id="fmlField2"></select>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-primary" style="padding:8px; font-size:11.5px;" onclick="applyCustomFormula()">✅ Formül Sütununu Rapora Ekle</button>
+                <button class="btn-secondary" style="width:auto; padding:8px 12px;" onclick="clearCustomFormula()">Kaldır</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1224,8 +1271,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "3.0.0";
-    const APP_BUILD = 300;
+    const APP_VERSION = "3.1.0";
+    const APP_BUILD = 310;
 
     // 1. ZİRVE ÇOKLU FİRMA LİSTESİ
     const ZIRVE_COMPANIES = [
@@ -1236,8 +1283,47 @@
       { id: "KUZEY", kisa_kod: "KUZEYGIDA", unvan: "Kuzey Yıldızı Gıda & Ambalaj Paz. Ltd. Şti.", vergi_no: "5940328811", sektor: "Toptan Gıda & Ambalaj", db_prefix: "ZRV_KUZEY" }
     ];
 
-    // 2. ZİRVE 12 TABLO KATALOĞU, DURUM FİLTRELERİ, GRUPLAMA (PİVOT) SEÇENEKLERİ VE SÜTUN ŞEMALARI
+    // 2. ZİRVE 12 TABLO KATALOĞU + ÇAPRAZ BİRLEŞİK MASTER TABLO
     const ZIRVE_CATALOG = [
+      {
+        id: "capraz_cari_risk",
+        table_name: "CARI + CEKSENET + FATURA + SIPARIS (JOIN)",
+        title: "Çapraz Birleşik Master Rapor (Cari+Çek+Fatura+Sipariş)",
+        category: "Çapraz SQL",
+        icon: "🔗",
+        color: "purple",
+        statuses: [
+          { val: "ALL", label: "Tüm Müşteriler (Birleşik Çapraz Veri)" },
+          { val: "GECIKMIS", label: "🚨 Vadesi Geçmiş Riski Olanlar" }
+        ],
+        groupBys: [
+          { val: "NONE", label: "📄 Detaylı Çapraz Müşteri Tablosu" },
+          { val: "sehir", label: "📍 Şehre Göre Toplam Risk & Çek & Sipariş" },
+          { val: "grup", label: "🏷️ Müşteri Grubuna Göre Çapraz Özet" }
+        ],
+        columnsDef: [
+          { key: "cari_kod", label: "Cari Kod", default: true },
+          { key: "unvan", label: "Müşteri Ünvanı", default: true },
+          { key: "sehir", label: "Şehir", default: false },
+          { key: "grup", label: "Grup", default: false },
+          { key: "bakiye_fmt", label: "Açık Cari Bakiye", default: true, rawKey: "bakiye" },
+          { key: "tahsilde_cek_fmt", label: "Tahsildeki Çeki", default: true, rawKey: "tahsilde_cek" },
+          { key: "kasadaki_cek_fmt", label: "Kasadaki Çeki", default: false, rawKey: "kasadaki_cek" },
+          { key: "acik_siparis_fmt", label: "Bekleyen Siparişi", default: true, rawKey: "acik_siparis" },
+          { key: "son_fatura_fmt", label: "Son Fatura Cirosu", default: false, rawKey: "son_fatura" },
+          { key: "toplam_risk_fmt", label: "Toplam Risk (Cari+Çek+Sipariş)", default: true, isAmount: true, rawKey: "toplam_risk" }
+        ],
+        numericFields: [
+          { key: "bakiye", label: "Açık Cari Bakiye" },
+          { key: "tahsilde_cek", label: "Tahsildeki Çek Tutarı" },
+          { key: "kasadaki_cek", label: "Kasadaki Çek Tutarı" },
+          { key: "acik_siparis", label: "Bekleyen Sipariş Tutarı" },
+          { key: "son_fatura", label: "Son Fatura Tutarı" },
+          { key: "toplam_risk", label: "Toplam Risk" },
+          { key: "toplam_borc", label: "Toplam Borç Hareketi" },
+          { key: "toplam_alacak", label: "Toplam Alacak Hareketi" }
+        ]
+      },
       {
         id: "cek_senet",
         table_name: "CEKSENET / CEKSENETHAR",
@@ -1682,6 +1768,112 @@
     let LAST_AI_REPORT = null;
     let ACTIVE_WIZ_COLUMNS = [];
     let TABLE_COL_SORT = { colIndex: -1, asc: false };
+    let CUSTOM_RULES = [];
+    let CUSTOM_FORMULA = null;
+
+    // Tablodaki Tüm Alanları (Filtre ve Formül İçin) Döndürür
+    function getAvailableFieldsForTable(tblId) {
+      const sample = (STATE[tblId] || [])[0] || {};
+      const cat = ZIRVE_CATALOG.find(t => t.id === tblId) || ZIRVE_CATALOG[0];
+      const fields = [];
+      (cat.columnsDef || []).forEach(c => {
+        const rawK = c.rawKey || c.key.replace("_fmt", "").replace("_tr", "_iso");
+        const actualKey = (rawK in sample) ? rawK : c.key;
+        const isNum = typeof sample[actualKey] === "number" || c.isAmount;
+        fields.push({ key: actualKey, displayKey: c.key, label: c.label, isNumeric: isNum });
+      });
+      // Tabloda olup columnsDef'te olmayan ekstra sayısal/metin alanları da ekle
+      Object.keys(sample).forEach(k => {
+        if (!k.endsWith("_fmt") && !fields.some(f => f.key === k)) {
+          fields.push({ key: k, displayKey: k, label: k.toUpperCase(), isNumeric: typeof sample[k] === "number" });
+        }
+      });
+      return fields;
+    }
+
+    function addCustomRule() {
+      const tblId = document.getElementById("wizTable").value;
+      const fields = getAvailableFieldsForTable(tblId);
+      const firstField = fields[0]?.key || "tutar";
+      CUSTOM_RULES.push({ field: firstField, op: "CONTAINS", val: "" });
+      renderCustomRules();
+    }
+
+    function removeCustomRule(idx) {
+      CUSTOM_RULES.splice(idx, 1);
+      renderCustomRules();
+      executeWizardReport();
+    }
+
+    function updateCustomRule(idx, prop, val) {
+      if (!CUSTOM_RULES[idx]) return;
+      CUSTOM_RULES[idx][prop] = val;
+      executeWizardReport();
+    }
+
+    function renderCustomRules() {
+      const container = document.getElementById("customRulesContainer");
+      if (!container) return;
+      const tblId = document.getElementById("wizTable").value;
+      const fields = getAvailableFieldsForTable(tblId);
+
+      if (!CUSTOM_RULES.length) {
+        container.innerHTML = `<div style="font-size:10.5px; color:var(--text-muted);">Henüz özel kural eklenmedi. SQL'deki herhangi bir değere göre filtrelemek için <strong>➕ Yeni Koşul Ekle</strong>'ye dokunun.</div>`;
+        return;
+      }
+
+      container.innerHTML = CUSTOM_RULES.map((rule, idx) => `
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr 1.1fr auto; gap:5px; align-items:center; background:rgba(11,17,32,0.75); padding:6px; border-radius:8px; border:1px solid var(--border);">
+          <select class="form-select" style="padding:6px; font-size:11px;" onchange="updateCustomRule(${idx}, 'field', this.value)">
+            ${fields.map(f => `<option value="${f.key}" ${f.key === rule.field ? 'selected' : ''}>${f.label}</option>`).join("")}
+          </select>
+          <select class="form-select" style="padding:6px; font-size:11px;" onchange="updateCustomRule(${idx}, 'op', this.value)">
+            <option value="CONTAINS" ${rule.op === 'CONTAINS' ? 'selected' : ''}>İçerir</option>
+            <option value="EQ" ${rule.op === 'EQ' ? 'selected' : ''}>Eşittir (=)</option>
+            <option value="GTE" ${rule.op === 'GTE' ? 'selected' : ''}>Büyük Eşit (≥)</option>
+            <option value="LTE" ${rule.op === 'LTE' ? 'selected' : ''}>Küçük Eşit (≤)</option>
+            <option value="NEQ" ${rule.op === 'NEQ' ? 'selected' : ''}>Farklıdır (≠)</option>
+          </select>
+          <input type="text" class="form-input" style="padding:6px; font-size:11px;" value="${rule.val}" placeholder="Değer yaz..." oninput="updateCustomRule(${idx}, 'val', this.value)" />
+          <button class="close-btn" style="width:26px; height:26px; font-size:11px;" onclick="removeCustomRule(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function toggleFormulaBuilder() {
+      const box = document.getElementById("formulaBuilderBox");
+      const isHidden = box.style.display === "none";
+      box.style.display = isHidden ? "block" : "none";
+      if (isHidden) populateFormulaFields();
+    }
+
+    function populateFormulaFields() {
+      const tblId = document.getElementById("wizTable").value;
+      const numFields = getAvailableFieldsForTable(tblId).filter(f => f.isNumeric);
+      const s1 = document.getElementById("fmlField1");
+      const s2 = document.getElementById("fmlField2");
+      if (!s1 || !s2) return;
+      const opts = numFields.map(f => `<option value="${f.key}">${f.label}</option>`).join("");
+      s1.innerHTML = opts;
+      s2.innerHTML = opts;
+      if (numFields.length > 1) s2.selectedIndex = 1;
+    }
+
+    function applyCustomFormula() {
+      const title = (document.getElementById("fmlTitle").value || "Özel Hesap").trim();
+      const op = document.getElementById("fmlOp").value;
+      const f1 = document.getElementById("fmlField1").value;
+      const f2 = document.getElementById("fmlField2").value;
+      if (!f1 || !f2) return;
+      CUSTOM_FORMULA = { title, op, f1, f2 };
+      executeWizardReport(true);
+    }
+
+    function clearCustomFormula() {
+      CUSTOM_FORMULA = null;
+      document.getElementById("formulaBuilderBox").style.display = "none";
+      executeWizardReport();
+    }
 
     function sortReportByColumn(colIdx) {
       if (!LAST_AI_REPORT || !LAST_AI_REPORT.rows?.length) return;
@@ -1825,6 +2017,36 @@
         nakit_fmt: fmtTL(r.nakit)
       }));
 
+      // Çapraz Birleşik Tablo: CARI + CEKSENET + SIPARIS + FATURA JOIN
+      const capraz_cari_risk = alacaklar.map(c => {
+        const tahsilde_cek = cek_senet
+          .filter(ck => ck.durum_kod === "TAHSILDE" && ck.cari.toLowerCase().includes(c.unvan.split(" ")[0].toLowerCase()))
+          .reduce((a, b) => a + b.tutar, 0);
+        const kasadaki_cek = cek_senet
+          .filter(ck => ck.durum_kod === "PORTFOYDE" && ck.cari.toLowerCase().includes(c.unvan.split(" ")[0].toLowerCase()))
+          .reduce((a, b) => a + b.tutar, 0);
+        const acik_siparis = siparisler
+          .filter(sp => sp.cari.toLowerCase().includes(c.unvan.split(" ")[0].toLowerCase()))
+          .reduce((a, b) => a + b.tutar, 0);
+        const son_fatura = satis_faturalari
+          .filter(ft => ft.cari.toLowerCase().includes(c.unvan.split(" ")[0].toLowerCase()))
+          .reduce((a, b) => a + b.toplam, 0);
+        const toplam_risk = c.bakiye + tahsilde_cek + kasadaki_cek + acik_siparis;
+        return {
+          ...c,
+          tahsilde_cek,
+          tahsilde_cek_fmt: fmtTL(tahsilde_cek),
+          kasadaki_cek,
+          kasadaki_cek_fmt: fmtTL(kasadaki_cek),
+          acik_siparis,
+          acik_siparis_fmt: fmtTL(acik_siparis),
+          son_fatura,
+          son_fatura_fmt: fmtTL(son_fatura),
+          toplam_risk,
+          toplam_risk_fmt: fmtTL(toplam_risk)
+        };
+      });
+
       STATE = {
         meta: {
           firma_adi: comp.unvan,
@@ -1846,7 +2068,7 @@
           toplam_kasa_banka: kasa_banka.reduce((a, b) => a + b.bakiye, 0)
         },
         alacaklar, borclar, cek_senet, krediler, stoklar, kasa_banka,
-        satis_faturalari, alis_giderler, siparisler, irsaliyeler, kdv_mizan, personel_bordro, konsolide
+        satis_faturalari, alis_giderler, siparisler, irsaliyeler, kdv_mizan, personel_bordro, konsolide, capraz_cari_risk
       };
     }
 
@@ -1865,6 +2087,10 @@
 
       // Varsayılan sütunları yükle
       ACTIVE_WIZ_COLUMNS = (cat.columnsDef || []).filter(c => c.default).map(c => c.key);
+      CUSTOM_RULES = [];
+      CUSTOM_FORMULA = null;
+      renderCustomRules();
+      populateFormulaFields();
       renderWizardColumns(cat);
 
       executeWizardReport();
@@ -2101,6 +2327,40 @@
         rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(keyword));
       }
 
+      // 4.5) Kullanıcının Eklediği Serbest SQL Koşul Kuralları (CUSTOM_RULES)
+      CUSTOM_RULES.forEach(rule => {
+        const rv = String(rule.val ?? "").trim();
+        if (!rv) return;
+        rows = rows.filter(r => {
+          const cellVal = r[rule.field];
+          const numCell = Number(String(cellVal ?? "").replace(/[^\d.-]/g, ""));
+          const numTarget = Number(rv.replace(/[^\d.-]/g, ""));
+          if (rule.op === "GTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell >= numTarget;
+          if (rule.op === "LTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell <= numTarget;
+          if (rule.op === "EQ") {
+            if (!isNaN(numCell) && !isNaN(numTarget) && rv !== "") return numCell === numTarget;
+            return String(cellVal ?? "").toLowerCase() === rv.toLowerCase();
+          }
+          if (rule.op === "NEQ") return String(cellVal ?? "").toLowerCase() !== rv.toLowerCase();
+          return String(cellVal ?? "").toLowerCase().includes(rv.toLowerCase());
+        });
+      });
+
+      // 4.8) Kullanıcının Tanımladığı Özel Hesaplama / Formül Sütunu (CUSTOM_FORMULA)
+      if (CUSTOM_FORMULA) {
+        rows = rows.map(r => {
+          const v1 = Number(r[CUSTOM_FORMULA.f1] || 0);
+          const v2 = Number(r[CUSTOM_FORMULA.f2] || 0);
+          let res = 0;
+          let fmt = "";
+          if (CUSTOM_FORMULA.op === "+") { res = v1 + v2; fmt = fmtTL(res); }
+          else if (CUSTOM_FORMULA.op === "-") { res = v1 - v2; fmt = fmtTL(res); }
+          else if (CUSTOM_FORMULA.op === "*") { res = v1 * v2; fmt = fmtTL(res); }
+          else if (CUSTOM_FORMULA.op === "PCT") { res = v2 !== 0 ? Math.round((v1 / v2) * 100) : 0; fmt = `%${res}`; }
+          return { ...r, _custom_fml_val: res, _custom_fml_fmt: fmt };
+        });
+      }
+
       // 5) Sıralama
       if (sortVal === "TUTAR_DESC") rows.sort((a, b) => getRowAmount(b) - getRowAmount(a));
       else if (sortVal === "TUTAR_ASC") rows.sort((a, b) => getRowAmount(a) - getRowAmount(b));
@@ -2154,7 +2414,14 @@
         generatedSql = `USE [${dbName}];\nSELECT\n  ${groupByVal.toUpperCase()} AS [GRUP],\n  COUNT(*) AS [KAYIT_ADEDI],\n  SUM(TUTAR) AS [TOPLAM_TUTAR]\nFROM ${cat.table_name.split(" ")[0]} WITH (NOLOCK)\nWHERE DURUM_FILTRESI = '${statusVal}'\n  AND BAZ_TARIH = '${dateVal}'\nGROUP BY ${groupByVal.toUpperCase()}\nORDER BY [TOPLAM_TUTAR] DESC;`;
       } else {
         // B) DETAYLI KAYIT LİSTESİ MODU
-        const activeColDefs = (cat.columnsDef || []).filter(c => ACTIVE_WIZ_COLUMNS.includes(c.key));
+        const activeColDefs = [...(cat.columnsDef || []).filter(c => ACTIVE_WIZ_COLUMNS.includes(c.key))];
+        if (CUSTOM_FORMULA) {
+          activeColDefs.push({
+            key: "_custom_fml_fmt",
+            label: `🧮 ${CUSTOM_FORMULA.title}`,
+            isAmount: CUSTOM_FORMULA.op !== "PCT"
+          });
+        }
         tableHeaders = activeColDefs.map(c => c.label);
         tableRows = rows.map(r => activeColDefs.map(c => r[c.key] ?? "-"));
 
