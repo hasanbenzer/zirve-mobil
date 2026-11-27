@@ -1,12 +1,12 @@
 {
-  "version": "8.5.0",
-  "build": 850,
+  "version": "9.0.0",
+  "build": 900,
   "release_date": "2026-11-28",
-  "title": "Zirve Mobil Rapor v8.5 — 27 Senaryo Doğrulamalı Akıllı Doğal Dil SQL Rapor Motoru (NL-to-SQL) & Canlı AI Test Laboratuvarı",
+  "title": "Zirve Mobil Rapor v9.0 — Zirve Akıllı Raporlama Motoru 2.0 (15 Katmanlı Anlam Çözümleme, Akıllı Bağlam Hafızası, 11 Maddeli Muhasebe Denetimi ve 105 Senaryo Testi)",
   "changelog": [
-    "1. 6 Adımlı Akıllı Doğal Dil SQL Rapor Motoru (NL-to-SQL v8.5): 12 Zirve modülünün tamamını ve çapraz JOIN tablolarını puanlamalı semantik analizle eşleştiren, istenen kolonları eşanlamlı sözlükten dinamik seçen motor.",
-    "2. Dinamik Filtre, Gruplama, Sıralama ve TOP N Bağlaması: Doğal Türkçe cümleden Şehir, 120/320 Cari Tipi, Gecikme Günü (>30 gün), Tutar Eşiği (>200 bin TL), Çek/Fatura/İrsaliye Durumu, Mizan Hesap Kodu (100,102,120,300,320), GROUP BY (şehir/plasiyer/banka/depo/departman/hesap grubu), ORDER BY ve TOP N kurallarını çıkarıp tabloya birebir uygular.",
-    "3. Tablo/Kolon Uydurmama (Hallucination Guard) ve Yazma/Silme Güvenlik Kilidi: Şemada bulunmayan kavramları, hayali tablo adlarını (... tablosu) ve hayali kolon adlarını (... kolonu/sütunu) ayrıca silme/sıfırlama/güncelleme taleplerini anında tespit edip engeller.",
-    "4. Canlı 27 Senaryolu Otomatik AI Doğrulama Test Laboratuvarı: Tek tuşla 27 farklı muhasebe ve güvenlik senaryosunu canlı test edip doğrulayan interaktif test paneli eklendi."
+    "1. Gelişmiş Doğal Dil Anlama Motoru 2.0 (15 Katmanlı Semantik Plan): Günlük konuşma, argo/kaba ifadeler, patron dili, eksik/devrik cümleler, yazım ve Türkçe karakter hataları, örnek üzerinden tarif edilen raporlar ve belirsiz ifadeleri çözen uzman muhasebe motoru.",
+    "2. Akıllı Bağlam Motoru & Doğal Dille Sürekli Rapor Düzenleme: Önceki raporun bağlamını koruyarak 'Yanına telefonlarını ekle', '100 binin altındakileri çıkar', 'İstanbul dışındakileri göster', 'Çekleri dahil etme', 'En yüksek borçtan en düşüğe sırala', 'Sıfır bakiyeleri gizle' gibi devam komutlarıyla raporu sıfırdan anlatmadan düzenleme.",
+    "3. Semantik CTE SQL Üretimi ve 11 Maddeli Muhasebe Doğrulama Katmanı: Çoklu hareket tablosu JOIN işlemlerinde tutar katlanmasını (fan-out) önleyen CTE / ön toplama yapısı ve her raporda çalışan 11 maddeli muhasebe denetimi.",
+    "4. Kendini Geliştiren Rapor Öğrenme Sistemi & 105 Gerçek Senaryolu Doğrulama Testi: 'Benim istediğim bu değildi' düzeltme ve öğrenme hafızası ile 105 farklı gerçek kullanıcı senaryosunu (%100 başarı) canlı test eden laboratuvar."
   ]
 }

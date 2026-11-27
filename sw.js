@@ -1,4 +1,4 @@
-const CACHE_NAME = "zirve-mobil-v850";
+const CACHE_NAME = "zirve-mobil-v900";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
