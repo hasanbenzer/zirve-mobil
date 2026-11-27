@@ -1,4 +1,4 @@
-const CACHE_NAME = "zirve-mobil-v220";
+const CACHE_NAME = "zirve-mobil-v300";
 const ASSETS = [
   "./",
   "./index.html",

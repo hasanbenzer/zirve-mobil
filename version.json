@@ -1,11 +1,11 @@
 {
-  "version": "2.2.0",
-  "build": 220,
+  "version": "3.0.0",
+  "build": 300,
   "releaseDate": "2026-11-27",
-  "title": "Zirve Finansman Mobil v2.2.0 — Çoklu Firma & Dönem Seçici + Konsolide Grup Raporu + Tarih/Sütun Seçimli AI Rapor Dizaynı",
+  "title": "Zirve Finansman Mobil v3.0.0 — Profesyonel Rapor Tasarlama Stüdyosu & Gruplama (Pivot) Motoru",
   "notes": [
-    "🏢 Çoklu Firma & Dönem Yılı Seçici: Üst bardaki firma adına dokunarak Zirve'deki tüm firmalarınız (veya 2026/2025/2024 dönemleri) arasında anında geçiş yapabilir ya da '🌐 Tüm Firmalar (Konsolide)' modunda tüm şirketlerinizi birleşik görebilirsiniz.",
-    "📑 Tarih İtibarıyla Bankada Tahsildeki Çekler & Serbest AI Rapor Dizaynı: Tarih seçerek bankada tahsilde, portföyde veya ciroda olan çeklerin banka bazlı listesini, istediğiniz sütunlarla dizayn edip WhatsApp veya Excel (CSV) olarak paylaşabilirsiniz.",
-    "🔄 Tek Tuşla Mobil Güncelleme (v2.2.0)"
+    "🎛️ 8 Parametreli Canlı Rapor Tasarlama Stüdyosu: Tablo Seçimi (12 Tablo + Konsolide), Durum Filtresi, Gruplama/Pivot (Bankaya, Müşteriye, Yaşlandırma Dilimine, Kategoriye, Depoya, Departmana, Gider Merkezine göre özet çıkarma), Sıralama, Baz Tarih, Minimum Tutar, Metin/Banka Arama ve Sütun (Kolon) Seçici.",
+    "📊 Tıklanabilir Sütun Sıralaması & Otomatik Alt Toplam Satırı: Tablodaki herhangi bir sütun başlığına (⇅) dokunarak sıralama yapabilme ve tablo altında otomatik Genel Toplam satırı.",
+    "🤖 Gelişmiş Türkçe Doğal Dil Çözümleyici: Yazdığınız cümledeki tarihi (GG.AA.YYYY), tutarı (100.000 TL+), bankayı (Garanti, Akbank vb.), durumu (Tahsilde, Kasada, Gecikmiş) ve gruplama isteğini ('banka bazlı', 'yaşlandırma') otomatik algılar."
   ]
 }
