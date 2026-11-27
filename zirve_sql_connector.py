@@ -83,6 +83,29 @@ DEFAULT_CONFIG = {
 }
 
 
+import re
+
+FORBIDDEN_SQL_KEYWORDS = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|EXEC|EXECUTE|MERGE|GRANT|REVOKE|BACKUP|RESTORE)\b",
+    re.IGNORECASE
+)
+
+
+def validate_readonly_sql(sql_text: str) -> tuple[bool, str]:
+    """
+    Zirve SQL veritabanına hiçbir şekilde yazma/değiştirme yapılmaması için
+    sorgunun yalnızca SELECT (okuma) içerdiğini doğrular.
+    """
+    cleaned = (sql_text or "").strip()
+    if not cleaned:
+        return False, "Sorgu boş olamaz."
+    if FORBIDDEN_SQL_KEYWORDS.search(cleaned):
+        return False, "GÜVENLİK KİLİDİ: Zirve SQL veritabanına yazma/değiştirme (INSERT/UPDATE/DELETE/ALTER/DROP) kesinlikle yasaktır! Sadece SELECT (okuma) yapılabilir."
+    if not re.match(r"^(USE\s+\[[^\]]+\];\s*)?SELECT\b", cleaned, re.IGNORECASE):
+        return False, "Yalnızca SELECT ile başlayan okuma sorgularına izin verilir."
+    return True, "Salt-Okunur SELECT sorgusu doğrulandı."
+
+
 def load_config() -> dict:
     if os.path.exists(CONFIG_PATH):
         try:

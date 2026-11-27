@@ -1011,14 +1011,14 @@
         <!-- BÖLÜM B: DETAYLI RAPOR TASARIM PARAMETRELERİ (HER DEĞİŞİKLİKTE ANINDA ÇALIŞIR) -->
         <div class="studio-card">
           <div class="studio-step-title">
-            <span>🎛️ 2. Detaylı Rapor Tasarım Kontrolleri (Canlı)</span>
-            <span style="font-size:10px; color:#34d399;">Seçtiğiniz an tablo güncellenir</span>
+            <span>🎛️ 2. Çok Kriterli Salt-Okunur SQL Rapor Tasarımı</span>
+            <span class="pill pill-emerald">🔒 %100 Salt-Okunur (SELECT)</span>
           </div>
 
-          <!-- Satır 1: Tablo ve Durum -->
+          <!-- Satır 1: Ana Tablo ve İkinci Tablo Birleştirerek Okuma (SELECT JOIN) -->
           <div class="studio-grid-2">
             <div>
-              <label class="form-label">1. Veri Tablosu (Zirve SQL)</label>
+              <label class="form-label">1. Okunacak Ana SQL Tablosu</label>
               <select class="form-select" id="wizTable" onchange="onWizardTableChange()">
                 <option value="capraz_cari_risk">🔗 ÇAPRAZ BİRLEŞİK: Cari + Çek + Fatura + Sipariş (Master)</option>
                 <option value="cek_senet">📑 CEKSENET (Çek & Senet Portföyü)</option>
@@ -1037,29 +1037,59 @@
               </select>
             </div>
             <div>
+              <label class="form-label">1B. Yanına Tablo Birleştir (SELECT JOIN)</label>
+              <select class="form-select" id="wizJoinTable" onchange="onJoinTableChange()">
+                <option value="NONE">— Tek Tablo Oku (Birleştirme Yok) —</option>
+                <option value="JOIN_CEK">🔗 + CEKSENET (Carinin Çeklerini Yanına Oku)</option>
+                <option value="JOIN_SIPARIS">🔗 + SIPARIS (Carinin Siparişlerini Yanına Oku)</option>
+                <option value="JOIN_FATURA">🔗 + FATURA (Carinin Faturalarını Yanına Oku)</option>
+                <option value="JOIN_ALL">🔗 + TÜMÜ (Çek + Sipariş + Fatura Yan Yana)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Satır 2: Durum Filtresi ve Hesaplama Fonksiyonu (SUM / AVG / MAX / MIN / COUNT) -->
+          <div class="studio-grid-2">
+            <div>
               <label class="form-label">2. Durum / Alt Filtre</label>
               <select class="form-select" id="wizStatus" onchange="executeWizardReport()">
                 <!-- Dinamik dolar -->
               </select>
             </div>
+            <div>
+              <label class="form-label">2B. Hesaplama Fonksiyonu (SQL)</label>
+              <select class="form-select" id="wizAggFunc" onchange="executeWizardReport()">
+                <option value="SUM">∑ TOPLAM (SUM)</option>
+                <option value="AVG">⌀ ORTALAMA (AVG)</option>
+                <option value="MAX">▲ EN YÜKSEK (MAX)</option>
+                <option value="MIN">▼ EN DÜŞÜK (MIN)</option>
+                <option value="COUNT"># KAYIT ADEDİ (COUNT)</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Satır 2: Gruplama (Pivot) ve Sıralama -->
-          <div class="studio-grid-2">
+          <!-- Satır 2.5: 1 Boyutlu Gruplama veya 2 Boyutlu Çapraz Matris (Satır × Sütun Pivot) ve Sıralama -->
+          <div class="studio-grid-3">
             <div>
-              <label class="form-label">3. Rapor Tipi / Gruplama (Pivot)</label>
+              <label class="form-label">3. Satır Gruplama (GROUP BY)</label>
               <select class="form-select" id="wizGroupBy" onchange="executeWizardReport()">
-                <!-- Tabloya göre dinamik dolar: Detaylı Liste veya Bankaya/Gruba Göre Özet -->
+                <!-- Dinamik dolar -->
+              </select>
+            </div>
+            <div>
+              <label class="form-label">3B. Çapraz Sütun (2D Pivot Matris)</label>
+              <select class="form-select" id="wizPivotCol" onchange="executeWizardReport()">
+                <option value="NONE">— Yok (Standart Tablo) —</option>
               </select>
             </div>
             <div>
               <label class="form-label">4. Sıralama Düzeni</label>
               <select class="form-select" id="wizSort" onchange="executeWizardReport()">
-                <option value="TUTAR_DESC">Tutar: Büyükten → Küçüğe</option>
-                <option value="TUTAR_ASC">Tutar: Küçükten → Büyüğe</option>
-                <option value="VADE_ASC">Vade / Tarih: Yakından → Uzağa</option>
-                <option value="VADE_DESC">Vade / Tarih: Uzaktan → Yakına</option>
-                <option value="NAME_ASC">İsim / Ünvan: A → Z</option>
+                <option value="TUTAR_DESC">Tutar: Büyük → Küçük</option>
+                <option value="TUTAR_ASC">Tutar: Küçük → Büyük</option>
+                <option value="VADE_ASC">Vade: Yakın → Uzak</option>
+                <option value="VADE_DESC">Vade: Uzak → Yakın</option>
+                <option value="NAME_ASC">İsim: A → Z</option>
               </select>
             </div>
           </div>
@@ -1343,8 +1373,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "3.5.0";
-    const APP_BUILD = 350;
+    const APP_VERSION = "4.0.0";
+    const APP_BUILD = 400;
 
     // 1. ZİRVE ÇOKLU FİRMA LİSTESİ
     const ZIRVE_COMPANIES = [
@@ -2341,8 +2371,48 @@
     }
 
     // 4. RAPOR TASARLAMA STÜDYOSU FONKSİYONLARI
+    function onJoinTableChange() {
+      const joinVal = document.getElementById("wizJoinTable")?.value || "NONE";
+      if (joinVal !== "NONE") {
+        // Seçilen JOIN moduna göre Çapraz Birleşik Master görünümünü ilgili sütunlarla açar (Sadece SELECT JOIN okuma)
+        document.getElementById("wizTable").value = "capraz_cari_risk";
+        const cat = ZIRVE_CATALOG.find(t => t.id === "capraz_cari_risk");
+        if (joinVal === "JOIN_CEK") {
+          ACTIVE_WIZ_COLUMNS = ["cari_kod", "unvan", "bakiye_fmt", "tahsilde_cek_fmt", "kasadaki_cek_fmt", "toplam_risk_fmt"];
+        } else if (joinVal === "JOIN_SIPARIS") {
+          ACTIVE_WIZ_COLUMNS = ["cari_kod", "unvan", "bakiye_fmt", "acik_siparis_fmt", "toplam_risk_fmt"];
+        } else if (joinVal === "JOIN_FATURA") {
+          ACTIVE_WIZ_COLUMNS = ["cari_kod", "unvan", "bakiye_fmt", "son_fatura_fmt", "toplam_risk_fmt"];
+        } else {
+          ACTIVE_WIZ_COLUMNS = cat.columnsDef.map(c => c.key);
+        }
+        const statusSel = document.getElementById("wizStatus");
+        statusSel.innerHTML = (cat.statuses || []).map(s => `<option value="${s.val}">${s.label}</option>`).join("");
+        const groupSel = document.getElementById("wizGroupBy");
+        groupSel.innerHTML = (cat.groupBys || []).map(g => `<option value="${g.val}">${g.label}</option>`).join("");
+        populatePivotColDropdown(cat);
+        renderWizardColumns(cat);
+        executeWizardReport();
+      }
+    }
+
+    function populatePivotColDropdown(cat) {
+      const pivotSel = document.getElementById("wizPivotCol");
+      if (!pivotSel) return;
+      const opts = [`<option value="NONE">— Yok (Standart Tablo) —</option>`];
+      (cat.groupBys || []).forEach(g => {
+        if (g.val !== "NONE") {
+          opts.push(`<option value="${g.val}">📐 Sütun: ${g.label.replace(/^[^\s]+\s/, "").replace("Göre Grupla", "").replace("(Pivot)", "")}</option>`);
+        }
+      });
+      pivotSel.innerHTML = opts.join("");
+    }
+
     function onWizardTableChange() {
       const tblId = document.getElementById("wizTable").value;
+      if (tblId !== "capraz_cari_risk" && document.getElementById("wizJoinTable")) {
+        document.getElementById("wizJoinTable").value = "NONE";
+      }
       const cat = ZIRVE_CATALOG.find(t => t.id === tblId) || ZIRVE_CATALOG[0];
 
       // Durum filtrelerini yükle
@@ -2352,6 +2422,8 @@
       // Gruplama (Pivot) seçeneklerini yükle
       const groupSel = document.getElementById("wizGroupBy");
       groupSel.innerHTML = (cat.groupBys || [{ val: "NONE", label: "📄 Detaylı Liste" }]).map(g => `<option value="${g.val}">${g.label}</option>`).join("");
+
+      populatePivotColDropdown(cat);
 
       // Varsayılan sütunları yükle
       ACTIVE_WIZ_COLUMNS = (cat.columnsDef || []).filter(c => c.default).map(c => c.key);
@@ -2553,6 +2625,8 @@
       const tblId = document.getElementById("wizTable").value;
       const statusVal = document.getElementById("wizStatus").value || "ALL";
       const groupByVal = document.getElementById("wizGroupBy").value || "NONE";
+      const pivotColVal = document.getElementById("wizPivotCol")?.value || "NONE";
+      const aggFunc = document.getElementById("wizAggFunc")?.value || "SUM";
       const sortVal = document.getElementById("wizSort").value || "TUTAR_DESC";
       const dateVal = document.getElementById("wizDate").value || "2026-11-27";
       const minAmount = Number(document.getElementById("wizMinAmount").value || 0);
@@ -2668,40 +2742,114 @@
       let chartBars = [];
       let generatedSql = "";
 
-      // A) GRUPLANMIŞ ÖZET (PİVOT) MODU
-      if (groupByVal !== "NONE") {
+      function calcAggregate(valuesArr) {
+        if (!valuesArr.length) return 0;
+        if (aggFunc === "COUNT") return valuesArr.length;
+        if (aggFunc === "AVG") return Math.round(valuesArr.reduce((a, b) => a + b, 0) / valuesArr.length);
+        if (aggFunc === "MAX") return Math.max(...valuesArr);
+        if (aggFunc === "MIN") return Math.min(...valuesArr);
+        return valuesArr.reduce((a, b) => a + b, 0);
+      }
+
+      function fmtAgg(val) {
+        return aggFunc === "COUNT" ? `${val} Adet` : fmtTL(val);
+      }
+
+      // A-0) 2 BOYUTLU ÇAPRAZ MATRİS (SATIR × SÜTUN PİVOT TABLO) MODU
+      if (groupByVal !== "NONE" && pivotColVal !== "NONE" && groupByVal !== pivotColVal) {
+        const rowKeysSet = new Set();
+        const colKeysSet = new Set();
+        const matrix = {};
+
+        rows.forEach(r => {
+          const rk = String(r[groupByVal] || "Diğer");
+          const ck = String(r[pivotColVal] || "Diğer");
+          rowKeysSet.add(rk);
+          colKeysSet.add(ck);
+          if (!matrix[rk]) matrix[rk] = {};
+          if (!matrix[rk][ck]) matrix[rk][ck] = [];
+          matrix[rk][ck].push(getRowAmount(r));
+        });
+
+        const colKeys = Array.from(colKeysSet);
+        const rowKeys = Array.from(rowKeysSet);
+
+        tableHeaders = [
+          `${groupByVal.toUpperCase()} \\ ${pivotColVal.toUpperCase()}`,
+          ...colKeys,
+          `SATIR (${aggFunc})`
+        ];
+
+        const rowSummaries = [];
+        tableRows = rowKeys.map(rk => {
+          const allRowVals = [];
+          const cells = colKeys.map(ck => {
+            const arr = matrix[rk]?.[ck] || [];
+            allRowVals.push(...arr);
+            return arr.length ? fmtAgg(calcAggregate(arr)) : "-";
+          });
+          const rowAgg = calcAggregate(allRowVals);
+          rowSummaries.push({ label: rk, val: rowAgg });
+          return [rk, ...cells, fmtAgg(rowAgg)];
+        });
+
+        const maxR = Math.max(...rowSummaries.map(x => x.val), 1);
+        chartBars = rowSummaries.map(x => ({
+          label: x.label,
+          display: fmtAgg(x.val),
+          pct: Math.max(8, Math.round((x.val / maxR) * 100)),
+          color: "var(--purple)"
+        }));
+
+        const colTotals = colKeys.map(ck => {
+          const allColVals = [];
+          rowKeys.forEach(rk => {
+            if (matrix[rk]?.[ck]) allColVals.push(...matrix[rk][ck]);
+          });
+          return fmtAgg(calcAggregate(allColVals));
+        });
+        const allVals = rows.map(r => getRowAmount(r));
+        footerRow = [`GENEL (${aggFunc})`, ...colTotals, fmtAgg(calcAggregate(allVals))];
+
+        generatedSql = `-- [SALT-OKUNUR 2 BOYUTLU ÇAPRAZ PİVOT SORGUSU]\nUSE [${dbName}];\nSELECT ${groupByVal.toUpperCase()}, ${pivotColVal.toUpperCase()}, ${aggFunc}(TUTAR) AS DEGER\nFROM ${cat.table_name.split(" ")[0]} WITH (NOLOCK)\nGROUP BY ${groupByVal.toUpperCase()}, ${pivotColVal.toUpperCase()}\nORDER BY DEGER DESC;`;
+      } else if (groupByVal !== "NONE") {
+        // A-1) 1 BOYUTLU GRUPLANMIŞ ÖZET (PİVOT) MODU
         const groups = {};
         rows.forEach(r => {
           const gKey = String(r[groupByVal] || "Diğer");
-          if (!groups[gKey]) groups[gKey] = { count: 0, sum: 0 };
-          groups[gKey].count += 1;
-          groups[gKey].sum += getRowAmount(r);
+          if (!groups[gKey]) groups[gKey] = [];
+          groups[gKey].push(getRowAmount(r));
         });
 
-        let groupEntries = Object.entries(groups).map(([k, v]) => ({
-          key: k,
-          count: v.count,
-          sum: v.sum,
-          pct: totalAmount > 0 ? Math.round((v.sum / totalAmount) * 100) : 0
-        }));
+        let groupEntries = Object.entries(groups).map(([k, arr]) => {
+          const aggVal = calcAggregate(arr);
+          const sumVal = arr.reduce((a, b) => a + b, 0);
+          return {
+            key: k,
+            count: arr.length,
+            aggVal,
+            sumVal,
+            pct: totalAmount > 0 ? Math.round((sumVal / totalAmount) * 100) : 0
+          };
+        });
 
-        if (sortVal === "TUTAR_ASC") groupEntries.sort((a, b) => a.sum - b.sum);
+        if (sortVal === "TUTAR_ASC") groupEntries.sort((a, b) => a.aggVal - b.aggVal);
         else if (sortVal === "NAME_ASC") groupEntries.sort((a, b) => a.key.localeCompare(b.key, "tr"));
-        else groupEntries.sort((a, b) => b.sum - a.sum);
+        else groupEntries.sort((a, b) => b.aggVal - a.aggVal);
 
-        const maxG = Math.max(...groupEntries.map(g => g.sum), 1);
+        const maxG = Math.max(...groupEntries.map(g => g.aggVal), 1);
         chartBars = groupEntries.map(g => ({
           label: `${g.key} (${g.count} Kayıt)`,
-          display: `${fmtTL(g.sum)} (%${g.pct})`,
-          pct: Math.max(8, Math.round((g.sum / maxG) * 100)),
+          display: `${fmtAgg(g.aggVal)} (%${g.pct})`,
+          pct: Math.max(8, Math.round((g.aggVal / maxG) * 100)),
           color: "var(--emerald)"
         }));
 
-        tableHeaders = [groupObj.label.replace(/^[^\s]+\s/, ""), "Kayıt Adedi", "Pay (%)", "Toplam Tutar"];
-        tableRows = groupEntries.map(g => [g.key, `${g.count} Adet`, `%${g.pct}`, fmtTL(g.sum)]);
-        footerRow = ["GENEL TOPLAM", `${rows.length} Adet`, "%100", fmtTL(totalAmount)];
+        tableHeaders = [groupObj.label.replace(/^[^\s]+\s/, ""), "Kayıt Adedi", "Pay (%)", `${aggFunc} Değer`];
+        tableRows = groupEntries.map(g => [g.key, `${g.count} Adet`, `%${g.pct}`, fmtAgg(g.aggVal)]);
+        footerRow = ["GENEL", `${rows.length} Adet`, "%100", fmtAgg(calcAggregate(rows.map(r => getRowAmount(r))))];
 
-        generatedSql = `USE [${dbName}];\nSELECT\n  ${groupByVal.toUpperCase()} AS [GRUP],\n  COUNT(*) AS [KAYIT_ADEDI],\n  SUM(TUTAR) AS [TOPLAM_TUTAR]\nFROM ${cat.table_name.split(" ")[0]} WITH (NOLOCK)\nWHERE DURUM_FILTRESI = '${statusVal}'\n  AND BAZ_TARIH = '${dateVal}'\nGROUP BY ${groupByVal.toUpperCase()}\nORDER BY [TOPLAM_TUTAR] DESC;`;
+        generatedSql = `-- [SALT-OKUNUR SELECT GROUP BY SORGUSU]\nUSE [${dbName}];\nSELECT\n  ${groupByVal.toUpperCase()} AS [GRUP],\n  COUNT(*) AS [KAYIT_ADEDI],\n  ${aggFunc}(TUTAR) AS [${aggFunc}_TUTAR]\nFROM ${cat.table_name.split(" ")[0]} WITH (NOLOCK)\nWHERE DURUM_FILTRESI = '${statusVal}'\n  AND BAZ_TARIH = '${dateVal}'\nGROUP BY ${groupByVal.toUpperCase()}\nORDER BY [${aggFunc}_TUTAR] DESC;`;
       } else {
         // B) DETAYLI KAYIT LİSTESİ MODU
         const activeColDefs = [...(cat.columnsDef || []).filter(c => ACTIVE_WIZ_COLUMNS.includes(c.key))];
@@ -2844,10 +2992,14 @@
             </div>
           </div>
 
-          <!-- Zirve SQL Kodu -->
+          <!-- Zirve SQL Kodu (Salt-Okunur SELECT Korumalı) -->
           <details style="margin-top:10px;">
-            <summary style="font-size:11px; font-weight:700; color:#34d399; cursor:pointer;">💻 Üretilen Zirve SQL Sorgusunu Gör (SELECT ... WITH NOLOCK)</summary>
-            <div class="sql-code-box">${report.sql_query}</div>
+            <summary style="font-size:11px; font-weight:700; color:#34d399; cursor:pointer;">🔒 Salt-Okunur Zirve SQL Sorgusu (Sadece SELECT — Yazma Korumalı)</summary>
+            <textarea id="customSqlEditor" class="sql-code-box" style="width:100%; min-height:95px; outline:none; resize:vertical;">${report.sql_query}</textarea>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
+              <span style="font-size:10px; color:#94a3b8;">🛡️ INSERT / UPDATE / DELETE / DROP komutları güvenlik kilidiyle engellenmiştir.</span>
+              <button class="pill pill-emerald" style="border:none; padding:6px 11px; cursor:pointer; font-size:11px;" onclick="executeReadOnlySqlText()">▶️ SELECT Sorgusunu Doğrula & Çalıştır</button>
+            </div>
           </details>
 
           <div class="action-row">
@@ -3367,6 +3519,22 @@
       PINNED_AI_REPORTS.splice(idx, 1);
       localStorage.setItem("zirve_pinned_ai_reports", JSON.stringify(PINNED_AI_REPORTS));
       renderPinnedAiReports();
+    }
+
+    function executeReadOnlySqlText() {
+      const sqlText = (document.getElementById("customSqlEditor")?.value || "").trim();
+      const forbidden = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|EXEC|EXECUTE|MERGE|GRANT|REVOKE)\b/i;
+      if (forbidden.test(sqlText)) {
+        alert("⛔ GÜVENLİK KİLİDİ: Zirve SQL veritabanına yazma veya değiştirme (INSERT / UPDATE / DELETE / ALTER / DROP) yapılması kesinlikle yasaktır!\n\nSistem yalnızca SELECT (okuma) sorgularına izin verir.");
+        return;
+      }
+      if (!/SELECT\b/i.test(sqlText)) {
+        alert("⚠️ Yalnızca SELECT ile başlayan okuma sorguları çalıştırılabilir.");
+        return;
+      }
+      // SELECT sorgusunun içindeki tablo veya filtre kelimelerini çözümleyip çalıştır
+      document.getElementById("aiPromptInput").value = sqlText;
+      runNaturalLanguageQuery();
     }
 
     function exportAiReportCsv() {

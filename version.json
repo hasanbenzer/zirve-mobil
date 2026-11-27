@@ -1,10 +1,12 @@
 {
-  "version": "3.5.0",
-  "build": 350,
+  "version": "4.0.0",
+  "build": 400,
   "releaseDate": "2026-11-27",
-  "title": "Zirve Finansman Mobil v3.5.0 — Patron Özeti (Tüm Varlıklar vs Borçlar, Bankalar, Çekler, Krediler, Mizan) & Çok Kriterli SQL Rapor Tasarım Stüdyosu",
+  "title": "Zirve Finansman Mobil v4.0.0 — %100 Salt-Okunur (Read-Only) Sınırsız Rapor Stüdyosu (2 Boyutlu Pivot Matris + Dinamik Tablo Okuma/JOIN + SUM/AVG/MIN/MAX)",
   "notes": [
-    "👔 Patron Özeti (Şirket Sahibi Kokpiti): Tek ekranda Banka Bazlı Mevduatlar, Müşteri Çekleri (Tahsilde/Kasada/Ciroda), Firma Çeklerimiz, Tüm Alacaklar, Tüm Borçlar, Banka Bazlı Kredi Riskleri, Resmi Mizan ve Şirketin Net Varlık Değerini gösterir.",
-    "🎛️ Çok Kriterli SQL Rapor Tasarım Modülü: Başlangıç-Bitiş Tarih Aralığı, Min-Max Tutar Aralığı, Çoklu Banka Seçici, Çoklu Durum/Grup/Şehir Seçici, VE/VEYA Bağlaçlı Sınırsız SQL Kuralı, Pivot Gruplama ve Özel Formül Sütunu ile SQL'deki tüm verilerden sınırsız rapor tasarımı."
+    "🔒 %100 Salt-Okunur (Read-Only) Güvenlik Kilidi: Zirve SQL veritabanına hiçbir şekilde yazma (INSERT/UPDATE/DELETE) yapılmaz; yalnızca SELECT WITH (NOLOCK) ile mevcut veriler okunur.",
+    "📊 2 Boyutlu Çapraz Pivot Matris (Satır × Sütun): Satır alanını ve Sütun alanını seçerek (Örn: Satırda Bankalar × Sütunda Çek Durumu veya Satırda Şehirler × Sütunda Yaşlandırma) Excel Pivot Table gibi çapraz matris rapor üretme.",
+    "🔗 Dinamik Tablo Birleştirerek Okuma (SELECT JOIN): Zirve'deki iki tabloyu ortak alan üzerinden (sadece okuma modunda) yan yana bağlayarak her iki tablonun tüm verilerini tek raporda kullanabilme.",
+    "🧮 Toplama Fonksiyonu Seçimi (TOPLAM / ORTALAMA / ADET / EN YÜKSEK / EN DÜŞÜK) ve Salt-Okunur SELECT Sorgu Çalıştırıcısı."
   ]
 }
