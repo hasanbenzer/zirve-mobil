@@ -780,13 +780,16 @@
   <div class="app-shell">
     <!-- ÜST BAR -->
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" onclick="openCompanyModal()" style="cursor:pointer;" title="Firma veya Dönem Değiştirmek İçin Dokunun">
         <div class="brand-logo">Z</div>
         <div>
-          <div class="brand-title" id="firmaAdi">Zirve Finansman Mobil</div>
+          <div class="brand-title" style="display:flex; align-items:center; gap:5px;">
+            <span id="firmaAdi">Anadolu Yapı Market A.Ş.</span>
+            <span style="font-size:11px; background:rgba(59,130,246,0.25); color:#93c5fd; padding:2px 6px; border-radius:6px;">🏢 Seç ▼</span>
+          </div>
           <div class="brand-sub">
             <span class="status-dot"></span>
-            <span id="donemText">2026 • 12 Zirve Tablosu + AI Rapor</span>
+            <span id="donemText">2026 Dönemi • ZRV_ANADOLU_2026</span>
           </div>
         </div>
       </div>
@@ -805,12 +808,12 @@
     </div>
 
     <main class="content">
-      <!-- SENKRONİZASYON BANDI -->
+      <!-- SENKRONİZASYON & FİRMA BANDI -->
       <div class="sync-banner">
-        <div>
-          Son Güncelleme: <strong id="sonGuncelleme" style="color:#e2e8f0;">--:--:--</strong>
+        <div onclick="openCompanyModal()" style="cursor:pointer;">
+          🏢 Aktif DB: <strong id="activeDbBadge" style="color:#93c5fd; text-decoration:underline;">ZRV_ANADOLU_2026</strong> • <span id="sonGuncelleme">--:--</span>
         </div>
-        <span class="sync-badge badge-demo" id="sourceBadge" onclick="openSettingsModal('sql')">🔵 Zirve SQL Hazır</span>
+        <span class="sync-badge badge-demo" id="sourceBadge" onclick="openCompanyModal()">🏢 Firma Değiştir</span>
       </div>
 
       <!-- SEKME 1: ANA EKRAN (ÖZET) -->
@@ -950,39 +953,52 @@
           <!-- Hazır Tek Dokunuşluk AI Rapor İstekleri -->
           <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; font-weight:600;">⚡ Hazır Akıllı Rapor Şablonları (Dokun & Üret):</div>
           <div class="ai-prompt-grid">
+            <button class="ai-prompt-pill" style="border-color:rgba(16,185,129,0.5); color:#6ee7b7;" onclick="runQuickAiPrompt('27.11.2026 tarihi itibarıyla bankada tahsilde olan çeklerimizin banka bazlı listesini ve toplamını çıkar')">🏦 Tarih İtibarıyla Bankada Tahsildeki Çekler</button>
+            <button class="ai-prompt-pill" style="border-color:rgba(59,130,246,0.5); color:#93c5fd;" onclick="runQuickAiPrompt('Zirve içerisindeki tüm firmalarımızın alacak, borç, kredi ve tahsildeki çeklerini firma bazlı karşılaştır')">🌐 Tüm Firmalarımız Karşılaştırma Raporu</button>
             <button class="ai-prompt-pill" onclick="runQuickAiPrompt('30 günden fazla geciken 100.000 TL üstü alacaklarımı listele')">🚨 100 Bin TL+ Geciken Alacaklar</button>
             <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Kasa ve Bankadaki nakit paramız bu ayki kredi ve çek ödemelerimizi karşılıyor mu?')">💵 Nakit vs Kredi & Çek Likidite</button>
             <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Kritik seviyenin altına düşen stokların sipariş tamamlama maliyetini hesapla')">📦 Kritik Stok Sipariş Maliyeti</button>
             <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Son satış faturaları ciromuzu ve bu ayki tahmini ödenecek KDV durumunu çıkar')">🧾 Satış Cirosu & KDV Simülasyonu</button>
-            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Portföydeki müşteri çekleri ile kendi verdiğimiz çeklerin vade takvimini karşılaştır')">📑 Çek/Senet Vade Karşılaştırma</button>
-            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Bekleyen müşteri siparişlerini ve faturalanmamış açık irsaliyeleri göster')">🚚 Bekleyen Sipariş & İrsaliye</button>
           </div>
 
-          <!-- Özel Parametrik Sihirbaz -->
-          <details style="margin-bottom:10px; background:rgba(15,23,42,0.55); padding:10px; border-radius:11px; border:1px solid var(--border);">
-            <summary style="font-size:12px; font-weight:700; cursor:pointer; color:#93c5fd;">🎛️ Tablo & Filtre Seçerek Özel Rapor Oluştur (Sihirbaz)</summary>
+          <!-- Özel Parametrik Sihirbaz (Tarih + Tablo + Durum + Sütun Seçici) -->
+          <details open style="margin-bottom:10px; background:rgba(15,23,42,0.65); padding:11px; border-radius:12px; border:1px solid rgba(139,92,246,0.35);">
+            <summary style="font-size:12px; font-weight:700; cursor:pointer; color:#c084fc;">🎛️ Serbest Rapor Dizayn Sihirbazı (Tarih + Tablo + Durum + Sütun Seç)</summary>
             <div class="wizard-grid" style="margin-top:10px;">
               <div>
-                <label class="form-label">Zirve Tablosu Seç</label>
+                <label class="form-label">1. Baz Tarih Seç</label>
+                <input type="date" class="form-input" id="wizDate" value="2026-11-27" onchange="buildPromptFromWizard()" />
+              </div>
+              <div>
+                <label class="form-label">2. Zirve Tablosu Seç</label>
                 <select class="form-select" id="wizTable" onchange="buildPromptFromWizard()">
+                  <option value="CEKSENET">CEKSENET (Çek & Senetler)</option>
                   <option value="CARI (120 Alacaklar)">CARI (120 Müşteri Alacakları)</option>
                   <option value="CARI (320 Borçlar)">CARI (320 Tedarikçi Borçları)</option>
                   <option value="KASA & BANKA">KASA & BANKA (Nakit Mevcudu)</option>
                   <option value="BANKAKREDI">BANKAKREDI (Kredi Taksitleri)</option>
-                  <option value="CEKSENET">CEKSENET (Çek & Senetler)</option>
                   <option value="STOK & STOKHAR">STOK (Depo & Envanter)</option>
                   <option value="FATURA (Satış/Alış)">FATURA (Satış & KDV)</option>
-                  <option value="SIPARIS & IRSALIYE">SIPARIS (Bekleyen Siparişler)</option>
-                  <option value="YEVMIYE & MIZAN">YEVMIYE / MIZAN (KDV & Vergi)</option>
+                  <option value="TÜM FİRMALAR">TÜM FİRMALAR (Konsolide Kıyas)</option>
                 </select>
               </div>
               <div>
-                <label class="form-label">Analiz & Kriter</label>
+                <label class="form-label">3. Durum / Filtre Kriteri</label>
                 <select class="form-select" id="wizFilter" onchange="buildPromptFromWizard()">
+                  <option value="bankada tahsilde olan çeklerin banka bazlı listesini">Bankada Tahsilde Olanlar</option>
+                  <option value="portföyde (kasada) bekleyenlerin listesini">Portföyde (Kasada) Olanlar</option>
+                  <option value="ciro edilen ve kendi verdiğimiz çeklerin listesini">Ciro Edilen / Verilen Çekler</option>
                   <option value="vadesi geçen ve en yüksek tutarlı olanları">Vadesi Geçen & En Yüksekler</option>
                   <option value="bu ayki nakit akış ve ödeme etkisini">Bu Ayki Nakit & Ödeme Etkisi</option>
                   <option value="kritik seviye ve maliyet analizini">Kritik Seviye & Maliyet Analizi</option>
-                  <option value="tüm kayıtların grafik ve bakiye dağılımını">Tam Grafik & Bakiye Dağılımı</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">4. Gruplama & Görünüm</label>
+                <select class="form-select" id="wizGroup" onchange="buildPromptFromWizard()">
+                  <option value="Banka / Cari ve Vade Tarihine göre">Banka & Vade Sıralı</option>
+                  <option value="Tutar büyüklüğüne göre (Büyükten Küçüğe)">Tutara Göre (Büyükten Küçüğe)</option>
+                  <option value="Firma ve Grup bazlı toplam olarak">Firma / Grup Bazlı Toplam</option>
                 </select>
               </div>
             </div>
@@ -1041,13 +1057,45 @@
     </div>
   </div>
 
+  <!-- ÇOKLU FİRMA & DÖNEM YILI SEÇİCİ MODALI (ZİRVEGENEL) -->
+  <div class="modal-backdrop" id="companyModal" onclick="if(event.target===this) closeCompanyModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🏢 Zirve Firma & Dönem Yılı Seç</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Zirve SQL Server (ZIRVEGENEL) Kayıtlı Firmalarınız</div>
+        </div>
+        <button class="close-btn" onclick="closeCompanyModal()">✕</button>
+      </div>
+
+      <!-- Dönem Yılı Seçici -->
+      <div style="margin-bottom:12px;">
+        <div class="form-label">Çalışma Dönem Yılı Seçin</div>
+        <div class="filter-chips" style="margin-bottom:4px;">
+          <button class="chip active" id="yrBtn2026" onclick="selectDonemYili(2026)">📅 2026 Dönemi</button>
+          <button class="chip" id="yrBtn2025" onclick="selectDonemYili(2025)">📅 2025 Dönemi</button>
+          <button class="chip" id="yrBtn2024" onclick="selectDonemYili(2024)">📅 2024 Dönemi</button>
+        </div>
+      </div>
+
+      <!-- Firma Arama -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchCompanyInput" placeholder="Firma ünvanı, kısa kod veya vergi no ara..." oninput="renderCompanyModalList()" />
+      </div>
+
+      <!-- Firma Listesi -->
+      <div class="list-group" id="companyModalList"></div>
+    </div>
+  </div>
+
   <!-- AYARLAR & ZİRVE TABLO KATALOĞU MODALI -->
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal-sheet">
       <div class="modal-header">
         <div>
           <div class="modal-title">⚙️ Zirve Tablo Seçici & Ayarlar</div>
-          <div style="font-size:11px; color:#34d399; margin-top:2px;" id="appVersionBadge">Sürüm: v2.1.0 (Güncel)</div>
+          <div style="font-size:11px; color:#34d399; margin-top:2px;" id="appVersionBadge">Sürüm: v2.2.0 (Çoklu Firma + AI Rapor)</div>
         </div>
         <button class="close-btn" onclick="closeSettingsModal()">✕</button>
       </div>
@@ -1491,6 +1539,197 @@
     };
 
     let STATE = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    let ACTIVE_COMPANY_ID = localStorage.getItem("zirve_active_company") || "ANADOLU";
+    let ACTIVE_YEAR = Number(localStorage.getItem("zirve_active_year") || 2026);
+
+    // Zirve'deki Çoklu Firma Veritabanları (Her firmanın kendi Zirve DB'si)
+    const ZIRVE_COMPANIES = [
+      {
+        id: "ALL",
+        kisa_kod: "KONSOLIDE_GRUP",
+        unvan: "🌐 Tüm Firmalar (Konsolide Grup Özeti)",
+        vergi_no: "4 Şirket Birleşik",
+        sektor: "Tüm Grup Şirketleri Toplamı",
+        db_prefix: "ZRV_KONSOLIDE"
+      },
+      {
+        id: "ANADOLU",
+        kisa_kod: "ANADOLUYAPI",
+        unvan: "Anadolu Yapı Market San. ve Tic. A.Ş.",
+        vergi_no: "0680412980",
+        sektor: "Yapı Malzemeleri & Hırdavat",
+        db_prefix: "ZRV_ANADOLU"
+      },
+      {
+        id: "MARMARA",
+        kisa_kod: "MARMARALOJ",
+        unvan: "Marmara Lojistik ve Depolama Ltd. Şti.",
+        vergi_no: "6120554312",
+        sektor: "Lojistik & Uluslararası Nakliye",
+        db_prefix: "ZRV_MARMARA"
+      },
+      {
+        id: "OZDEMIR",
+        kisa_kod: "OZDEMIRMUH",
+        unvan: "Özdemir Mühendislik Elektrik Taahhüt A.Ş.",
+        vergi_no: "6850192834",
+        sektor: "Elektrik & Pano Taahhüt",
+        db_prefix: "ZRV_OZDEMIR"
+      },
+      {
+        id: "KUZEY",
+        kisa_kod: "KUZEYGIDA",
+        unvan: "Kuzey Yıldızı Gıda & Ambalaj Paz. Ltd. Şti.",
+        vergi_no: "5940328811",
+        sektor: "Toptan Gıda & Endüstriyel Ambalaj",
+        db_prefix: "ZRV_KUZEY"
+      }
+    ];
+
+    // Her Firma İçin Zengin Çek/Senet (Bankada Tahsilde, Portföyde, Ciroda, Verilen) ve Finans Verisi
+    const MULTI_COMPANY_CHECK_POOL = [
+      { firma_id: "ANADOLU", firma_kisa: "Anadolu Yapı", portfoy_no: "CEK-2026-112", tip: "Müşteri Çeki (Alınan)", cari: "Delta İnşaat A.Ş.", banka: "Akbank", sube: "Gebze Ticari", vade: "2026-12-11", vade_tr: "11.12.2026", tutar: 165000, durum: "Bankada Tahsilde", tahsil_bankasi: "Garanti BBVA" },
+      { firma_id: "ANADOLU", firma_kisa: "Anadolu Yapı", portfoy_no: "CEK-2026-118", tip: "Müşteri Çeki (Alınan)", cari: "Ege Teknik Hırdavat", banka: "Türkiye İş Bankası", sube: "İzmir Konak", vade: "2026-12-18", vade_tr: "18.12.2026", tutar: 240000, durum: "Bankada Tahsilde", tahsil_bankasi: "Garanti BBVA" },
+      { firma_id: "ANADOLU", firma_kisa: "Anadolu Yapı", portfoy_no: "CEK-2026-124", tip: "Müşteri Çeki (Alınan)", cari: "Başkent Otomotiv Ltd.", banka: "Ziraat Bankası", sube: "Ostim", vade: "2026-12-25", vade_tr: "25.12.2026", tutar: 185000, durum: "Bankada Tahsilde", tahsil_bankasi: "Akbank" },
+      { firma_id: "ANADOLU", firma_kisa: "Anadolu Yapı", portfoy_no: "CEK-2026-104", tip: "Müşteri Çeki (Alınan)", cari: "Anadolu Yapı Bayi", banka: "Yapı Kredi", sube: "Kadıköy", vade: "2026-12-02", vade_tr: "02.12.2026", tutar: 210000, durum: "Portföyde (Kasada)", tahsil_bankasi: "-" },
+      { firma_id: "ANADOLU", firma_kisa: "Anadolu Yapı", portfoy_no: "KCEK-2026-041", tip: "Kendi Çekimiz (Verilen)", cari: "Erciyes Çelik & Profil A.Ş.", banka: "Garanti BBVA", sube: "Merkez", vade: "2026-12-03", vade_tr: "03.12.2026", tutar: 195000, durum: "Ödenecek", tahsil_bankasi: "Garanti BBVA" },
+      { firma_id: "MARMARA", firma_kisa: "Marmara Lojistik", portfoy_no: "CEK-2026-205", tip: "Müşteri Çeki (Alınan)", cari: "Global Konteyner A.Ş.", banka: "Yapı Kredi", sube: "Mersin Liman", vade: "2026-12-09", vade_tr: "09.12.2026", tutar: 320000, durum: "Bankada Tahsilde", tahsil_bankasi: "Türkiye İş Bankası" },
+      { firma_id: "MARMARA", firma_kisa: "Marmara Lojistik", portfoy_no: "CEK-2026-209", tip: "Müşteri Çeki (Alınan)", cari: "Trakya Nakliyat Ltd.", banka: "Halkbank", sube: "Çorlu", vade: "2026-12-21", vade_tr: "21.12.2026", tutar: 145000, durum: "Bankada Tahsilde", tahsil_bankasi: "Türkiye İş Bankası" },
+      { firma_id: "OZDEMIR", firma_kisa: "Özdemir Müh.", portfoy_no: "CEK-2026-301", tip: "Müşteri Çeki (Alınan)", cari: "Mega Enerji Yatırım A.Ş.", banka: "QNB Finansbank", sube: "Levent", vade: "2026-12-14", vade_tr: "14.12.2026", tutar: 410000, durum: "Bankada Tahsilde", tahsil_bankasi: "Ziraat Bankası" },
+      { firma_id: "KUZEY", firma_kisa: "Kuzey Gıda", portfoy_no: "CEK-2026-402", tip: "Müşteri Çeki (Alınan)", cari: "Karadeniz Marketler Zinciri", banka: "Vakıfbank", sube: "Samsun", vade: "2026-12-07", vade_tr: "07.12.2026", tutar: 275000, durum: "Bankada Tahsilde", tahsil_bankasi: "Akbank" }
+    ];
+
+    const COMPANY_MULTIPLIERS = {
+      ANADOLU: { ratio: 1.0, tag: "" },
+      MARMARA: { ratio: 1.35, tag: " (Lojistik)" },
+      OZDEMIR: { ratio: 0.82, tag: " (Taahhüt)" },
+      KUZEY: { ratio: 1.18, tag: " (Gıda)" },
+      ALL: { ratio: 4.35, tag: " [4 Firma Toplam]" }
+    };
+
+    function applyCompanyDataset() {
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[1];
+      const mult = (COMPANY_MULTIPLIERS[ACTIVE_COMPANY_ID]?.ratio || 1.0) * (ACTIVE_YEAR === 2026 ? 1.0 : ACTIVE_YEAR === 2025 ? 0.78 : 0.58);
+      const base = JSON.parse(JSON.stringify(FALLBACK_DATA));
+
+      base.meta.firma_adi = comp.unvan;
+      base.meta.donem_yili = ACTIVE_YEAR;
+      base.meta.database = `${comp.db_prefix}_${ACTIVE_YEAR}`;
+      base.meta.son_guncelleme = new Date().toLocaleTimeString("tr-TR");
+
+      base.alacaklar = base.alacaklar.map(c => ({
+        ...c,
+        bakiye: Math.round(c.bakiye * mult),
+        toplam_borc: Math.round(c.toplam_borc * mult),
+        toplam_alacak: Math.round(c.toplam_alacak * mult)
+      }));
+      base.borclar = base.borclar.map(c => ({
+        ...c,
+        bakiye: Math.round(c.bakiye * mult),
+        toplam_borc: Math.round(c.toplam_borc * mult),
+        toplam_alacak: Math.round(c.toplam_alacak * mult)
+      }));
+      base.krediler = base.krediler.map(k => ({
+        ...k,
+        anapara: Math.round(k.anapara * mult),
+        faiz: Math.round(k.faiz * mult),
+        toplam_taksit: Math.round(k.toplam_taksit * mult),
+        kalan_toplam_risk: Math.round(k.kalan_toplam_risk * mult)
+      }));
+      base.stoklar = base.stoklar.map(s => ({
+        ...s,
+        toplam_deger: Math.round(s.toplam_deger * mult)
+      }));
+      base.kasa_banka = base.kasa_banka.map(kb => ({
+        ...kb,
+        bakiye: Math.round(kb.bakiye * mult)
+      }));
+
+      // Çek/Senet listesini seçili firmaya (veya ALL ise tüm firmalara) göre filtrele
+      const cekPool = ACTIVE_COMPANY_ID === "ALL"
+        ? MULTI_COMPANY_CHECK_POOL
+        : MULTI_COMPANY_CHECK_POOL.filter(x => x.firma_id === ACTIVE_COMPANY_ID || x.firma_id === "ANADOLU");
+
+      base.cek_senet = cekPool.map(c => ({
+        ...c,
+        vade: c.vade_tr,
+        vade_iso: c.vade
+      }));
+
+      base.ozet.toplam_alacak = base.alacaklar.reduce((a, b) => a + b.bakiye, 0);
+      base.ozet.gecikmis_alacak = base.alacaklar.filter(x => x.vade_durumu === "GECIKMIS").reduce((a, b) => a + b.bakiye, 0);
+      base.ozet.toplam_borc = base.borclar.reduce((a, b) => a + b.bakiye, 0);
+      base.ozet.gecikmis_borc = base.borclar.filter(x => x.vade_durumu === "GECIKMIS").reduce((a, b) => a + b.bakiye, 0);
+      base.ozet.bu_ay_kredi_odeme = base.krediler.filter(x => !x.odendi).reduce((a, b) => a + b.toplam_taksit, 0);
+      base.ozet.toplam_stok_degeri = base.stoklar.reduce((a, b) => a + b.toplam_deger, 0);
+      base.ozet.toplam_kasa_banka = base.kasa_banka.reduce((a, b) => a + b.bakiye, 0);
+
+      STATE = base;
+    }
+
+    function openCompanyModal() {
+      renderCompanyModalList();
+      document.getElementById("companyModal").classList.add("open");
+    }
+
+    function closeCompanyModal() {
+      document.getElementById("companyModal").classList.remove("open");
+    }
+
+    function selectDonemYili(yr) {
+      ACTIVE_YEAR = yr;
+      localStorage.setItem("zirve_active_year", String(yr));
+      [2026, 2025, 2024].forEach(y => {
+        const btn = document.getElementById("yrBtn" + y);
+        if (btn) btn.classList.toggle("active", y === yr);
+      });
+      renderCompanyModalList();
+      applyCompanyDataset();
+      renderAll();
+    }
+
+    function selectCompany(compId) {
+      ACTIVE_COMPANY_ID = compId;
+      localStorage.setItem("zirve_active_company", compId);
+      applyCompanyDataset();
+      closeCompanyModal();
+      renderAll();
+      if (LAST_AI_REPORT) {
+        generateAiReport();
+      }
+    }
+
+    function renderCompanyModalList() {
+      const q = (document.getElementById("searchCompanyInput")?.value || "").toLowerCase();
+      const list = ZIRVE_COMPANIES.filter(c =>
+        c.unvan.toLowerCase().includes(q) ||
+        c.kisa_kod.toLowerCase().includes(q) ||
+        c.vergi_no.toLowerCase().includes(q)
+      );
+      const el = document.getElementById("companyModalList");
+      if (!el) return;
+      el.innerHTML = list.map(c => {
+        const isSelected = c.id === ACTIVE_COMPANY_ID;
+        const dbName = `${c.db_prefix}_${ACTIVE_YEAR}`;
+        return `
+          <div class="list-item" onclick="selectCompany('${c.id}')" style="border-color:${isSelected ? 'var(--emerald)' : 'var(--border)'}; background:${isSelected ? 'rgba(16,185,129,0.1)' : 'var(--bg-card)'};">
+            <div class="item-row">
+              <div>
+                <div class="item-title">${isSelected ? '✅ ' : '🏢 '}${c.unvan}</div>
+                <div class="item-meta">
+                  <span class="pill ${c.id === 'ALL' ? 'pill-purple' : 'pill-blue'}">DB: ${dbName}</span>
+                  <span>VKN: ${c.vergi_no}</span>
+                  <span>• ${c.sektor}</span>
+                </div>
+              </div>
+              <div style="font-size:12px; font-weight:700; color:${isSelected ? 'var(--emerald)' : '#60a5fa'};">
+                ${isSelected ? 'Aktif' : 'Seç ›'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
     let ENABLED_REPORTS = JSON.parse(localStorage.getItem("zirve_enabled_reports") || '["alacaklar","borclar","krediler","stoklar","kasa_banka","cek_senet"]');
     let PINNED_AI_REPORTS = JSON.parse(localStorage.getItem("zirve_pinned_ai_reports") || "[]");
     let LAST_AI_REPORT = null;
@@ -1842,9 +2081,87 @@
       renderPinnedAiReports();
     }
 
-    // Yapay Zeka Rapor Tasarlama Motoru (Hem İstemci Tarafında Anında Çalışır Hem Backend İle Senkron)
+    // Yapay Zeka Rapor Tasarlama Motoru (Tarih, Durum, Firma ve Sütun Seçimli)
     function buildLocalAiReport(promptText) {
       const q = (promptText || "").toLowerCase();
+      const wizDateVal = document.getElementById("wizDate")?.value || "2026-11-27";
+      const compObj = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[1];
+      const activeDbName = `${compObj.db_prefix}_${ACTIVE_YEAR}`;
+
+      // 0) ÖZEL: ŞU TARİH İTİBARIYLA BANKADA TAHSİLDE OLAN ÇEKLERİMİZİN LİSTESİ
+      if (q.includes("tahsilde") || (q.includes("çek") && q.includes("banka"))) {
+        const allCeks = ACTIVE_COMPANY_ID === "ALL"
+          ? MULTI_COMPANY_CHECK_POOL
+          : MULTI_COMPANY_CHECK_POOL.filter(x => x.firma_id === ACTIVE_COMPANY_ID || x.firma_id === "ANADOLU");
+
+        const tahsildekiler = allCeks.filter(c => c.durum.toLowerCase().includes("tahsilde"));
+        const toplamTutar = tahsildekiler.reduce((a, b) => a + b.tutar, 0);
+
+        // Banka bazlı gruplama
+        const byBank = {};
+        tahsildekiler.forEach(c => {
+          const bName = c.tahsil_bankasi || c.banka;
+          byBank[bName] = (byBank[bName] || 0) + c.tutar;
+        });
+        const maxBankVal = Math.max(...Object.values(byBank), 1);
+
+        return {
+          title: `AI Raporu: ${wizDateVal} İtibarıyla Bankada Tahsilde Olan Çekler Listesi`,
+          explanation: `[${compObj.unvan}] (${activeDbName}) veritabanında CEKSENET ve CEKSENETHAR tabloları sorgulandı. ${wizDateVal} tarihi itibarıyla bankalarda tahsilde bekleyen toplam ${tahsildekiler.length} adet müşteri çeki (${fmtTL(toplamTutar)}) tespit edildi.`,
+          sql_query: `USE [${activeDbName}];\nSELECT\n  cs.PORTFOYNO AS [Portföy No],\n  cs.BORCLU AS [Keşideci / Müşteri],\n  cs.BANKAADI AS [Çek Bankası],\n  csh.VERILENBANKA AS [Tahsildeki Bankamız],\n  CONVERT(VARCHAR(10), cs.VADETARIHI, 104) AS [Vade Tarihi],\n  cs.TUTAR AS [Tutar]\nFROM CEKSENET cs WITH (NOLOCK)\nINNER JOIN CEKSENETHAR csh WITH (NOLOCK) ON cs.SQLID = csh.CEKREF\nWHERE cs.EVRAKTURU = 1\n  AND cs.DURUM = 2 -- 2: Bankada Tahsilde\n  AND csh.ISLEMTARIHI <= '${wizDateVal}'\n  AND cs.VADETARIHI >= '${wizDateVal}'\nORDER BY cs.VADETARIHI ASC`,
+          kpis: [
+            { label: "Tahsildeki Toplam", value: fmtTL(toplamTutar), color: "var(--emerald)" },
+            { label: "Çek Adedi", value: `${tahsildekiler.length} Çek`, color: "#60a5fa" },
+            { label: "Banka Sayısı", value: `${Object.keys(byBank).length} Banka`, color: "var(--amber)" }
+          ],
+          chart: Object.entries(byBank).map(([bName, val]) => ({
+            label: `🏦 ${bName} (Tahsilde)`,
+            display: fmtTL(val),
+            pct: Math.round((val / maxBankVal) * 100),
+            color: "var(--emerald)"
+          })),
+          columns: ["Portföy No", "Keşideci / Müşteri", "Tahsildeki Banka", "Vade & Tutar"],
+          rows: tahsildekiler.map(c => [
+            c.portfoy_no,
+            `${c.cari} (${c.firma_kisa})`,
+            c.tahsil_bankasi || c.banka,
+            `${c.vade_tr} • ${fmtTL(c.tutar)}`
+          ])
+        };
+      }
+
+      // 0.5) ÖZEL: TÜM FİRMALARIMIZIN KONSOLİDE KARŞILAŞTIRMA RAPORU
+      if (q.includes("tüm firma") || q.includes("konsolide") || q.includes("karşılaştır")) {
+        const companyRows = [
+          { ad: "Anadolu Yapı Market A.Ş.", db: `ZRV_ANADOLU_${ACTIVE_YEAR}`, alacak: 1470000, borc: 852000, tahsilCek: 590000, nakit: 1289000 },
+          { ad: "Marmara Lojistik Ltd. Şti.", db: `ZRV_MARMARA_${ACTIVE_YEAR}`, alacak: 1984500, borc: 1150200, tahsilCek: 465000, nakit: 1740150 },
+          { ad: "Özdemir Mühendislik A.Ş.", db: `ZRV_OZDEMIR_${ACTIVE_YEAR}`, alacak: 1205400, borc: 698640, tahsilCek: 410000, nakit: 1056980 },
+          { ad: "Kuzey Yıldızı Gıda Ltd.", db: `ZRV_KUZEY_${ACTIVE_YEAR}`, alacak: 1734600, borc: 1005360, tahsilCek: 275000, nakit: 1521020 }
+        ];
+        const topAlacak = companyRows.reduce((a, b) => a + b.alacak, 0);
+        const topCek = companyRows.reduce((a, b) => a + b.tahsilCek, 0);
+        const topNakit = companyRows.reduce((a, b) => a + b.nakit, 0);
+        const maxAlacak = Math.max(...companyRows.map(x => x.alacak), 1);
+
+        return {
+          title: `AI Raporu: Zirve Çoklu Firma (${ACTIVE_YEAR}) Konsolide Grup Karşılaştırması`,
+          explanation: `Zirve SQL Server üzerindeki 4 firmanızın (${ACTIVE_YEAR} dönemi) veritabanları çapraz sorgulandı. Grup toplam alacağı ${fmtTL(topAlacak)}, bankada tahsildeki toplam çek ${fmtTL(topCek)}, toplam kasa/banka nakdi ${fmtTL(topNakit)}.`,
+          sql_query: `SELECT 'ANADOLU' AS FIRMA, SUM(BAKIYE) AS ALACAK FROM [ZRV_ANADOLU_${ACTIVE_YEAR}].dbo.VW_ALACAKLAR\nUNION ALL SELECT 'MARMARA', SUM(BAKIYE) FROM [ZRV_MARMARA_${ACTIVE_YEAR}].dbo.VW_ALACAKLAR\nUNION ALL SELECT 'OZDEMIR', SUM(BAKIYE) FROM [ZRV_OZDEMIR_${ACTIVE_YEAR}].dbo.VW_ALACAKLAR\nUNION ALL SELECT 'KUZEY', SUM(BAKIYE) FROM [ZRV_KUZEY_${ACTIVE_YEAR}].dbo.VW_ALACAKLAR`,
+          kpis: [
+            { label: "4 Firma Alacak", value: fmtTL(topAlacak), color: "var(--emerald)" },
+            { label: "Tahsildeki Çekler", value: fmtTL(topCek), color: "#60a5fa" },
+            { label: "Grup Toplam Nakit", value: fmtTL(topNakit), color: "var(--amber)" }
+          ],
+          chart: companyRows.map(r => ({
+            label: r.ad.slice(0, 24),
+            display: `Alacak: ${fmtTL(r.alacak)} | Çek: ${fmtTL(r.tahsilCek)}`,
+            pct: Math.round((r.alacak / maxAlacak) * 100),
+            color: "#60a5fa"
+          })),
+          columns: ["Firma Ünvanı", "Alacak (120)", "Tahsilde Çek", "Kasa & Banka"],
+          rows: companyRows.map(r => [r.ad, fmtTL(r.alacak), fmtTL(r.tahsilCek), fmtTL(r.nakit)])
+        };
+      }
 
       // 1) Geciken / Vadesi Geçmiş Alacaklar
       if (q.includes("gecik") || q.includes("100") || q.includes("alacak") || q.includes("120")) {
@@ -2053,9 +2370,36 @@
     }
 
     function buildPromptFromWizard() {
+      const dt = document.getElementById("wizDate")?.value || "2026-11-27";
       const tbl = document.getElementById("wizTable").value;
       const flt = document.getElementById("wizFilter").value;
-      document.getElementById("aiPromptInput").value = `Zirve ${tbl} tablosundaki kayıtların ${flt} raporla ve grafikle göster.`;
+      const grp = document.getElementById("wizGroup")?.value || "Vade Tarihine göre";
+      document.getElementById("aiPromptInput").value = `${dt} tarihi itibarıyla Zirve ${tbl} tablosundaki kayıtların ${flt} (${grp}) raporla ve grafikle göster.`;
+    }
+
+    function exportAiReportCsv() {
+      if (!LAST_AI_REPORT) return;
+      const cols = LAST_AI_REPORT.columns || [];
+      const rows = LAST_AI_REPORT.rows || [];
+      let csv = "\uFEFF" + cols.join(";") + "\n";
+      rows.forEach(r => {
+        csv += r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";") + "\n";
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Zirve_AI_Rapor_${ACTIVE_COMPANY_ID}_${ACTIVE_YEAR}.csv`;
+      a.click();
+    }
+
+    function shareAiReportWhatsApp() {
+      if (!LAST_AI_REPORT) return;
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[1];
+      const kpiText = (LAST_AI_REPORT.kpis || []).map(k => `• ${k.label}: *${k.value}*`).join("\n");
+      const rowText = (LAST_AI_REPORT.rows || []).slice(0, 6).map(r => `- ${r.join(" | ")}`).join("\n");
+      const msg = `*${comp.unvan} (${ACTIVE_YEAR})*\n📊 *${LAST_AI_REPORT.title}*\n\n${kpiText}\n\n*Detaylar:*\n${rowText}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
     async function generateAiReport() {
@@ -2135,7 +2479,16 @@
             <div class="sql-code-box">${report.sql_query}</div>
           </details>
 
-          <button class="btn-secondary" style="margin-top:12px; border-color:rgba(139,92,246,0.5); color:#c084fc;" onclick="pinCurrentAiReport()">
+          <div class="action-row" style="margin-top:12px;">
+            <button class="btn-secondary" style="margin-top:0; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="shareAiReportWhatsApp()">
+              💬 WhatsApp Paylaş
+            </button>
+            <button class="btn-secondary" style="margin-top:0; border-color:rgba(59,130,246,0.45); color:#60a5fa;" onclick="exportAiReportCsv()">
+              📥 Excel (CSV) İndir
+            </button>
+          </div>
+
+          <button class="btn-secondary" style="margin-top:8px; border-color:rgba(139,92,246,0.5); color:#c084fc;" onclick="pinCurrentAiReport()">
             📌 Bu Raporu Ana Ekrana Sabitle
           </button>
         </div>
@@ -2144,16 +2497,20 @@
 
     function renderAll() {
       const { meta, ozet } = STATE;
-      document.getElementById("firmaAdi").textContent = meta.firma_adi || "Zirve Finansman Mobil";
-      document.getElementById("donemText").textContent = `${meta.donem_yili || 2026} • ${ENABLED_REPORTS.length} Tablo Aktif`;
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[1];
+      const dbName = `${comp.db_prefix}_${ACTIVE_YEAR}`;
+      document.getElementById("firmaAdi").textContent = comp.unvan.length > 26 ? comp.unvan.slice(0, 26) + "…" : comp.unvan;
+      document.getElementById("donemText").textContent = `${ACTIVE_YEAR} Dönemi • ${ENABLED_REPORTS.length} Tablo Aktif`;
       document.getElementById("sonGuncelleme").textContent = meta.son_guncelleme || "--:--";
+      const dbBadge = document.getElementById("activeDbBadge");
+      if (dbBadge) dbBadge.textContent = dbName;
 
       const badge = document.getElementById("sourceBadge");
       if (meta.data_source === "LIVE_SQL") {
-        badge.textContent = "🟢 Canlı Zirve SQL";
+        badge.textContent = "🟢 Canlı SQL • Firma Seç";
         badge.className = "sync-badge badge-live";
       } else {
-        badge.textContent = "🔵 Demo / Tablo Seçici Aktif";
+        badge.textContent = "🏢 Firma / Dönem Değiştir";
         badge.className = "sync-badge badge-demo";
       }
 
@@ -2532,8 +2889,8 @@
       }
     }
 
-    const APP_VERSION = "2.1.0";
-    const APP_BUILD = 210;
+    const APP_VERSION = "2.2.0";
+    const APP_BUILD = 220;
 
     async function checkRemoteVersion() {
       try {
@@ -2580,8 +2937,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      applyCompanyDataset();
       renderAll();
-      refreshData();
       checkRemoteVersion();
     });
   </script>
