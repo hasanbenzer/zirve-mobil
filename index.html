@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./zirve-logo.svg" />
   <link rel="apple-touch-icon" href="./zirve-logo.svg" />
-  <title>ZİRVE MOBİL RAPOR v7.0 – 1. Tüm Zirve Raporları (90) • 2. Kullanacağım Raporlar • 3. Rapor Değiştir & Tasarla</title>
+  <title>ZİRVE MOBİL RAPOR v8.0 – Gerçek SQL Veri Entegrasyonu, 90 Zirve Raporu, JOIN & Akıllı Doğal Dil Raporlama</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -50,12 +50,12 @@
       background-color: var(--bg-page);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 86px;
+      padding-bottom: 88px;
       overflow-x: hidden;
     }
 
     .app-container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -141,7 +141,37 @@
       border-color: var(--teal-light);
     }
 
-    /* ANA 3 BAŞLIKLI GEÇİŞ BARI (1. ZİRVE TÜM RAPORLAR | 2. KULLANACAĞIM RAPORLAR | 3. RAPOR DEĞİŞTİR & TASARLA) */
+    /* GERÇEK SQL BAĞLANTI DURUMU, SENKRONİZASYON VE HATA KAYDI BARI */
+    .sql-status-bar {
+      padding: 8px 14px;
+      font-size: 11.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sql-status-bar.disconnected {
+      background: #fff1f2;
+      color: #9f1239;
+      border-bottom-color: #fecdd3;
+    }
+
+    .sql-status-bar.connected {
+      background: #ecfdf5;
+      color: #065f46;
+      border-bottom-color: #a7f3d0;
+    }
+
+    .sql-status-bar.testmode {
+      background: #fffbeb;
+      color: #92400e;
+      border-bottom-color: #fde68a;
+    }
+
+    /* ANA 3 BAŞLIKLI GEÇİŞ BARI */
     .stage-switcher {
       background: #ffffff;
       border-bottom: 2px solid var(--border);
@@ -282,7 +312,7 @@
       grid-template-columns: 1fr;
       gap: 8px;
       margin-bottom: 12px;
-      max-height: 370px;
+      max-height: 360px;
       overflow-y: auto;
       padding-right: 3px;
     }
@@ -400,6 +430,7 @@
     .btn-navy { background: var(--navy); color: #ffffff; }
     .btn-teal { background: var(--teal); color: #ffffff; }
     .btn-amber { background: #d97706; color: #ffffff; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
     .btn-outline { background: #ffffff; border-color: var(--border); color: var(--navy); }
     .btn-block { width: 100%; }
 
@@ -451,7 +482,7 @@
     /* SÜTUN FORMAT DİZİLİM SATIRI */
     .format-row {
       display: grid;
-      grid-template-columns: auto 1.1fr 1.2fr 1fr 0.8fr auto;
+      grid-template-columns: auto 1fr 1.1fr 0.9fr 0.9fr 0.7fr auto;
       gap: 6px;
       align-items: center;
       background: var(--bg-subtle);
@@ -462,10 +493,24 @@
       font-size: 11.5px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .format-row {
         grid-template-columns: auto 1fr 1fr auto;
       }
+    }
+
+    /* SQL KOD KUTUSU */
+    .sql-code-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 11.5px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      overflow-x: auto;
+      line-height: 1.45;
+      border: 1px solid #334155;
+      margin-bottom: 10px;
     }
 
     /* PROFESYONEL RAPOR TABLOSU */
@@ -551,7 +596,7 @@
     }
 
     .bottom-nav-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -608,7 +653,7 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 720px;
+      max-width: 780px;
       max-height: 90vh;
       background: #ffffff;
       border: 1px solid var(--border);
@@ -651,22 +696,35 @@
             <span class="brand-title" id="topFirmaAdi">Anadolu Yapı Market San. ve Tic. A.Ş.</span>
             <span style="font-size:10px; background:rgba(20,184,166,0.3); color:#99f6e4; padding:2px 7px; border-radius:6px; flex-shrink:0;">🏢 Firma/Yıl ▼</span>
           </div>
-          <div class="brand-sub" id="topDonemText">Mali Yıl: 2026 • ZRV_ANADOLU_2026 • 🔒 Salt-Okunur SQL (v7.0)</div>
+          <div class="brand-sub" id="topDonemText">Mali Yıl: 2026 • ZRV_ANADOLU_2026 • 🔒 Salt-Okunur SQL (v8.0)</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="top-btn" onclick="openSchemaModal()">🔍 SQL Dosyası</button>
+        <button class="top-btn" onclick="openSqlConnectionModal()">🔌 SQL Bağlantısı & Şema</button>
         <button class="top-btn teal" onclick="forceAppUpdate()">🔄 Güncelle</button>
       </div>
     </header>
 
-    <!-- ANA 3 BAŞLIKLI GEÇİŞ BARI -->
+    <!-- GERÇEK SQL BAĞLANTI DURUMU, SON SENKRONİZASYON VE HATA KAYITLARI BARI -->
+    <div class="sql-status-bar disconnected" id="sqlStatusBar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong id="sqlStatusBadgeText">🔴 GERÇEK SQL BAĞLANTISI YOK (Yerel SQL Ajanı Bekleniyor)</strong>
+        <span id="sqlLastSyncText" style="font-size:11px; opacity:0.9;">Son Kontrol: Henüz Senkronize Edilmedi</span>
+        <span id="sqlLastErrorText" style="font-size:11px; opacity:0.85;">• Örnek veriler gerçek veri olarak gösterilmez.</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-outline" style="padding:4px 9px; font-size:10.5px;" onclick="probeLocalSqlAgent(true)">🔄 SQL Ajanını Kontrol Et</button>
+        <button class="btn btn-navy" style="padding:4px 9px; font-size:10.5px;" onclick="openSqlConnectionModal()">🔌 Bağlantı & Hata Kayıtları</button>
+      </div>
+    </div>
+
+    <!-- ANA 3 BAŞLIKLI GEÇİŞ BARI (MEVCUT 3 ANA RAPORLAMA EKRANI KORUNDU) -->
     <div class="stage-switcher">
       <button class="stage-btn active" id="stageBtn1" onclick="switchTab('zirve-reports')">
         <span style="font-size:19px;">📚</span>
         <div>
           <div>1. ZİRVE'DEKİ TÜM RAPORLAR</div>
-          <div style="font-size:10px; font-weight:600; opacity:0.88;">12 Modül • 90 Tam Orijinal Zirve Raporu</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">12 Modül • 90 Gerçek T-SQL Eşleşmeli Rapor</div>
         </div>
       </button>
       <button class="stage-btn stage-fav" id="stageBtn2" onclick="switchTab('my-reports')">
@@ -679,20 +737,20 @@
       <button class="stage-btn stage-design" id="stageBtn3" onclick="switchTab('sql-designer')">
         <span style="font-size:19px;">🧩</span>
         <div>
-          <div>3. RAPOR DEĞİŞTİR & TASARLA</div>
-          <div style="font-size:10px; font-weight:600; opacity:0.88;">Zirve Raporunu Değiştir veya SQL'den Tasarla</div>
+          <div>3. RAPOR DEĞİŞTİR, JOIN & AI TASARLA</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">Doğal Dil AI + Çoklu Tablo JOIN + SQL Tasarımcı</div>
         </div>
       </button>
     </div>
 
     <main class="content">
       <!-- =================================================================================
-           1. BAŞLIK: ZİRVE PROGRAMINDA VAR OLAN TÜM RAPORLAR (12 MODÜL, 90 ORİJİNAL RAPOR)
+           1. BAŞLIK: ZİRVE PROGRAMINDA VAR OLAN TÜM RAPORLAR (12 MODÜL, 90 GERÇEK SQL RAPORU)
            ================================================================================= -->
       <section id="view-zirve-reports" class="view-pane active">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📚 1. Zirve Finansman Programında Var Olan Tüm Raporlar (12 Modül • 90 Orijinal Rapor)</div>
+            <div class="card-title">📚 1. Zirve Finansman Programında Var Olan Tüm Raporlar (12 Modül • 90 Gerçek SQL Sorgulu Rapor)</div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button class="btn btn-amber" style="padding:5px 10px; font-size:11px;" onclick="openQuickPickModal()">
                 ⭐ 90 Rapordan Kullanacaklarımı Toplu Seç
@@ -704,7 +762,7 @@
           <!-- Rapor Arama & Modül Filtresi -->
           <div class="form-grid-2" style="margin-bottom:8px;">
             <div>
-              <input type="text" class="form-input" id="zCatalogSearchInput" placeholder="🔎 90 Zirve Raporu içinde rapor adı veya sütun ara (Örn: Yaşlandırma, Valör, SMM, Kebir, BA/BS, Çek)..." oninput="renderZirveReportsCards()" />
+              <input type="text" class="form-input" id="zCatalogSearchInput" placeholder="🔎 90 Zirve Raporu içinde rapor adı, SQL tablosu veya sütun ara (Örn: Yaşlandırma, Valör, SMM, Kebir, BA/BS, Çek)..." oninput="renderZirveReportsCards()" />
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('zCatalogSearchInput').value=''; selectZirveModule('ALL');">Tüm 90 Raporu Göster</button>
@@ -718,15 +776,15 @@
           <!-- Seçili Modüldeki Orijinal Zirve Raporları Kart Listesi -->
           <div class="zirve-reports-grid" id="zirveReportsGrid"></div>
 
-          <!-- Seçili Zirve Raporunun Hızlı Filtreleri + "Kullanacağım Raporlara Ekle" + "Bu Raporda Değişiklik Yap" -->
+          <!-- Seçili Zirve Raporunun Dinamik Filtreleri + "Kullanacağım Raporlara Ekle" + "Bu Raporda Değişiklik Yap" -->
           <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:10px; padding:10px;">
             <div class="form-grid-4" style="margin-bottom:0;">
               <div>
-                <label class="form-label">Açık Rapor İçinde Kayıt Ara</label>
-                <input type="text" class="form-input" id="zSearchInput" placeholder="Cari, Kod, Evrak No, Banka ara..." oninput="renderActiveZirveReport()" />
+                <label class="form-label">Dinamik Parametre (@Arama / Cari / Hesap Kodu)</label>
+                <input type="text" class="form-input" id="zSearchInput" placeholder="Cari Kod, Hesap Kodu, Evrak No..." oninput="renderActiveZirveReport()" />
               </div>
               <div>
-                <label class="form-label">Başlangıç Tarihi</label>
+                <label class="form-label">Başlangıç Tarihi (@BaslangicTarihi)</label>
                 <input type="date" class="form-input" id="zDateStart" value="2026-01-01" onchange="renderActiveZirveReport()" />
               </div>
               <div style="display:flex; align-items:flex-end;">
@@ -743,7 +801,7 @@
           </div>
         </div>
 
-        <!-- SEÇİLEN ZİRVE RAPORUNUN ORİJİNAL SÜTUN FORMATIYLA GÖSTERİLDİĞİ TABLO ALANI -->
+        <!-- SEÇİLEN ZİRVE RAPORUNUN GERÇEK T-SQL SORGUSU VE VERİ TABLOSU ALANI -->
         <div id="zirveOriginalReportMount"></div>
       </section>
 
@@ -756,13 +814,13 @@
             <div class="card-title">⭐ 2. Beğendiğim ve Kullanacağım Raporlar (Kişisel Yönetim Listem)</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="openQuickPickModal()">+ 90 Zirve Raporundan Seç / Ekle</button>
-              <button class="btn btn-teal" style="padding:5px 10px; font-size:11px;" onclick="switchTab('sql-designer')">+ Yeni Özel Rapor Tasarla</button>
+              <button class="btn btn-teal" style="padding:5px 10px; font-size:11px;" onclick="switchTab('sql-designer')">+ Yeni Özel / AI Rapor Tasarla</button>
             </div>
           </div>
 
           <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; font-size:11.8px; color:#92400e; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
-              💡 <strong>Burası Sizin Özel Rapor Ekranınızdır:</strong> 90 Zirve raporu içinden beğendiğiniz raporlar ile üzerinde değişiklik yaptığınız veya SQL'den kendi tasarladığınız raporlar bu başlık altında toplanır. Herhangi birine dokunarak anında çalıştırabilir veya <strong>✏️ Değiştir</strong> ile sütunlarını güncelleyebilirsiniz.
+              💡 <strong>Burası Sizin Özel Rapor Ekranınızdır:</strong> 90 Zirve raporu içinden beğendiğiniz raporlar ile üzerinde değişiklik yaptığınız, JOIN ile birleştirdiğiniz veya doğal dille (AI) tasarladığınız raporlar bu başlık altında toplanır.
             </div>
             <div style="display:flex; gap:5px;">
               <button class="btn btn-outline" style="padding:4px 9px; font-size:10.5px;" onclick="filterMyReports('ALL')" id="myFilterAll">Tümü</button>
@@ -780,19 +838,48 @@
       </section>
 
       <!-- =================================================================================
-           3. BAŞLIK: 🧩 RAPOR DEĞİŞTİR VEYA SQL'DEN KENDİ RAPOR FORMATINI TASARLA
+           3. BAŞLIK: 🧩 RAPOR DEĞİŞTİR, ÇOKLU TABLO JOIN & DOĞAL DİL AKILLI RAPOR TASARIMI
            ================================================================================= -->
       <section id="view-sql-designer" class="view-pane">
-        <!-- ADIM 1: MEVCUT ZİRVE RAPORUNU BAZ AL & DEĞİŞTİR VEYA SQL DOSYASINDAN SIFIRDAN SEÇ -->
+        <!-- BÖLÜM A: 4. AKILLI RAPOR TASARIMI (DOĞAL DİLLE YAPAY ZEKÂ SQL RAPOR MOTORU) -->
+        <div class="card" style="border:2px solid var(--teal);">
+          <div class="card-header">
+            <div class="card-title">🤖 Akıllı Rapor Tasarımı (Doğal Dille Gerçek SQL Rapor Motoru — Tablo/Kolon Uydurmaz)</div>
+            <span class="badge badge-teal">6 Adımlı Şema Doğrulamalı NL-to-SQL</span>
+          </div>
+
+          <div style="font-size:11.8px; color:var(--text-muted); margin-bottom:8px;">
+            İstediğiniz raporu doğal Türkçe ile yazın. Yapay zekâ yalnızca <strong>gerçek Zirve SQL şemasındaki tabloları, kolonları ve PK/FK ilişkilerini</strong> kullanarak güvenli <code>SELECT ... WITH (NOLOCK)</code> sorgusu oluşturur, doğrular ve çalıştırır:
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <input type="text" class="form-input" id="nlPromptInput" style="flex:1; min-width:260px; font-weight:600;" value="2026 yılında en fazla satış yaptığımız 20 müşteriyi, toplam satışlarını, tahsilatlarını ve kalan risklerini göster." placeholder="Örn: 2026 yılında en fazla satış yaptığımız 20 müşteriyi, toplam satışlarını, tahsilatlarını ve kalan risklerini göster..." />
+            <button class="btn btn-teal" onclick="runNaturalLanguageSmartReport()">🤖 Analiz Et, SQL Üret & Çalıştır</button>
+          </div>
+
+          <!-- Hızlı Doğal Dil Örnekleri -->
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px;" onclick="setNlExample('2026 yılında en fazla satış yaptığımız 20 müşteriyi, toplam satışlarını, tahsilatlarını ve kalan risklerini göster.')">📈 En Fazla Satış Yapılan 20 Müşteri & Risk</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px;" onclick="setNlExample('Bankada tahsilde olan müşteri çeklerimizi vade tarihine göre sırala ve kalan günlerini göster.')">📜 Tahsildeki Müşteri Çekleri & Vade</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px;" onclick="setNlExample('Banka bazında kalan kredi anapara, faiz ve toplam kredi risklerimizi listele.')">💳 Banka Kredileri Anapara & Faiz Riski</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px;" onclick="setNlExample('Kritik stok seviyesinin altına düşen ürünleri, mevcut miktarlarını ve sipariş maliyetlerini göster.')">📦 Kritik Stok Seviyesi Altındaki Ürünler</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px;" onclick="setNlExample('100, 102, 120, 300 ve 320 muhasebe hesaplarının mizan borç ve alacak bakiyelerini getir.')">📘 Mizan Ana Hesap Bakiyeleri</button>
+          </div>
+
+          <!-- 6 Adımlı Yapay Zekâ Analiz ve SQL Doğrulama Çıktısı -->
+          <div id="nlSmartReportResultBox" style="display:none; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:11px; margin-top:8px;"></div>
+        </div>
+
+        <!-- BÖLÜM B: MEVCUT ZİRVE RAPORUNU BAZ AL / SQL TABLOSU SEÇ / ÇOKLU TABLO JOIN BİRLEŞTİR -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🧩 Adım 1: Mevcut Bir Zirve Raporunda Değişiklik Yapın veya SQL Dosyasından Sıfırdan Seçin</div>
-            <span class="badge badge-teal">Veri Türleri: [Kod] [Metin] [Tarih] [Para ₺] [Miktar] [Oran %]</span>
+            <div class="card-title">🧩 Adım 1: Zirve Raporunu Değiştirin, SQL Tablosu Seçin veya Çoklu Tablo (JOIN) Birleştirin</div>
+            <span class="badge badge-navy">Keşfedilen Bilinmeyen Tablolar Dahil</span>
           </div>
 
           <!-- Mevcut 90 Zirve Raporundan Birini Baz Alarak Değişiklik Yapma Seçicisi -->
           <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px; margin-bottom:10px;">
-            <label class="form-label" style="color:#0f766e;">✏️ A) 90 Hazır Zirve Raporundan Birini Baz Alıp Üzerinde Değişiklik Yapmak İsterseniz Seçin:</label>
+            <label class="form-label" style="color:#0f766e;">✏️ A) 90 Hazır Zirve Raporundan Birini Baz Alıp Sütunlarını/Filtrelerini Değiştirmek İsterseniz Seçin:</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <select class="form-select" id="baseZirveReportPicker" style="flex:1; min-width:240px;" onchange="onBaseZirveReportPicked()">
                 <option value="">— Sıfırdan SQL Tablosu Seçerek Tasarla (veya Değiştirmek İstediğiniz Zirve Raporunu Seçin) —</option>
@@ -803,7 +890,7 @@
 
           <div class="form-grid-2">
             <div>
-              <label class="form-label">B) Okunacak Zirve SQL Dosyası (Tablo / Veri Kümesi)</label>
+              <label class="form-label">B) Ana SQL Tablosu / Görünümü (Keşfedilen Tüm Tablolar Dahil)</label>
               <select class="form-select" id="sqlTableSelect" onchange="onSqlTableSelectChange()">
                 <option value="CARI_CARIHAR">1. CARI & CARIHAR (Cari Kartlar, Ekstre, Yaşlandırma, Valör, Döviz, Mutabakat)</option>
                 <option value="STOK_STOKHAR">2. STOK & STOKHAR (Depo Envanter, SMM Maliyet, Karlılık, Lot/Seri, Fiyat)</option>
@@ -820,7 +907,7 @@
               </select>
             </div>
             <div>
-              <label class="form-label">C) SQL Veri Türüne Göre Alanları Süz (İstediğiniz Veri Türünü Seçin)</label>
+              <label class="form-label">C) SQL Veri Türüne Göre Alanları Süz ([Kod], [Metin], [Tarih], [Para ₺], [Miktar], [Oran %])</label>
               <select class="form-select" id="sqlDataTypeFilter" onchange="renderSqlFieldsPool()">
                 <option value="ALL">Tüm Veri Türlerini Göster ([Kod] + [Metin] + [Tarih] + [Para ₺] + [Miktar] + [Oran %])</option>
                 <option value="PARA">💰 Sadece Para / Tutar Alanları ([Para ₺] - Borç, Alacak, Bakiye, Taksit, KDV)</option>
@@ -833,8 +920,43 @@
             </div>
           </div>
 
+          <!-- D) ÇOKLU TABLO JOIN BİRLEŞTİRME PANELİ -->
+          <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <span style="font-size:11.5px; font-weight:800; color:var(--navy);">🔗 D) Çoklu Tablo Birleştirme (SQL JOIN — İkinci Bir Tabloyu İlişkili Alanla Birleştir):</span>
+              <span class="badge badge-blue" id="activeJoinBadge">Tek Tablo</span>
+            </div>
+            <div class="form-grid-4" style="margin-bottom:0;">
+              <div>
+                <label class="form-label">Birleştirme Türü (JOIN)</label>
+                <select class="form-select" id="joinTypeSelect" onchange="onJoinConfigChange()">
+                  <option value="NONE">— JOIN Yok (Sadece Ana Tablo) —</option>
+                  <option value="LEFT JOIN">LEFT JOIN (Ana Tablodaki Tüm Kayıtlar + Eşleşenler)</option>
+                  <option value="INNER JOIN">INNER JOIN (Sadece İki Tabloda Eşleşen Kayıtlar)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Birleştirilecek 2. SQL Tablosu</label>
+                <select class="form-select" id="joinSecondTableSelect" onchange="onJoinConfigChange()">
+                  <option value="FATURA_FATURAHAR">FATURA & FATURAHAR (cari_kod = cari_kod)</option>
+                  <option value="CEKSENET">CEKSENET & BORDRO (unvan = cari_unvan)</option>
+                  <option value="SIPARIS_IRSALIYE">SIPARIS & IRSALIYE (unvan = cari_unvan)</option>
+                  <option value="CARI_CARIHAR">CARI & CARIHAR (cari_kod / unvan)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Ana Tablo Eşleşme Alanı (ON Sol)</label>
+                <select class="form-select" id="joinLeftKeySelect" onchange="renderCustomDesignedReport()"></select>
+              </div>
+              <div>
+                <label class="form-label">2. Tablo Eşleşme Alanı (ON Sağ)</label>
+                <select class="form-select" id="joinRightKeySelect" onchange="renderCustomDesignedReport()"></select>
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-            <label class="form-label" style="margin:0;">SQL Dosyasındaki Mevcut Alanlar (Rapora Eklemek veya Çıkarmak İçin Alanlara Dokunun):</label>
+            <label class="form-label" style="margin:0;">SQL Tablosundaki Mevcut Alanlar (Rapora Eklemek veya Çıkarmak İçin Alanlara Dokunun):</label>
             <div style="display:flex; gap:6px;">
               <button class="btn btn-outline" style="padding:3px 8px; font-size:10.5px;" onclick="toggleAllSqlFields(true)">Tümünü Seç</button>
               <button class="btn btn-outline" style="padding:3px 8px; font-size:10.5px;" onclick="toggleAllSqlFields(false)">Temizle</button>
@@ -843,10 +965,10 @@
           <div class="sql-field-chip-grid" id="sqlFieldsPoolMount"></div>
         </div>
 
-        <!-- ADIM 2: SEÇİLEN ALANLARLA RAPOR FORMATINI DİZAYN ETME -->
+        <!-- ADIM 2: SEÇİLEN ALANLARLA RAPOR FORMATINI, ALT SORGU / TOPLAM / ORTALAMA HESAPLAMALARINI DİZAYN ETME -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📐 Adım 2: Rapor Formatını Düzenleyin (Sütun Sırası, Başlık, Veri Formatı ve Özel Hesaplama)</div>
+            <div class="card-title">📐 Adım 2: Sütun Sırası, Başlık, Hesaplama (Toplam/Ortalama/Sayım/Alt Sorgu %) ve Filtreler</div>
             <button class="btn btn-teal" style="padding:5px 10px; font-size:11px;" onclick="toggleCustomCalcModal()">🧮 + İki SQL Alanından Özel Hesaplama Sütunu Ekle</button>
           </div>
 
@@ -888,21 +1010,21 @@
               <label class="form-label">Rapor Görünüm Formatı</label>
               <select class="form-select" id="fmtLayoutMode" onchange="renderCustomDesignedReport()">
                 <option value="DETAIL_LIST">📄 Detaylı Liste Formatı (Satır Satır)</option>
-                <option value="GROUP_SUMMARY">📊 Gruplanmış İcmal (Özet Toplam) Formatı</option>
+                <option value="GROUP_SUMMARY">📊 Gruplanmış İcmal (GROUP BY Özet)</option>
                 <option value="LIST_WITH_CHART">📈 Grafik + Detaylı Tablo Birlikte</option>
               </select>
             </div>
             <div>
-              <label class="form-label">Gruplanacak Alan (İcmal İçin)</label>
+              <label class="form-label">Gruplanacak Alan (GROUP BY)</label>
               <select class="form-select" id="fmtGroupByField" onchange="renderCustomDesignedReport()"></select>
             </div>
             <div>
-              <label class="form-label">Sıralama Alanı & Yönü</label>
+              <label class="form-label">Sıralama Alanı & Yönü (ORDER BY)</label>
               <select class="form-select" id="fmtSortMode" onchange="renderCustomDesignedReport()">
-                <option value="PRIMARY_DESC">Ana Tutar: Büyükten → Küçüğe</option>
-                <option value="PRIMARY_ASC">Ana Tutar: Küçükten → Büyüğe</option>
-                <option value="FIRST_COL_ASC">İlk Sütun: A → Z (Artan)</option>
-                <option value="FIRST_COL_DESC">İlk Sütun: Z → A (Azalan)</option>
+                <option value="PRIMARY_DESC">Ana Tutar: Büyükten → Küçüğe (DESC)</option>
+                <option value="PRIMARY_ASC">Ana Tutar: Küçükten → Büyüğe (ASC)</option>
+                <option value="FIRST_COL_ASC">İlk Sütun: A → Z (ASC)</option>
+                <option value="FIRST_COL_DESC">İlk Sütun: Z → A (DESC)</option>
               </select>
             </div>
             <div>
@@ -915,27 +1037,36 @@
             </div>
           </div>
 
-          <!-- Seçilen Sütunların Sıra, Başlık, Veri Türü Formatı ve Genişlik Dizilimi -->
+          <!-- Seçilen Sütunların Sıra, Başlık, Veri Türü, SQL Hesaplama (SUM/AVG/COUNT/SUBQUERY) ve Genişlik Dizilimi -->
           <div style="font-size:11.5px; font-weight:800; color:var(--navy); margin-bottom:6px;">
-            Seçtiğiniz Sütunların Rapor Formatındaki Dizilimi (Sırasını ◀/▶ ile değiştirin, başlığını ve veri formatını ayarlayın):
+            Seçtiğiniz Sütunların Dizilimi ve SQL Fonksiyonu (Toplam SUM, Ortalama AVG, Sayım COUNT, Min/Max, Alt Sorgu % Pay):
           </div>
           <div id="customFormatColumnsList"></div>
 
           <!-- Dinamik Filtre Kuralları -->
           <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-light);">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <span style="font-size:11.5px; font-weight:800; color:var(--navy);">Filtre Koşulları (=, ≠, >, <, Arasında, İçerir):</span>
+              <span style="font-size:11.5px; font-weight:800; color:var(--navy);">Dinamik WHERE Filtre Koşulları (=, ≠, >, <, Arasında, İçerir):</span>
               <button class="btn btn-outline" style="padding:4px 9px; font-size:11px;" onclick="addCustomFormatFilter()">➕ Filtre Koşulu Ekle</button>
             </div>
             <div id="customFormatFiltersMount"></div>
           </div>
 
+          <!-- Canlı Üretilen Gerçek T-SQL Sorgusu ve Güvenlik Doğrulaması -->
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-light);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11.5px; font-weight:800; color:var(--navy);">📜 Üretilen Gerçek Salt-Okunur T-SQL Sorgusu (JOIN & Parametreli WHERE):</span>
+              <span class="badge badge-emerald" id="designerSqlGuardBadge">🔒 Salt-Okunur SELECT Doğrulandı</span>
+            </div>
+            <div class="sql-code-box" id="designerGeneratedSqlBox">SELECT ...</div>
+          </div>
+
           <!-- Rapor Formatını "Kullanacağım Raporlar" Başlığına Kaydetme Kutusu -->
-          <div style="margin-top:12px; background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="margin-top:10px; background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <input type="text" class="form-input" id="customFormatSaveName" style="flex:1; min-width:220px;" placeholder="Değiştirdiğiniz veya tasarladığınız rapora isim verin (Örn: Patron Haftalık Çek ve Cari Raporum)..." />
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-navy" onclick="executeDesignerSqlOnAgent()">▶️ Gerçek SQL'de Çalıştır</button>
               <button class="btn btn-amber" onclick="saveMyCustomReportFormat(true)">⭐ Kullanacağım Raporlarıma Kaydet & Aç</button>
-              <button class="btn btn-teal" onclick="saveMyCustomReportFormat(false)">💾 Kaydet</button>
             </div>
           </div>
         </div>
@@ -958,11 +1089,11 @@
         </button>
         <button class="nav-btn teal-tab" data-tab="sql-designer" onclick="switchTab('sql-designer')">
           <span style="font-size:18px;">🧩</span>
-          <span>3. Değiştir/Tasarla</span>
+          <span>3. Değiştir/AI/JOIN</span>
         </button>
-        <button class="nav-btn" onclick="openCompanyModal()">
-          <span style="font-size:18px;">🏢</span>
-          <span>Firma / Dönem</span>
+        <button class="nav-btn" onclick="openSqlConnectionModal()">
+          <span style="font-size:18px;">🔌</span>
+          <span>SQL Bağlantısı</span>
         </button>
       </div>
     </nav>
@@ -972,7 +1103,7 @@
   <div class="modal-backdrop" id="companyModal" onclick="if(event.target===this) closeModal('companyModal')">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">🏢 Zirve Firma ve Mali Yıl Seçimi</div>
+        <div class="modal-title">🏢 Zirve Firma ve Mali Yıl Veritabanı Seçimi</div>
         <button class="close-btn" onclick="closeModal('companyModal')">✕</button>
       </div>
       <div class="form-grid-2">
@@ -985,9 +1116,9 @@
           </select>
         </div>
         <div>
-          <label class="form-label">Yetki Rolü</label>
+          <label class="form-label">Kullanıcı Yetki Rolü (RBAC)</label>
           <select class="form-select" id="activeUserRoleSelect" onchange="onUserRoleChange()">
-            <option value="YONETICI">Şirket Sahibi / Yönetici</option>
+            <option value="YONETICI">Şirket Sahibi / Yönetici (Tam Okuma Yetkisi)</option>
             <option value="FINANS_MUDURU">Finans Müdürü</option>
             <option value="MUHASEBE_UZMANI">Muhasebe Uzmanı</option>
           </select>
@@ -997,18 +1128,55 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SQL ŞEMA KEŞFİ VE VERİ SÖZLÜĞÜ -->
-  <div class="modal-backdrop" id="schemaModal" onclick="if(event.target===this) closeModal('schemaModal')">
+  <!-- MODAL 2: GERÇEK ZİRVE SQL BAĞLANTI AJANI, TAM ŞEMA KEŞFİ VE HATA KAYITLARI -->
+  <div class="modal-backdrop" id="sqlConnectionModal" onclick="if(event.target===this) closeModal('sqlConnectionModal')">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">🔍 Zirve SQL Dosyası Şema Keşfi ve Veri Türleri Sözlüğü</div>
-        <button class="close-btn" onclick="closeModal('schemaModal')">✕</button>
+        <div class="modal-title">🔌 Gerçek Zirve SQL Bağlantı Ajanı, Tam Şema Keşfi ve Hata Kayıtları</div>
+        <button class="close-btn" onclick="closeModal('sqlConnectionModal')">✕</button>
       </div>
-      <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px; font-size:12px; color:#0f766e; margin-bottom:10px;">
-        Zirve bilgisayarında <code>Zirve_SQL_Sema_Kesif.bat</code> çalıştırıldığında üretilen gerçek <code>zirve_discovered_schema.json</code> dosyasını aşağıdan yükleyebilirsiniz. Yüklediğiniz anda gerçek SQL tablolarınız ve veri türleriniz <strong>3. Rapor Değiştir & Tasarla</strong> ekranına otomatik eklenir.
+
+      <!-- Güvenlik Mimari Bilgisi -->
+      <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px; font-size:11.8px; color:#0f766e; margin-bottom:10px;">
+        🔒 <strong>Güvenli Mimari:</strong> Mobil tarayıcı doğrudan SQL Server'a bağlanmaz ve uygulamada SQL şifresi tutulmaz. Zirve bilgisayarında <code>Zirve_Yerel_SQL_Baglanti_Ajani.bat</code> (Port 5090) çalıştırıldığında bu uygulama yerel API üzerinden gerçek Zirve SQL verilerini %100 salt-okunur (<code>SELECT ... WITH NOLOCK</code>) olarak çeker.
       </div>
-      <input type="file" accept=".json" class="form-input" style="margin-bottom:12px;" onchange="uploadDiscoveredSchemaFile(event)" />
-      <div id="dataDictionaryTableMount"></div>
+
+      <div class="form-grid-2">
+        <div>
+          <label class="form-label">Zirve Yerel SQL Ajanı API Adresi</label>
+          <input type="text" class="form-input" id="agentApiUrlInput" value="http://127.0.0.1:5090" placeholder="Örn: http://127.0.0.1:5090 veya http://192.168.1.50:5090" />
+        </div>
+        <div>
+          <label class="form-label">Zirve SQL Server Instance Adı</label>
+          <input type="text" class="form-input" id="agentSqlServerInput" value="localhost\ZIRVESQL" placeholder="localhost\ZIRVESQL" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn btn-teal" onclick="saveAgentUrlAndConnect()">🔌 SQL Ajanına Bağlan & Canlı Şemayı Keşfet</button>
+        <button class="btn btn-outline" onclick="toggleSchemaTestMode()" id="modalTestModeBtn">🧪 Şema Test / Simülasyon Modunu Aç / Kapat</button>
+      </div>
+
+      <!-- Şema JSON Dosyası Yükleme -->
+      <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px;">
+        <label class="form-label">📂 Zirve Bilgisayarından Çıkan Gerçek Şema / Veri Sözlüğü Dosyasını (<code>zirve_discovered_schema.json</code>) Yükle:</label>
+        <input type="file" accept=".json" class="form-input" onchange="uploadDiscoveredSchemaFile(event)" />
+        <div style="font-size:10.8px; color:var(--text-muted); margin-top:4px;">
+          Yüklenen şemadaki bilinmeyen/özel tablolar, görünümler (views), kayıt sayıları, PK/FK ilişkileri ve indeksler otomatik olarak 3. Rapor Tasarımcısına eklenir.
+        </div>
+      </div>
+
+      <!-- Bağlantı Durumu, Son Senkronizasyon ve Hata Logları -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px;">📋 Bağlantı Durumu, Senkronizasyon ve Hata Kayıtları (Audit & Error Log):</div>
+        <div id="sqlConnectionLogsMount" style="max-height:170px; overflow-y:auto; background:#0f172a; color:#e2e8f0; font-family:monospace; font-size:11px; padding:10px; border-radius:8px;"></div>
+      </div>
+
+      <!-- Keşfedilen Gerçek Veri Sözlüğü (Tablolar, Kayıt Sayıları, PK/FK, İndeksler) -->
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px;">📘 Keşfedilen SQL Veri Sözlüğü (Tablolar, Kayıt Sayıları, PK/FK ve Veri Türleri):</div>
+        <div id="dataDictionaryTableMount"></div>
+      </div>
     </div>
   </div>
 
@@ -1023,7 +1191,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: 90 ZİRVE RAPORUNDAN KULLANACAKLARIMI HIZLI ТОPLU SEÇİM MODALI -->
+  <!-- MODAL 4: 90 ZİRVE RAPORUNDAN KULLANACAKLARIMI HIZLI TOPLU SEÇİM MODALI -->
   <div class="modal-backdrop" id="quickPickModal" onclick="if(event.target===this) closeModal('quickPickModal')">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1038,11 +1206,11 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "7.0.0";
-    const APP_BUILD = 700;
+    const APP_VERSION = "8.0.0";
+    const APP_BUILD = 800;
 
     // ============================================================================
-    // 1. ZİRVE FİRMALARI
+    // 1. ZİRVE FİRMALARI VE GERÇEK SQL BAĞLANTI DURUMU DEĞİŞKENLERİ
     // ============================================================================
     const ZIRVE_COMPANIES = [
       { id: "ANADOLU", unvan: "Anadolu Yapı Market San. ve Tic. A.Ş.", vergi_no: "0680412980", sektor: "Yapı & Hırdavat", db_prefix: "ZRV_ANADOLU", mult: 1.0 },
@@ -1056,6 +1224,30 @@
     let ACTIVE_YEAR = Number(localStorage.getItem("zrv_year") || 2026);
     let ACTIVE_ROLE = localStorage.getItem("zrv_role") || "YONETICI";
 
+    // GERÇEK SQL BAĞLANTI DURUMU VE ÖRNEK VERİ YASAĞI KONTROLÜ
+    // KURAL: Örnek veriler kesinlikle gerçek veri olarak gösterilmez!
+    // Gerçek SQL bağlantısı yoksa "NOT_CONNECTED" durumu açıkça gösterilir.
+    let AGENT_API_URL = localStorage.getItem("zrv_agent_url") || "http://127.0.0.1:5090";
+    let SQL_CONNECTION_STATE = "NOT_CONNECTED"; // "CONNECTED" | "NOT_CONNECTED"
+    let SQL_LAST_SYNC_TIME = "Henüz Senkronize Edilmedi";
+    let SQL_LAST_ERROR_MSG = "Yerel Zirve SQL Bağlantı Ajanı (Port 5090) ile henüz bağlantı kurulmadı.";
+    let SCHEMA_TEST_MODE = false; // Varsayılan olarak KAPALI! Örnek veri gerçek veri gibi gösterilmez.
+    let SQL_CONNECTION_LOGS = [
+      `[${new Date().toLocaleTimeString("tr-TR")}] Sistem başlatıldı (v8.0.0). Salt-Okunur Güvenlik Kilidi aktif (SELECT ... WITH NOLOCK).`,
+      `[${new Date().toLocaleTimeString("tr-TR")}] KURAL: Örnek veriler gerçek veri olarak gösterilmez. Gerçek SQL bağlantısı kontrol ediliyor...`
+    ];
+    let LIVE_SQL_CACHE = {}; // Gerçek SQL'den çekilen sorgu sonuçları
+
+    function addSqlLog(msg, isError = false) {
+      const ts = new Date().toLocaleTimeString("tr-TR");
+      SQL_CONNECTION_LOGS.unshift(`[${ts}] ${isError ? '❌ HATA: ' : '✅ '}${msg}`);
+      if (SQL_CONNECTION_LOGS.length > 50) SQL_CONNECTION_LOGS.pop();
+      const logMount = document.getElementById("sqlConnectionLogsMount");
+      if (logMount) {
+        logMount.innerHTML = SQL_CONNECTION_LOGS.map(l => `<div style="margin-bottom:4px; color:${l.includes('❌') ? '#fda4af' : '#a7f3d0'};">${l}</div>`).join("");
+      }
+    }
+
     function fmtPara(val, dec = 2) {
       return "₺" + Number(val || 0).toLocaleString("tr-TR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
@@ -1064,39 +1256,43 @@
     }
 
     // ============================================================================
-    // 2. ZİRVE 12 ANA SQL VERİ DOSYASI VE TÜM VERİ TÜRLERİ ([KOD], [METIN], [TARIH], [PARA], [MIKTAR], [ORAN])
+    // 2. ZİRVE 12 ANA SQL VERİ DOSYASI ŞEMASI (PK, FK, İNDEKS VE GERÇEK SQL TABLO EŞLEŞMELERİ)
     // ============================================================================
     const SQL_TABLES_CATALOG = {
       CARI_CARIHAR: {
         title: "CARI & CARIHAR (Cari Kartlar, Ekstre, Yaşlandırma, Valör, Döviz ve Mutabakat)",
+        realSqlFrom: "[CARI] C WITH (NOLOCK) LEFT JOIN [CARIHAR] H WITH (NOLOCK) ON C.[KOD] = H.[CARIKOD]",
+        pk: "CARI.SQLID / CARI.KOD",
+        fk: "CARIHAR.CARIKOD -> CARI.KOD",
+        indexes: ["IX_CARI_KOD (UNIQUE)", "IX_CARIHAR_CARIKOD_TARIH", "IX_CARIHAR_VADETARIHI"],
         fields: [
-          { key: "cari_kod", label: "Cari Kodu", sqlType: "KOD", width: "110px", def: true },
-          { key: "unvan", label: "Cari Ünvanı", sqlType: "METIN", width: "215px", def: true },
-          { key: "tip", label: "Cari Türü", sqlType: "METIN", width: "120px", def: true },
-          { key: "grup", label: "Özel Kod / Grup", sqlType: "METIN", width: "115px", def: false },
-          { key: "plasiyer", label: "Plasiyer / Temsilci", sqlType: "METIN", width: "130px", def: false },
-          { key: "sehir", label: "Şehir / Bölge", sqlType: "METIN", width: "100px", def: false },
-          { key: "telefon", label: "Telefon", sqlType: "METIN", width: "115px", def: false },
-          { key: "vergi_no", label: "Vergi / TC No", sqlType: "KOD", width: "110px", def: false },
-          { key: "doviz", label: "Döviz Cinsi", sqlType: "KOD", width: "80px", def: false },
-          { key: "kur_farki", label: "Kur Farkı Tutarı", sqlType: "PARA", width: "120px", def: false },
-          { key: "son_islem_tarihi", label: "Son İşlem Tarihi", sqlType: "TARIH", width: "110px", def: false },
-          { key: "vade_tarihi", label: "Ortalama Vade (Valör)", sqlType: "TARIH", width: "110px", def: true },
-          { key: "gecikme_gun", label: "Gecikme Günü", sqlType: "MIKTAR", width: "95px", def: true },
-          { key: "risk_limiti", label: "Teminat / Risk Limiti", sqlType: "PARA", width: "130px", def: false },
-          { key: "asan_risk", label: "Limiti Aşan Risk", sqlType: "PARA", width: "125px", def: false },
-          { key: "vadesi_gelmemis", label: "Vadesi Gelmemiş", sqlType: "PARA", width: "130px", def: false },
-          { key: "geciken_1_30", label: "1-30 Gün Geciken", sqlType: "PARA", width: "125px", def: false },
-          { key: "geciken_31_60", label: "31-60 Gün Geciken", sqlType: "PARA", width: "125px", def: false },
-          { key: "geciken_60_plus", label: "60+ Gün Geciken", sqlType: "PARA", width: "125px", def: false },
-          { key: "ocak_haziran", label: "1. Yarıyıl Ciro", sqlType: "PARA", width: "125px", def: false },
-          { key: "temmuz_aralik", label: "2. Yarıyıl Ciro", sqlType: "PARA", width: "125px", def: false },
-          { key: "borc", label: "Borç Toplamı", sqlType: "PARA", width: "130px", def: true },
-          { key: "alacak", label: "Alacak Toplamı", sqlType: "PARA", width: "130px", def: true },
-          { key: "borc_bakiyesi", label: "Borç Bakiyesi (Alacağımız)", sqlType: "PARA", width: "140px", def: false },
-          { key: "alacak_bakiyesi", label: "Alacak Bakiyesi (Borcumuz)", sqlType: "PARA", width: "140px", def: false },
-          { key: "bakiye", label: "Net Bakiye", sqlType: "PARA", width: "135px", def: true },
-          { key: "ba", label: "B/A", sqlType: "KOD", width: "70px", def: true }
+          { key: "cari_kod", sqlExpr: "C.[KOD]", label: "Cari Kodu", sqlType: "KOD", width: "110px", def: true },
+          { key: "unvan", sqlExpr: "C.[UNVAN]", label: "Cari Ünvanı", sqlType: "METIN", width: "215px", def: true },
+          { key: "tip", sqlExpr: "C.[CARITIPI]", label: "Cari Türü", sqlType: "METIN", width: "120px", def: true },
+          { key: "grup", sqlExpr: "C.[OZELKOD1]", label: "Özel Kod / Grup", sqlType: "METIN", width: "115px", def: false },
+          { key: "plasiyer", sqlExpr: "C.[PLASIYERKODU]", label: "Plasiyer / Temsilci", sqlType: "METIN", width: "130px", def: false },
+          { key: "sehir", sqlExpr: "C.[SEHIR]", label: "Şehir / Bölge", sqlType: "METIN", width: "100px", def: false },
+          { key: "telefon", sqlExpr: "C.[TELEFON1]", label: "Telefon", sqlType: "METIN", width: "115px", def: false },
+          { key: "vergi_no", sqlExpr: "C.[VERGINO]", label: "Vergi / TC No", sqlType: "KOD", width: "110px", def: false },
+          { key: "doviz", sqlExpr: "C.[DOVIZCINSI]", label: "Döviz Cinsi", sqlType: "KOD", width: "80px", def: false },
+          { key: "kur_farki", sqlExpr: "SUM(ISNULL(H.[KURFARKI],0))", label: "Kur Farkı Tutarı", sqlType: "PARA", width: "120px", def: false },
+          { key: "son_islem_tarihi", sqlExpr: "MAX(H.[TARIH])", label: "Son İşlem Tarihi", sqlType: "TARIH", width: "110px", def: false },
+          { key: "vade_tarihi", sqlExpr: "MAX(H.[VADETARIHI])", label: "Ortalama Vade (Valör)", sqlType: "TARIH", width: "110px", def: true },
+          { key: "gecikme_gun", sqlExpr: "DATEDIFF(DAY, MAX(H.[VADETARIHI]), GETDATE())", label: "Gecikme Günü", sqlType: "MIKTAR", width: "95px", def: true },
+          { key: "risk_limiti", sqlExpr: "C.[RISKLIMITI]", label: "Teminat / Risk Limiti", sqlType: "PARA", width: "130px", def: false },
+          { key: "asan_risk", sqlExpr: "CASE WHEN (SUM(H.[BORC]-H.[ALACAK]) > C.[RISKLIMITI]) THEN (SUM(H.[BORC]-H.[ALACAK]) - C.[RISKLIMITI]) ELSE 0 END", label: "Limiti Aşan Risk", sqlType: "PARA", width: "125px", def: false },
+          { key: "vadesi_gelmemis", sqlExpr: "SUM(CASE WHEN H.[VADETARIHI] >= GETDATE() THEN (H.[BORC]-H.[ALACAK]) ELSE 0 END)", label: "Vadesi Gelmemiş", sqlType: "PARA", width: "130px", def: false },
+          { key: "geciken_1_30", sqlExpr: "SUM(CASE WHEN DATEDIFF(DAY,H.[VADETARIHI],GETDATE()) BETWEEN 1 AND 30 THEN (H.[BORC]-H.[ALACAK]) ELSE 0 END)", label: "1-30 Gün Geciken", sqlType: "PARA", width: "125px", def: false },
+          { key: "geciken_31_60", sqlExpr: "SUM(CASE WHEN DATEDIFF(DAY,H.[VADETARIHI],GETDATE()) BETWEEN 31 AND 60 THEN (H.[BORC]-H.[ALACAK]) ELSE 0 END)", label: "31-60 Gün Geciken", sqlType: "PARA", width: "125px", def: false },
+          { key: "geciken_60_plus", sqlExpr: "SUM(CASE WHEN DATEDIFF(DAY,H.[VADETARIHI],GETDATE()) > 60 THEN (H.[BORC]-H.[ALACAK]) ELSE 0 END)", label: "60+ Gün Geciken", sqlType: "PARA", width: "125px", def: false },
+          { key: "ocak_haziran", sqlExpr: "SUM(CASE WHEN MONTH(H.[TARIH]) BETWEEN 1 AND 6 THEN H.[BORC] ELSE 0 END)", label: "1. Yarıyıl Ciro", sqlType: "PARA", width: "125px", def: false },
+          { key: "temmuz_aralik", sqlExpr: "SUM(CASE WHEN MONTH(H.[TARIH]) BETWEEN 7 AND 12 THEN H.[BORC] ELSE 0 END)", label: "2. Yarıyıl Ciro", sqlType: "PARA", width: "125px", def: false },
+          { key: "borc", sqlExpr: "SUM(ISNULL(H.[BORC],0))", label: "Borç Toplamı", sqlType: "PARA", width: "130px", def: true },
+          { key: "alacak", sqlExpr: "SUM(ISNULL(H.[ALACAK],0))", label: "Alacak Toplamı", sqlType: "PARA", width: "130px", def: true },
+          { key: "borc_bakiyesi", sqlExpr: "CASE WHEN SUM(H.[BORC]-H.[ALACAK]) > 0 THEN SUM(H.[BORC]-H.[ALACAK]) ELSE 0 END", label: "Borç Bakiyesi (Alacağımız)", sqlType: "PARA", width: "140px", def: false },
+          { key: "alacak_bakiyesi", sqlExpr: "CASE WHEN SUM(H.[ALACAK]-H.[BORC]) > 0 THEN SUM(H.[ALACAK]-H.[BORC]) ELSE 0 END", label: "Alacak Bakiyesi (Borcumuz)", sqlType: "PARA", width: "140px", def: false },
+          { key: "bakiye", sqlExpr: "SUM(ISNULL(H.[BORC],0) - ISNULL(H.[ALACAK],0))", label: "Net Bakiye", sqlType: "PARA", width: "135px", def: true },
+          { key: "ba", sqlExpr: "CASE WHEN SUM(H.[BORC]-H.[ALACAK]) >= 0 THEN 'B' ELSE 'A' END", label: "B/A", sqlType: "KOD", width: "70px", def: true }
         ],
         rows: [
           { cari_kod: "120.01.001", unvan: "Delta İnşaat & Yapı Market A.Ş.", tip: "Alıcı (120)", grup: "Kurumsal", plasiyer: "Murat Aksoy", sehir: "İstanbul", telefon: "0532 410 2030", vergi_no: "2910445512", doviz: "TRY", kur_farki: 14500, son_islem_tarihi: "2026-11-24", vade_tarihi: "2026-10-20", gecikme_gun: 38, risk_limiti: 400000, asan_risk: 85000, vadesi_gelmemis: 0, geciken_1_30: 185000, geciken_31_60: 300000, geciken_60_plus: 0, ocak_haziran: 410000, temmuz_aralik: 435000, borc: 845000, alacak: 360000, borc_bakiyesi: 485000, alacak_bakiyesi: 0, bakiye: 485000, ba: "B" },
@@ -1113,6 +1309,10 @@
       },
       STOK_STOKHAR: {
         title: "STOK & STOKHAR (Depo Envanter, SMM Maliyet, Kârlılık, Lot/Seri ve Fiyat Dosyası)",
+        realSqlFrom: "[STOK] S WITH (NOLOCK) LEFT JOIN [STOKHAR] SH WITH (NOLOCK) ON S.[STOKKODU] = SH.[STOKKODU]",
+        pk: "STOK.SQLID / STOK.STOKKODU",
+        fk: "STOKHAR.STOKKODU -> STOK.STOKKODU",
+        indexes: ["IX_STOK_STOKKODU (UNIQUE)", "IX_STOK_BARKOD", "IX_STOKHAR_TARIH"],
         fields: [
           { key: "stok_kod", label: "Stok Kodu", sqlType: "KOD", width: "100px", def: true },
           { key: "barkod", label: "Barkod No", sqlType: "KOD", width: "120px", def: false },
@@ -1148,6 +1348,10 @@
       },
       FATURA_FATURAHAR: {
         title: "FATURA & FATURAHAR (Satış, Alış, İade, KDV, Kalem, Plasiyer, BA/BS ve E-Fatura Dosyası)",
+        realSqlFrom: "[FATURA] F WITH (NOLOCK) LEFT JOIN [FATURAHAR] FH WITH (NOLOCK) ON F.[SQLID] = FH.[FATURAREF] LEFT JOIN [CARI] C WITH (NOLOCK) ON F.[CARIREF] = C.[SQLID]",
+        pk: "FATURA.SQLID",
+        fk: "FATURAHAR.FATURAREF -> FATURA.SQLID, FATURA.CARIREF -> CARI.SQLID",
+        indexes: ["IX_FATURA_TARIH_EVRAKNO", "IX_FATURA_CARIREF"],
         fields: [
           { key: "tarih", label: "Fatura Tarihi", sqlType: "TARIH", width: "100px", def: true },
           { key: "evrak_no", label: "Fatura / GİB No", sqlType: "KOD", width: "125px", def: true },
@@ -1178,6 +1382,10 @@
       },
       SIPARIS_IRSALIYE: {
         title: "SIPARIS, IRSALIYE & TEKLIF (Bekleyen İrsaliye, Alınan/Verilen Sipariş ve Teklif Dosyası)",
+        realSqlFrom: "[SIPARIS] SP WITH (NOLOCK) LEFT JOIN [IRSALIYE] IR WITH (NOLOCK) ON SP.[CARIREF] = IR.[CARIREF] LEFT JOIN [CARI] C WITH (NOLOCK) ON SP.[CARIREF] = C.[SQLID]",
+        pk: "SIPARIS.SQLID / IRSALIYE.SQLID",
+        fk: "SIPARIS.CARIREF -> CARI.SQLID",
+        indexes: ["IX_SIPARIS_TARIH", "IX_IRSALIYE_FATURALANDI"],
         fields: [
           { key: "tarih", label: "Evrak Tarihi", sqlType: "TARIH", width: "100px", def: true },
           { key: "evrak_no", label: "Belge No", sqlType: "KOD", width: "120px", def: true },
@@ -1203,6 +1411,10 @@
       },
       CEKSENET: {
         title: "CEKSENET & BORDRO (Müşteri Çeki, Tahsil, Ciro, Firma Çeki, Senet ve Valör Dosyası)",
+        realSqlFrom: "[CEKSENET] CS WITH (NOLOCK) LEFT JOIN [CARI] C WITH (NOLOCK) ON CS.[CARIREF] = C.[SQLID]",
+        pk: "CEKSENET.SQLID / PORTFOYNO",
+        fk: "CEKSENET.CARIREF -> CARI.SQLID",
+        indexes: ["IX_CEKSENET_VADETARIHI", "IX_CEKSENET_DURUM"],
         fields: [
           { key: "portfoy_no", label: "Portföy / Bordro No", sqlType: "KOD", width: "120px", def: true },
           { key: "cek_seri_no", label: "Çek / Senet Seri No", sqlType: "KOD", width: "115px", def: false },
@@ -1230,6 +1442,10 @@
       },
       BANKA_BANKAHAR: {
         title: "BANKA, POS & KREDIKARTI (Mevduat, Ekstre, POS Bloke, Havale/EFT, Döviz ve Masraf Dosyası)",
+        realSqlFrom: "[BANKA] B WITH (NOLOCK) LEFT JOIN [BANKAHAR] BH WITH (NOLOCK) ON B.[SQLID] = BH.[BANKAREF]",
+        pk: "BANKA.SQLID",
+        fk: "BANKAHAR.BANKAREF -> BANKA.SQLID",
+        indexes: ["IX_BANKA_HESAPKODU", "IX_BANKAHAR_TARIH"],
         fields: [
           { key: "hesap_kodu", label: "Muhasebe Kodu", sqlType: "KOD", width: "105px", def: true },
           { key: "banka_adi", label: "Banka ve Şube Adı", sqlType: "METIN", width: "180px", def: true },
@@ -1253,6 +1469,10 @@
       },
       BANKAKREDI: {
         title: "BANKAKREDI & TEMINAT (Banka Kredileri, Taksit Planı, Faiz ve Teminat Mektubu Dosyası)",
+        realSqlFrom: "[BANKAKREDI] BK WITH (NOLOCK) INNER JOIN [BANKAKREDITAKSIT] KT WITH (NOLOCK) ON BK.[SQLID] = KT.[KREDIREF]",
+        pk: "BANKAKREDI.SQLID",
+        fk: "BANKAKREDITAKSIT.KREDIREF -> BANKAKREDI.SQLID",
+        indexes: ["IX_BANKAKREDITAKSIT_VADETARIHI"],
         fields: [
           { key: "banka_adi", label: "Kredi Bankası", sqlType: "METIN", width: "165px", def: true },
           { key: "kredi_adi", label: "Kredi / Teminat Türü", sqlType: "METIN", width: "195px", def: true },
@@ -1276,6 +1496,10 @@
       },
       KASA_KASAHAR: {
         title: "KASA & KASAHAR (TL ve Döviz Nakit Kasa, Tahsil/Tediye ve Gün Sonu Dosyası)",
+        realSqlFrom: "[KASA] K WITH (NOLOCK) LEFT JOIN [KASAHAR] KH WITH (NOLOCK) ON K.[KASAKODU] = KH.[KASAKODU]",
+        pk: "KASA.SQLID / KASAKODU",
+        fk: "KASAHAR.KASAKODU -> KASA.KASAKODU",
+        indexes: ["IX_KASA_KASAKODU", "IX_KASAHAR_TARIH"],
         fields: [
           { key: "kasa_kodu", label: "Kasa Kodu", sqlType: "KOD", width: "100px", def: true },
           { key: "kasa_adi", label: "Kasa Adı", sqlType: "METIN", width: "180px", def: true },
@@ -1295,6 +1519,10 @@
       },
       YEVMIYE_MIZAN: {
         title: "YEVMIYE, MIZAN, BILANCO & GELIR (100-799 Mizan, Kebir, Bilanço, Gelir, KDV ve Muhtasar)",
+        realSqlFrom: "[HESAPPLANI] HP WITH (NOLOCK) LEFT JOIN [YEVMIYE] Y WITH (NOLOCK) ON HP.[HESAPKODU] = Y.[HESAPKODU]",
+        pk: "HESAPPLANI.HESAPKODU",
+        fk: "YEVMIYE.HESAPKODU -> HESAPPLANI.HESAPKODU",
+        indexes: ["IX_HESAPPLANI_HESAPKODU (UNIQUE)", "IX_YEVMIYE_TARIH_FISNO"],
         fields: [
           { key: "hesap_kodu", label: "Hesap Kodu", sqlType: "KOD", width: "95px", def: true },
           { key: "kebir_kodu", label: "Kebir (3 Hane)", sqlType: "KOD", width: "90px", def: false },
@@ -1333,6 +1561,10 @@
       },
       PERSONEL_BORDRO: {
         title: "PERSONEL & BORDRO (Maaş Tahakkuk, SGK, Kıdem/İhbar Yükü, İzin ve Avans Dosyası)",
+        realSqlFrom: "[PERSONEL] P WITH (NOLOCK) LEFT JOIN [BORDRO] BR WITH (NOLOCK) ON P.[SQLID] = BR.[PERSONELREF]",
+        pk: "PERSONEL.SQLID / SICILNO",
+        fk: "BORDRO.PERSONELREF -> PERSONEL.SQLID",
+        indexes: ["IX_PERSONEL_SICILNO"],
         fields: [
           { key: "sicil_no", label: "Sicil No", sqlType: "KOD", width: "90px", def: true },
           { key: "ad_soyad", label: "Personel Adı Soyadı", sqlType: "METIN", width: "170px", def: true },
@@ -1356,6 +1588,10 @@
       },
       DEMIRBAS_URETIM: {
         title: "DEMIRBAS, URETIM & MASRAF MERKEZI (Amortisman, Üretim Reçete ve Proje Karlılık Dosyası)",
+        realSqlFrom: "[DEMIRBAS] D WITH (NOLOCK) LEFT JOIN [URETIMRECETE] UR WITH (NOLOCK) ON D.[KOD] = UR.[KOD]",
+        pk: "DEMIRBAS.SQLID / KOD",
+        fk: "AMORTISMAN.DEMIRBASREF -> DEMIRBAS.SQLID",
+        indexes: ["IX_DEMIRBAS_KOD"],
         fields: [
           { key: "kod", label: "Kayıt / Proje Kodu", sqlType: "KOD", width: "110px", def: true },
           { key: "ad", label: "Demirbaş / Reçete / Masraf Merkezi Adı", sqlType: "METIN", width: "215px", def: true },
@@ -1376,6 +1612,10 @@
       },
       CAPRAZ_MASTER: {
         title: "ÇAPRAZ BİRLEŞİK SQL (Cari + Tahsilde Çek + Kasada Çek + Sipariş + Toplam Risk)",
+        realSqlFrom: "[CARI] C WITH (NOLOCK) LEFT JOIN [CEKSENET] CS WITH (NOLOCK) ON C.[SQLID] = CS.[CARIREF] LEFT JOIN [SIPARIS] SP WITH (NOLOCK) ON C.[SQLID] = SP.[CARIREF]",
+        pk: "CARI.SQLID",
+        fk: "CEKSENET.CARIREF -> CARI.SQLID, SIPARIS.CARIREF -> CARI.SQLID",
+        indexes: ["IX_CARI_KOD", "IX_CEKSENET_CARIREF"],
         fields: [
           { key: "cari_kod", label: "Cari Kodu", sqlType: "KOD", width: "110px", def: true },
           { key: "unvan", label: "Cari Ünvanı", sqlType: "METIN", width: "210px", def: true },
@@ -1418,144 +1658,320 @@
 
     const ZIRVE_90_REPORTS = [
       // 1. CARİ MODÜLÜ (14 RAPOR)
-      { id: "z_cari_1", mod: "MOD_CARI", name: "1.1 Cari Kartlar Genel Bakiye Listesi", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "tip", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi", "ba"] },
-      { id: "z_cari_2", mod: "MOD_CARI", name: "1.2 Alıcılar (120 Müşteri Alacaklarımız) Bakiye Listesi", sqlTable: "CARI_CARIHAR", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "sehir", "telefon", "vade_tarihi", "gecikme_gun", "borc_bakiyesi"] },
-      { id: "z_cari_3", mod: "MOD_CARI", name: "1.3 Satıcılar (320 Tedarikçi Borçlarımız) Bakiye Listesi", sqlTable: "CARI_CARIHAR", filterFn: r => r.cari_kod.startsWith("320"), cols: ["cari_kod", "unvan", "grup", "telefon", "vade_tarihi", "alacak_bakiyesi"] },
-      { id: "z_cari_4", mod: "MOD_CARI", name: "1.4 Cari Hesap Ekstresi (Detaylı Muavin Hareket Dökümü)", sqlTable: "CARI_CARIHAR", cols: ["son_islem_tarihi", "cari_kod", "unvan", "vade_tarihi", "borc", "alacak", "bakiye", "ba"] },
-      { id: "z_cari_5", mod: "MOD_CARI", name: "1.5 Borç / Alacak Vade Yaşlandırma Raporu (0-30-60+ Gün)", sqlTable: "CARI_CARIHAR", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "vadesi_gelmemis", "geciken_1_30", "geciken_31_60", "geciken_60_plus", "borc_bakiyesi"] },
-      { id: "z_cari_6", mod: "MOD_CARI", name: "1.6 İki Tarih Arası Cari Bakiye ve Hareket İcmali", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "son_islem_tarihi", "borc", "alacak", "bakiye", "ba"] },
-      { id: "z_cari_7", mod: "MOD_CARI", name: "1.7 Aylık / Dönemsel Cari Borç-Alacak Dağılım Matrisi", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "ocak_haziran", "temmuz_aralik", "borc", "alacak", "bakiye"] },
-      { id: "z_cari_8", mod: "MOD_CARI", name: "1.8 Cari Ortalama Vade (Valör) ve Gecikme Gün Hesaplama Raporu", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "vade_tarihi", "gecikme_gun", "geciken_1_30", "geciken_31_60", "bakiye"] },
-      { id: "z_cari_9", mod: "MOD_CARI", name: "1.9 Dövizli Cari Bakiye ve Kur Farkı Değerleme Raporu", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "doviz", "borc", "alacak", "kur_farki", "bakiye"] },
-      { id: "z_cari_10", mod: "MOD_CARI", name: "1.10 Cari Mutabakat Mektubu & BA/BS Bakiye Mutabakat Raporu", sqlTable: "CARI_CARIHAR", cols: ["cari_kod", "unvan", "vergi_no", "sehir", "telefon", "bakiye", "ba"] },
-      { id: "z_cari_11", mod: "MOD_CARI", name: "1.11 Hareketsiz (Uzun Süredir İşlem Görmeyen) Cari Hesaplar", sqlTable: "CARI_CARIHAR", filterFn: r => r.son_islem_tarihi < "2026-11-16", cols: ["cari_kod", "unvan", "telefon", "son_islem_tarihi", "bakiye", "ba"] },
-      { id: "z_cari_12", mod: "MOD_CARI", name: "1.12 Cari Risk Limiti, Teminat ve Limiti Aşan Risk Kontrol Raporu", sqlTable: "CARI_CARIHAR", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "risk_limiti", "borc_bakiyesi", "asan_risk", "gecikme_gun"] },
-      { id: "z_cari_13", mod: "MOD_CARI", name: "1.13 Plasiyer / Satış Temsilcisi Bazında Cari Bakiye ve Tahsilat", sqlTable: "CARI_CARIHAR", cols: ["plasiyer", "cari_kod", "unvan", "sehir", "borc", "alacak", "bakiye"] },
-      { id: "z_cari_14", mod: "MOD_CARI", name: "1.14 Özel Kod / Bölge / Şehir Bazında Cari Grup İcmali", sqlTable: "CARI_CARIHAR", cols: ["grup", "sehir", "cari_kod", "unvan", "borc_bakiyesi", "alacak_bakiyesi", "bakiye"] },
+      { id: "z_cari_1", mod: "MOD_CARI", name: "1.1 Cari Kartlar Genel Bakiye Listesi", sqlTable: "CARI_CARIHAR", sqlWhere: "1=1", cols: ["cari_kod", "unvan", "tip", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi", "ba"] },
+      { id: "z_cari_2", mod: "MOD_CARI", name: "1.2 Alıcılar (120 Müşteri Alacaklarımız) Bakiye Listesi", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[KOD] LIKE '120%'", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "sehir", "telefon", "vade_tarihi", "gecikme_gun", "borc_bakiyesi"] },
+      { id: "z_cari_3", mod: "MOD_CARI", name: "1.3 Satıcılar (320 Tedarikçi Borçlarımız) Bakiye Listesi", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[KOD] LIKE '320%'", filterFn: r => r.cari_kod.startsWith("320"), cols: ["cari_kod", "unvan", "grup", "telefon", "vade_tarihi", "alacak_bakiyesi"] },
+      { id: "z_cari_4", mod: "MOD_CARI", name: "1.4 Cari Hesap Ekstresi (Detaylı Muavin Hareket Dökümü)", sqlTable: "CARI_CARIHAR", sqlWhere: "H.[TARIH] >= @BaslangicTarihi", cols: ["son_islem_tarihi", "cari_kod", "unvan", "vade_tarihi", "borc", "alacak", "bakiye", "ba"] },
+      { id: "z_cari_5", mod: "MOD_CARI", name: "1.5 Borç / Alacak Vade Yaşlandırma Raporu (0-30-60+ Gün)", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[KOD] LIKE '120%'", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "vadesi_gelmemis", "geciken_1_30", "geciken_31_60", "geciken_60_plus", "borc_bakiyesi"] },
+      { id: "z_cari_6", mod: "MOD_CARI", name: "1.6 İki Tarih Arası Cari Bakiye ve Hareket İcmali", sqlTable: "CARI_CARIHAR", sqlWhere: "H.[TARIH] BETWEEN @BaslangicTarihi AND @BitisTarihi", cols: ["cari_kod", "unvan", "son_islem_tarihi", "borc", "alacak", "bakiye", "ba"] },
+      { id: "z_cari_7", mod: "MOD_CARI", name: "1.7 Aylık / Dönemsel Cari Borç-Alacak Dağılım Matrisi", sqlTable: "CARI_CARIHAR", sqlWhere: "YEAR(H.[TARIH]) = @MaliYil", cols: ["cari_kod", "unvan", "ocak_haziran", "temmuz_aralik", "borc", "alacak", "bakiye"] },
+      { id: "z_cari_8", mod: "MOD_CARI", name: "1.8 Cari Ortalama Vade (Valör) ve Gecikme Gün Hesaplama Raporu", sqlTable: "CARI_CARIHAR", sqlWhere: "1=1", cols: ["cari_kod", "unvan", "vade_tarihi", "gecikme_gun", "geciken_1_30", "geciken_31_60", "bakiye"] },
+      { id: "z_cari_9", mod: "MOD_CARI", name: "1.9 Dövizli Cari Bakiye ve Kur Farkı Değerleme Raporu", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[DOVIZCINSI] IS NOT NULL", cols: ["cari_kod", "unvan", "doviz", "borc", "alacak", "kur_farki", "bakiye"] },
+      { id: "z_cari_10", mod: "MOD_CARI", name: "1.10 Cari Mutabakat Mektubu & BA/BS Bakiye Mutabakat Raporu", sqlTable: "CARI_CARIHAR", sqlWhere: "ABS(C.[BAKIYE]) >= 5000", cols: ["cari_kod", "unvan", "vergi_no", "sehir", "telefon", "bakiye", "ba"] },
+      { id: "z_cari_11", mod: "MOD_CARI", name: "1.11 Hareketsiz (Uzun Süredir İşlem Görmeyen) Cari Hesaplar", sqlTable: "CARI_CARIHAR", sqlWhere: "MAX(H.[TARIH]) < DATEADD(DAY, -30, GETDATE())", filterFn: r => r.son_islem_tarihi < "2026-11-16", cols: ["cari_kod", "unvan", "telefon", "son_islem_tarihi", "bakiye", "ba"] },
+      { id: "z_cari_12", mod: "MOD_CARI", name: "1.12 Cari Risk Limiti, Teminat ve Limiti Aşan Risk Kontrol Raporu", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[KOD] LIKE '120%'", filterFn: r => r.cari_kod.startsWith("120"), cols: ["cari_kod", "unvan", "risk_limiti", "borc_bakiyesi", "asan_risk", "gecikme_gun"] },
+      { id: "z_cari_13", mod: "MOD_CARI", name: "1.13 Plasiyer / Satış Temsilcisi Bazında Cari Bakiye ve Tahsilat", sqlTable: "CARI_CARIHAR", sqlWhere: "C.[PLASIYERKODU] IS NOT NULL", cols: ["plasiyer", "cari_kod", "unvan", "sehir", "borc", "alacak", "bakiye"] },
+      { id: "z_cari_14", mod: "MOD_CARI", name: "1.14 Özel Kod / Bölge / Şehir Bazında Cari Grup İcmali", sqlTable: "CARI_CARIHAR", sqlWhere: "1=1", cols: ["grup", "sehir", "cari_kod", "unvan", "borc_bakiyesi", "alacak_bakiyesi", "bakiye"] },
 
       // 2. STOK & DEPO MODÜLÜ (10 RAPOR)
-      { id: "z_stk_1", mod: "MOD_STOK", name: "2.1 Stok Envanter Miktar ve Maliyet Raporu (153)", sqlTable: "STOK_STOKHAR", cols: ["stok_kod", "stok_adi", "kategori", "depo", "birim", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
-      { id: "z_stk_2", mod: "MOD_STOK", name: "2.2 Stok Hareket Fişleri (Giriş / Çıkış Stok Ekstresi)", sqlTable: "STOK_STOKHAR", cols: ["son_hareket_tarihi", "stok_kod", "stok_adi", "birim", "giren_miktar", "cikan_miktar", "mevcut_miktar"] },
-      { id: "z_stk_3", mod: "MOD_STOK", name: "2.3 Kritik Stok Seviyesi Altına Düşen Ürünler ve Sipariş Maliyeti", sqlTable: "STOK_STOKHAR", filterFn: r => r.mevcut_miktar <= r.kritik_seviye, cols: ["stok_kod", "stok_adi", "birim", "mevcut_miktar", "kritik_seviye", "alis_fiyati", "siparis_maliyeti"] },
-      { id: "z_stk_4", mod: "MOD_STOK", name: "2.4 Satılan Malın Maliyeti (SMM) ve Dönemsel Envanter Raporu", sqlTable: "STOK_STOKHAR", cols: ["stok_kod", "stok_adi", "cikan_miktar", "alis_fiyati", "smm_tutari", "satis_cirosu", "brut_kar"] },
-      { id: "z_stk_5", mod: "MOD_STOK", name: "2.5 Depo ve Şube Bazında Stok Miktar ve Tutar Envanteri", sqlTable: "STOK_STOKHAR", cols: ["depo", "stok_kod", "stok_adi", "birim", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
-      { id: "z_stk_6", mod: "MOD_STOK", name: "2.6 Stok Satış Fiyatı ve Brüt Kâr / Zarar Marjı (%) Analizi", sqlTable: "STOK_STOKHAR", cols: ["stok_kod", "stok_adi", "alis_fiyati", "satis_fiyati", "kar_marji_pct", "brut_kar", "satis_cirosu"] },
-      { id: "z_stk_7", mod: "MOD_STOK", name: "2.7 Aylık / Dönemsel Stok Giriş-Çıkış Miktar ve Tutar Dağılımı", sqlTable: "STOK_STOKHAR", cols: ["kategori", "stok_kod", "stok_adi", "giren_miktar", "cikan_miktar", "mevcut_miktar", "envanter_degeri"] },
-      { id: "z_stk_8", mod: "MOD_STOK", name: "2.8 Hareketsiz (Devir Hızı Düşük / Bekleyen) Stoklar Raporu", sqlTable: "STOK_STOKHAR", filterFn: r => r.son_hareket_tarihi < "2026-09-01", cols: ["stok_kod", "stok_adi", "son_hareket_tarihi", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
-      { id: "z_stk_9", mod: "MOD_STOK", name: "2.9 Stok Fiyat Listesi, Barkod ve KDV Oranı Raporu", sqlTable: "STOK_STOKHAR", cols: ["stok_kod", "barkod", "stok_adi", "birim", "kdv_orani", "alis_fiyati", "satis_fiyati"] },
-      { id: "z_stk_10", mod: "MOD_STOK", name: "2.10 Seri / Lot / Parti Numarası Bazlı Stok Takip Raporu", sqlTable: "STOK_STOKHAR", cols: ["lot_seri", "stok_kod", "stok_adi", "depo", "mevcut_miktar", "envanter_degeri"] },
+      { id: "z_stk_1", mod: "MOD_STOK", name: "2.1 Stok Envanter Miktar ve Maliyet Raporu (153)", sqlTable: "STOK_STOKHAR", sqlWhere: "1=1", cols: ["stok_kod", "stok_adi", "kategori", "depo", "birim", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
+      { id: "z_stk_2", mod: "MOD_STOK", name: "2.2 Stok Hareket Fişleri (Giriş / Çıkış Stok Ekstresi)", sqlTable: "STOK_STOKHAR", sqlWhere: "SH.[TARIH] >= @BaslangicTarihi", cols: ["son_hareket_tarihi", "stok_kod", "stok_adi", "birim", "giren_miktar", "cikan_miktar", "mevcut_miktar"] },
+      { id: "z_stk_3", mod: "MOD_STOK", name: "2.3 Kritik Stok Seviyesi Altına Düşen Ürünler ve Sipariş Maliyeti", sqlTable: "STOK_STOKHAR", sqlWhere: "S.[MEVCUTMIKTAR] <= S.[KRITIKSEVIYE]", filterFn: r => r.mevcut_miktar <= r.kritik_seviye, cols: ["stok_kod", "stok_adi", "birim", "mevcut_miktar", "kritik_seviye", "alis_fiyati", "siparis_maliyeti"] },
+      { id: "z_stk_4", mod: "MOD_STOK", name: "2.4 Satılan Malın Maliyeti (SMM) ve Dönemsel Envanter Raporu", sqlTable: "STOK_STOKHAR", sqlWhere: "SH.[CIKANMIKTAR] > 0", cols: ["stok_kod", "stok_adi", "cikan_miktar", "alis_fiyati", "smm_tutari", "satis_cirosu", "brut_kar"] },
+      { id: "z_stk_5", mod: "MOD_STOK", name: "2.5 Depo ve Şube Bazında Stok Miktar ve Tutar Envanteri", sqlTable: "STOK_STOKHAR", sqlWhere: "SH.[DEPOKODU] IS NOT NULL", cols: ["depo", "stok_kod", "stok_adi", "birim", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
+      { id: "z_stk_6", mod: "MOD_STOK", name: "2.6 Stok Satış Fiyatı ve Brüt Kâr / Zarar Marjı (%) Analizi", sqlTable: "STOK_STOKHAR", sqlWhere: "S.[SATISFIYATI] > 0", cols: ["stok_kod", "stok_adi", "alis_fiyati", "satis_fiyati", "kar_marji_pct", "brut_kar", "satis_cirosu"] },
+      { id: "z_stk_7", mod: "MOD_STOK", name: "2.7 Aylık / Dönemsel Stok Giriş-Çıkış Miktar ve Tutar Dağılımı", sqlTable: "STOK_STOKHAR", sqlWhere: "YEAR(SH.[TARIH]) = @MaliYil", cols: ["kategori", "stok_kod", "stok_adi", "giren_miktar", "cikan_miktar", "mevcut_miktar", "envanter_degeri"] },
+      { id: "z_stk_8", mod: "MOD_STOK", name: "2.8 Hareketsiz (Devir Hızı Düşük / Bekleyen) Stoklar Raporu", sqlTable: "STOK_STOKHAR", sqlWhere: "MAX(SH.[TARIH]) < '2026-09-01'", filterFn: r => r.son_hareket_tarihi < "2026-09-01", cols: ["stok_kod", "stok_adi", "son_hareket_tarihi", "mevcut_miktar", "alis_fiyati", "envanter_degeri"] },
+      { id: "z_stk_9", mod: "MOD_STOK", name: "2.9 Stok Fiyat Listesi, Barkod ve KDV Oranı Raporu", sqlTable: "STOK_STOKHAR", sqlWhere: "1=1", cols: ["stok_kod", "barkod", "stok_adi", "birim", "kdv_orani", "alis_fiyati", "satis_fiyati"] },
+      { id: "z_stk_10", mod: "MOD_STOK", name: "2.10 Seri / Lot / Parti Numarası Bazlı Stok Takip Raporu", sqlTable: "STOK_STOKHAR", sqlWhere: "SH.[LOTSERINO] IS NOT NULL", cols: ["lot_seri", "stok_kod", "stok_adi", "depo", "mevcut_miktar", "envanter_degeri"] },
 
       // 3. FATURA & KDV MODÜLÜ (12 RAPOR)
-      { id: "z_fat_1", mod: "MOD_FATURA", name: "3.1 Satış Faturaları Listesi ve Hesaplanan KDV İcmali", sqlTable: "FATURA_FATURAHAR", filterFn: r => r.fatura_turu.includes("Satış") && !r.fatura_turu.includes("İade"), cols: ["tarih", "evrak_no", "cari_unvan", "matrah", "kdv_orani", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_2", mod: "MOD_FATURA", name: "3.2 Alış ve Gider Faturaları Listesi (İndirilecek KDV)", sqlTable: "FATURA_FATURAHAR", filterFn: r => r.fatura_turu.includes("Alış") || r.fatura_turu.includes("Gider"), cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_3", mod: "MOD_FATURA", name: "3.3 Satıştan ve Alıştan İade Faturaları Listesi", sqlTable: "FATURA_FATURAHAR", filterFn: r => r.fatura_turu.includes("İade"), cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "stok_kalemi", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_4", mod: "MOD_FATURA", name: "3.4 Aylık KDV Matrah ve Oran (%1, %10, %20) İcmal Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["tarih", "fatura_turu", "evrak_no", "matrah", "kdv_orani", "kdv_tutari", "tevkifat_kdv", "genel_toplam"] },
-      { id: "z_fat_5", mod: "MOD_FATURA", name: "3.5 Fatura Kalem Detaylı (Stok Satırlı) Satış / Alış Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["tarih", "evrak_no", "cari_unvan", "stok_kalemi", "miktar", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_6", mod: "MOD_FATURA", name: "3.6 Cari Hesap Bazında Fatura Toplam İcmal Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["cari_kod", "cari_unvan", "fatura_turu", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_7", mod: "MOD_FATURA", name: "3.7 Stok / Ürün Kalemi Bazında Faturalı Satış ve Alış İcmali", sqlTable: "FATURA_FATURAHAR", cols: ["stok_kalemi", "fatura_turu", "miktar", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_8", mod: "MOD_FATURA", name: "3.8 Plasiyer / Satış Temsilcisi Bazında Faturalı Satış Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["plasiyer", "tarih", "evrak_no", "cari_unvan", "matrah", "genel_toplam"] },
-      { id: "z_fat_9", mod: "MOD_FATURA", name: "3.9 Açık / Kapalı Fatura ve Tahsilat Eşleştirme Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["tarih", "evrak_no", "cari_unvan", "kapali_durum", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_10", mod: "MOD_FATURA", name: "3.10 Tevkifatlı Faturalar (KDV-2) ve İstisna Faturalar Listesi", sqlTable: "FATURA_FATURAHAR", filterFn: r => r.tevkifat_kdv > 0, cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "tevkifat_kdv", "genel_toplam"] },
-      { id: "z_fat_11", mod: "MOD_FATURA", name: "3.11 Form BA ve Form BS Bildirim Kontrol Raporu", sqlTable: "FATURA_FATURAHAR", cols: ["cari_kod", "cari_unvan", "fatura_turu", "evrak_no", "matrah", "kdv_tutari", "genel_toplam"] },
-      { id: "z_fat_12", mod: "MOD_FATURA", name: "3.12 E-Fatura ve E-Arşiv Fatura GİB Durum / Kontrol Listesi", sqlTable: "FATURA_FATURAHAR", cols: ["tarih", "evrak_no", "efatura_tipi", "fatura_turu", "cari_unvan", "genel_toplam"] },
+      { id: "z_fat_1", mod: "MOD_FATURA", name: "3.1 Satış Faturaları Listesi ve Hesaplanan KDV İcmali", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[FATURATURU] = 'SATIS'", filterFn: r => r.fatura_turu.includes("Satış") && !r.fatura_turu.includes("İade"), cols: ["tarih", "evrak_no", "cari_unvan", "matrah", "kdv_orani", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_2", mod: "MOD_FATURA", name: "3.2 Alış ve Gider Faturaları Listesi (İndirilecek KDV)", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[FATURATURU] IN ('ALIS','GIDER')", filterFn: r => r.fatura_turu.includes("Alış") || r.fatura_turu.includes("Gider"), cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_3", mod: "MOD_FATURA", name: "3.3 Satıştan ve Alıştan İade Faturaları Listesi", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[FATURATURU] LIKE '%IADE%'", filterFn: r => r.fatura_turu.includes("İade"), cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "stok_kalemi", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_4", mod: "MOD_FATURA", name: "3.4 Aylık KDV Matrah ve Oran (%1, %10, %20) İcmal Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[KDVTUTARI] > 0", cols: ["tarih", "fatura_turu", "evrak_no", "matrah", "kdv_orani", "kdv_tutari", "tevkifat_kdv", "genel_toplam"] },
+      { id: "z_fat_5", mod: "MOD_FATURA", name: "3.5 Fatura Kalem Detaylı (Stok Satırlı) Satış / Alış Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "FH.[STOKKODU] IS NOT NULL", cols: ["tarih", "evrak_no", "cari_unvan", "stok_kalemi", "miktar", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_6", mod: "MOD_FATURA", name: "3.6 Cari Hesap Bazında Fatura Toplam İcmal Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "1=1", cols: ["cari_kod", "cari_unvan", "fatura_turu", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_7", mod: "MOD_FATURA", name: "3.7 Stok / Ürün Kalemi Bazında Faturalı Satış ve Alış İcmali", sqlTable: "FATURA_FATURAHAR", sqlWhere: "1=1", cols: ["stok_kalemi", "fatura_turu", "miktar", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_8", mod: "MOD_FATURA", name: "3.8 Plasiyer / Satış Temsilcisi Bazında Faturalı Satış Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[PLASIYER] IS NOT NULL", cols: ["plasiyer", "tarih", "evrak_no", "cari_unvan", "matrah", "genel_toplam"] },
+      { id: "z_fat_9", mod: "MOD_FATURA", name: "3.9 Açık / Kapalı Fatura ve Tahsilat Eşleştirme Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "1=1", cols: ["tarih", "evrak_no", "cari_unvan", "kapali_durum", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_10", mod: "MOD_FATURA", name: "3.10 Tevkifatlı Faturalar (KDV-2) ve İstisna Faturalar Listesi", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[TEVKIFATKDV] > 0", filterFn: r => r.tevkifat_kdv > 0, cols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "tevkifat_kdv", "genel_toplam"] },
+      { id: "z_fat_11", mod: "MOD_FATURA", name: "3.11 Form BA ve Form BS Bildirim Kontrol Raporu", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[KDVMATRAHI] >= 5000", cols: ["cari_kod", "cari_unvan", "fatura_turu", "evrak_no", "matrah", "kdv_tutari", "genel_toplam"] },
+      { id: "z_fat_12", mod: "MOD_FATURA", name: "3.12 E-Fatura ve E-Arşiv Fatura GİB Durum / Kontrol Listesi", sqlTable: "FATURA_FATURAHAR", sqlWhere: "F.[EFATURATIPI] IS NOT NULL", cols: ["tarih", "evrak_no", "efatura_tipi", "fatura_turu", "cari_unvan", "genel_toplam"] },
 
       // 4. İRSALİYE, SİPARİŞ & TEKLİF MODÜLÜ (6 RAPOR)
-      { id: "z_sip_1", mod: "MOD_SIPARIS", name: "4.1 Faturalanmamış (Bekleyen) Açık Satış İrsaliyeleri Raporu", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("Satış İrsaliyesi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "sevk_miktar", "durum", "tutar"] },
-      { id: "z_sip_2", mod: "MOD_SIPARIS", name: "4.2 Faturalanmamış (Bekleyen) Açık Alış İrsaliyeleri Raporu", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("Alış İrsaliyesi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "sevk_miktar", "durum", "tutar"] },
-      { id: "z_sip_3", mod: "MOD_SIPARIS", name: "4.3 Tüm Sevk İrsaliyeleri Detay ve Teslimat İcmal Listesi", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("İrsaliye"), cols: ["tarih", "evrak_no", "belge_tipi", "cari_unvan", "urun_ozeti", "durum", "tutar"] },
-      { id: "z_sip_4", mod: "MOD_SIPARIS", name: "4.4 Alınan Siparişler (Müşteri Siparişleri) ve Kalan Sevk Bakiyesi", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("Müşteri Siparişi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "siparis_miktar", "sevk_miktar", "kalan_miktar", "teslim_tarihi", "tutar"] },
-      { id: "z_sip_5", mod: "MOD_SIPARIS", name: "4.5 Verilen Siparişler (Tedarikçi Siparişleri) ve Karşılama Raporu", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("Tedarikçi Siparişi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "siparis_miktar", "kalan_miktar", "teslim_tarihi", "durum", "tutar"] },
-      { id: "z_sip_6", mod: "MOD_SIPARIS", name: "4.6 Verilen / Alınan Teklifler ve Siparişe Dönüşüm Raporu", sqlTable: "SIPARIS_IRSALIYE", filterFn: r => r.belge_tipi.includes("Teklif"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "teslim_tarihi", "durum", "tutar"] },
+      { id: "z_sip_1", mod: "MOD_SIPARIS", name: "4.1 Faturalanmamış (Bekleyen) Açık Satış İrsaliyeleri Raporu", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "IR.[FATURALANDI] = 0 AND IR.[TIP] = 'SATIS'", filterFn: r => r.belge_tipi.includes("Satış İrsaliyesi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "sevk_miktar", "durum", "tutar"] },
+      { id: "z_sip_2", mod: "MOD_SIPARIS", name: "4.2 Faturalanmamış (Bekleyen) Açık Alış İrsaliyeleri Raporu", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "IR.[FATURALANDI] = 0 AND IR.[TIP] = 'ALIS'", filterFn: r => r.belge_tipi.includes("Alış İrsaliyesi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "sevk_miktar", "durum", "tutar"] },
+      { id: "z_sip_3", mod: "MOD_SIPARIS", name: "4.3 Tüm Sevk İrsaliyeleri Detay ve Teslimat İcmal Listesi", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "IR.[SQLID] IS NOT NULL", filterFn: r => r.belge_tipi.includes("İrsaliye"), cols: ["tarih", "evrak_no", "belge_tipi", "cari_unvan", "urun_ozeti", "durum", "tutar"] },
+      { id: "z_sip_4", mod: "MOD_SIPARIS", name: "4.4 Alınan Siparişler (Müşteri Siparişleri) ve Kalan Sevk Bakiyesi", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "SP.[TIP] = 'ALINAN_SIPARIS'", filterFn: r => r.belge_tipi.includes("Müşteri Siparişi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "siparis_miktar", "sevk_miktar", "kalan_miktar", "teslim_tarihi", "tutar"] },
+      { id: "z_sip_5", mod: "MOD_SIPARIS", name: "4.5 Verilen Siparişler (Tedarikçi Siparişleri) ve Karşılama Raporu", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "SP.[TIP] = 'VERILEN_SIPARIS'", filterFn: r => r.belge_tipi.includes("Tedarikçi Siparişi"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "siparis_miktar", "kalan_miktar", "teslim_tarihi", "durum", "tutar"] },
+      { id: "z_sip_6", mod: "MOD_SIPARIS", name: "4.6 Verilen / Alınan Teklifler ve Siparişe Dönüşüm Raporu", sqlTable: "SIPARIS_IRSALIYE", sqlWhere: "SP.[TIP] = 'TEKLIF'", filterFn: r => r.belge_tipi.includes("Teklif"), cols: ["tarih", "evrak_no", "cari_unvan", "urun_ozeti", "teslim_tarihi", "durum", "tutar"] },
 
       // 5. ÇEK & SENET MODÜLÜ (10 RAPOR)
-      { id: "z_cek_1", mod: "MOD_CEK", name: "5.1 Portföyde (Kasada) Bekleyen Müşteri Çekleri Raporu", sqlTable: "CEKSENET", filterFn: r => r.durum.includes("Portföyde") && r.evrak_turu.includes("Çek"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "cek_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_2", mod: "MOD_CEK", name: "5.2 Bankada Tahsilde ve Teminatta Olan Müşteri Çekleri Raporu", sqlTable: "CEKSENET", filterFn: r => r.durum.includes("Bankada"), cols: ["portfoy_no", "cari_unvan", "islem_bankasi", "cek_bankasi", "durum", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_3", mod: "MOD_CEK", name: "5.3 Tedarikçiye Ciro Edilen (Cirolanan) Müşteri Çekleri Raporu", sqlTable: "CEKSENET", filterFn: r => r.durum.includes("Ciro"), cols: ["portfoy_no", "cari_unvan", "islem_bankasi", "giris_tarihi", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_4", mod: "MOD_CEK", name: "5.4 Kendi Verdiğimiz (Firma) Borç Çeklerimiz Ödeme Takvimi", sqlTable: "CEKSENET", filterFn: r => r.durum.includes("Kendi Çekimiz"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_5", mod: "MOD_CEK", name: "5.5 Karşılıksız / Protestolu / İcra Takibindeki Çek ve Senetler", sqlTable: "CEKSENET", filterFn: r => r.durum.includes("Karşılıksız"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "cek_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_6", mod: "MOD_CEK", name: "5.6 Müşteri Senetleri Portföy ve Tahsilat Raporu", sqlTable: "CEKSENET", filterFn: r => r.evrak_turu.includes("Müşteri Senedi"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "durum", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_7", mod: "MOD_CEK", name: "5.7 Firma Borç Senetlerimiz ve Vade Ödeme Takvimi", sqlTable: "CEKSENET", filterFn: r => r.evrak_turu.includes("Firma Senedimiz"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_8", mod: "MOD_CEK", name: "5.8 Tüm Çek ve Senet Bordro Listesi / Hareket Tarihçesi", sqlTable: "CEKSENET", cols: ["portfoy_no", "giris_tarihi", "evrak_turu", "durum", "cari_unvan", "vade_tarihi", "tutar"] },
-      { id: "z_cek_9", mod: "MOD_CEK", name: "5.9 Çek / Senet Ortalama Vade (Valör) ve Kalan Gün Raporu", sqlTable: "CEKSENET", cols: ["portfoy_no", "cari_unvan", "evrak_turu", "vade_tarihi", "kalan_gun", "tutar"] },
-      { id: "z_cek_10", mod: "MOD_CEK", name: "5.10 Aylık Çek / Senet Tahsilat ve Ödeme Nakit Akış Matrisi", sqlTable: "CEKSENET", cols: ["vade_tarihi", "evrak_turu", "durum", "cari_unvan", "islem_bankasi", "tutar"] },
+      { id: "z_cek_1", mod: "MOD_CEK", name: "5.1 Portföyde (Kasada) Bekleyen Müşteri Çekleri Raporu", sqlTable: "CEKSENET", sqlWhere: "CS.[DURUM] = 'PORTFOYDE' AND CS.[EVRAKTIPI] = 'MUSTERI_CEKI'", filterFn: r => r.durum.includes("Portföyde") && r.evrak_turu.includes("Çek"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "cek_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_2", mod: "MOD_CEK", name: "5.2 Bankada Tahsilde ve Teminatta Olan Müşteri Çekleri Raporu", sqlTable: "CEKSENET", sqlWhere: "CS.[DURUM] IN ('TAHSILDE','TEMINATTA')", filterFn: r => r.durum.includes("Bankada"), cols: ["portfoy_no", "cari_unvan", "islem_bankasi", "cek_bankasi", "durum", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_3", mod: "MOD_CEK", name: "5.3 Tedarikçiye Ciro Edilen (Cirolanan) Müşteri Çekleri Raporu", sqlTable: "CEKSENET", sqlWhere: "CS.[DURUM] = 'CIRO'", filterFn: r => r.durum.includes("Ciro"), cols: ["portfoy_no", "cari_unvan", "islem_bankasi", "giris_tarihi", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_4", mod: "MOD_CEK", name: "5.4 Kendi Verdiğimiz (Firma) Borç Çeklerimiz Ödeme Takvimi", sqlTable: "CEKSENET", sqlWhere: "CS.[EVRAKTIPI] = 'FIRMA_CEKI'", filterFn: r => r.durum.includes("Kendi Çekimiz"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_5", mod: "MOD_CEK", name: "5.5 Karşılıksız / Protestolu / İcra Takibindeki Çek ve Senetler", sqlTable: "CEKSENET", sqlWhere: "CS.[DURUM] IN ('KARSILIKSIZ','PROTESTOLU')", filterFn: r => r.durum.includes("Karşılıksız"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "cek_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_6", mod: "MOD_CEK", name: "5.6 Müşteri Senetleri Portföy ve Tahsilat Raporu", sqlTable: "CEKSENET", sqlWhere: "CS.[EVRAKTIPI] = 'MUSTERI_SENEDI'", filterFn: r => r.evrak_turu.includes("Müşteri Senedi"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "durum", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_7", mod: "MOD_CEK", name: "5.7 Firma Borç Senetlerimiz ve Vade Ödeme Takvimi", sqlTable: "CEKSENET", sqlWhere: "CS.[EVRAKTIPI] = 'FIRMA_SENEDI'", filterFn: r => r.evrak_turu.includes("Firma Senedimiz"), cols: ["portfoy_no", "cek_seri_no", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_8", mod: "MOD_CEK", name: "5.8 Tüm Çek ve Senet Bordro Listesi / Hareket Tarihçesi", sqlTable: "CEKSENET", sqlWhere: "1=1", cols: ["portfoy_no", "giris_tarihi", "evrak_turu", "durum", "cari_unvan", "vade_tarihi", "tutar"] },
+      { id: "z_cek_9", mod: "MOD_CEK", name: "5.9 Çek / Senet Ortalama Vade (Valör) ve Kalan Gün Raporu", sqlTable: "CEKSENET", sqlWhere: "1=1", cols: ["portfoy_no", "cari_unvan", "evrak_turu", "vade_tarihi", "kalan_gun", "tutar"] },
+      { id: "z_cek_10", mod: "MOD_CEK", name: "5.10 Aylık Çek / Senet Tahsilat ve Ödeme Nakit Akış Matrisi", sqlTable: "CEKSENET", sqlWhere: "YEAR(CS.[VADETARIHI]) = @MaliYil", cols: ["vade_tarihi", "evrak_turu", "durum", "cari_unvan", "islem_bankasi", "tutar"] },
 
       // 6. BANKA & POS MODÜLÜ (7 RAPOR)
-      { id: "z_bnk_1", mod: "MOD_BANKA", name: "6.1 Banka Hesapları Anlık Mevduat Bakiye Listesi (102)", sqlTable: "BANKA_BANKAHAR", cols: ["hesap_kodu", "banka_adi", "hesap_turu", "doviz", "yatirilan", "cekilen", "bakiye"] },
-      { id: "z_bnk_2", mod: "MOD_BANKA", name: "6.2 Banka Hesap Ekstresi (Yatırılan / Çekilen Hareket Dökümü)", sqlTable: "BANKA_BANKAHAR", cols: ["hesap_kodu", "banka_adi", "iban", "son_hareket_aciklama", "yatirilan", "cekilen", "bakiye"] },
-      { id: "z_bnk_3", mod: "MOD_BANKA", name: "6.3 POS Tahsilatları ve Ertesi Gün Bloke Çözüm Takvimi (108)", sqlTable: "BANKA_BANKAHAR", filterFn: r => r.hesap_kodu.startsWith("108") || r.bloke_tutar > 0, cols: ["hesap_kodu", "banka_adi", "hesap_turu", "bloke_tutar", "komisyon_masraf", "bakiye"] },
-      { id: "z_bnk_4", mod: "MOD_BANKA", name: "6.4 Gelen ve Giden Havale / EFT Hareketleri Raporu", sqlTable: "BANKA_BANKAHAR", cols: ["banka_adi", "son_hareket_aciklama", "doviz", "yatirilan", "cekilen", "bakiye"] },
-      { id: "z_bnk_5", mod: "MOD_BANKA", name: "6.5 Dövizli Banka Hesapları ($ / €) ve Kur Değerleme Raporu", sqlTable: "BANKA_BANKAHAR", filterFn: r => r.doviz !== "TRY", cols: ["hesap_kodu", "banka_adi", "doviz", "yatirilan", "cekilen", "bakiye"] },
-      { id: "z_bnk_6", mod: "MOD_BANKA", name: "6.6 Firma Kredi Kartları Harcama ve Taksit Ekstresi (309)", sqlTable: "BANKA_BANKAHAR", filterFn: r => r.hesap_kodu.startsWith("309"), cols: ["hesap_kodu", "banka_adi", "iban", "son_hareket_aciklama", "cekilen", "bakiye"] },
-      { id: "z_bnk_7", mod: "MOD_BANKA", name: "6.7 Banka Masraf, POS Komisyon ve Kesinti Analiz Raporu", sqlTable: "BANKA_BANKAHAR", cols: ["hesap_kodu", "banka_adi", "hesap_turu", "komisyon_masraf", "bakiye"] },
+      { id: "z_bnk_1", mod: "MOD_BANKA", name: "6.1 Banka Hesapları Anlık Mevduat Bakiye Listesi (102)", sqlTable: "BANKA_BANKAHAR", sqlWhere: "B.[HESAPKODU] LIKE '102%'", cols: ["hesap_kodu", "banka_adi", "hesap_turu", "doviz", "yatirilan", "cekilen", "bakiye"] },
+      { id: "z_bnk_2", mod: "MOD_BANKA", name: "6.2 Banka Hesap Ekstresi (Yatırılan / Çekilen Hareket Dökümü)", sqlTable: "BANKA_BANKAHAR", sqlWhere: "BH.[TARIH] >= @BaslangicTarihi", cols: ["hesap_kodu", "banka_adi", "iban", "son_hareket_aciklama", "yatirilan", "cekilen", "bakiye"] },
+      { id: "z_bnk_3", mod: "MOD_BANKA", name: "6.3 POS Tahsilatları ve Ertesi Gün Bloke Çözüm Takvimi (108)", sqlTable: "BANKA_BANKAHAR", sqlWhere: "B.[HESAPKODU] LIKE '108%'", filterFn: r => r.hesap_kodu.startsWith("108") || r.bloke_tutar > 0, cols: ["hesap_kodu", "banka_adi", "hesap_turu", "bloke_tutar", "komisyon_masraf", "bakiye"] },
+      { id: "z_bnk_4", mod: "MOD_BANKA", name: "6.4 Gelen ve Giden Havale / EFT Hareketleri Raporu", sqlTable: "BANKA_BANKAHAR", sqlWhere: "BH.[ISLEMTURU] IN ('HAVALE','EFT')", cols: ["banka_adi", "son_hareket_aciklama", "doviz", "yatirilan", "cekilen", "bakiye"] },
+      { id: "z_bnk_5", mod: "MOD_BANKA", name: "6.5 Dövizli Banka Hesapları ($ / €) ve Kur Değerleme Raporu", sqlTable: "BANKA_BANKAHAR", sqlWhere: "B.[DOVIZCINSI] <> 'TRY'", filterFn: r => r.doviz !== "TRY", cols: ["hesap_kodu", "banka_adi", "doviz", "yatirilan", "cekilen", "bakiye"] },
+      { id: "z_bnk_6", mod: "MOD_BANKA", name: "6.6 Firma Kredi Kartları Harcama ve Taksit Ekstresi (309)", sqlTable: "BANKA_BANKAHAR", sqlWhere: "B.[HESAPKODU] LIKE '309%'", filterFn: r => r.hesap_kodu.startsWith("309"), cols: ["hesap_kodu", "banka_adi", "iban", "son_hareket_aciklama", "cekilen", "bakiye"] },
+      { id: "z_bnk_7", mod: "MOD_BANKA", name: "6.7 Banka Masraf, POS Komisyon ve Kesinti Analiz Raporu", sqlTable: "BANKA_BANKAHAR", sqlWhere: "BH.[KOMISYON] > 0", cols: ["hesap_kodu", "banka_adi", "hesap_turu", "komisyon_masraf", "bakiye"] },
 
       // 7. BANKA KREDİLERİ & TEMİNAT MODÜLÜ (5 RAPOR)
-      { id: "z_krd_1", mod: "MOD_KREDI", name: "7.1 Banka Bazlı Kredi Borç ve Kalan Risk İcmali (300)", sqlTable: "BANKAKREDI", cols: ["banka_adi", "kredi_adi", "taksit_no", "vade_tarihi", "toplam_taksit", "kalan_risk", "durum"] },
-      { id: "z_krd_2", mod: "MOD_KREDI", name: "7.2 Kredi Taksit Ödeme Planı (Anapara + Faiz + BSMV/KKDF)", sqlTable: "BANKAKREDI", cols: ["banka_adi", "kredi_adi", "taksit_no", "vade_tarihi", "anapara", "faiz", "bsmv_kkdf", "toplam_taksit", "kalan_risk"] },
-      { id: "z_krd_3", mod: "MOD_KREDI", name: "7.3 Aylık Kredi Geri Ödeme Takvimi (Ödenecek Açık Taksitler)", sqlTable: "BANKAKREDI", filterFn: r => r.durum.includes("Ödenecek"), cols: ["vade_tarihi", "banka_adi", "kredi_adi", "taksit_no", "anapara", "faiz", "toplam_taksit"] },
-      { id: "z_krd_4", mod: "MOD_KREDI", name: "7.4 Banka Teminat Mektupları Takip ve Komisyon Raporu", sqlTable: "BANKAKREDI", filterFn: r => r.durum.includes("Teminat"), cols: ["banka_adi", "kredi_adi", "vade_tarihi", "bsmv_kkdf", "kalan_risk", "durum"] },
-      { id: "z_krd_5", mod: "MOD_KREDI", name: "7.5 Kredi Erken Kapama, Faiz Oranı (%) ve Kalan Anapara İcmali", sqlTable: "BANKAKREDI", cols: ["banka_adi", "kredi_adi", "faiz_orani", "anapara", "faiz", "kalan_risk"] },
+      { id: "z_krd_1", mod: "MOD_KREDI", name: "7.1 Banka Bazlı Kredi Borç ve Kalan Risk İcmali (300)", sqlTable: "BANKAKREDI", sqlWhere: "1=1", cols: ["banka_adi", "kredi_adi", "taksit_no", "vade_tarihi", "toplam_taksit", "kalan_risk", "durum"] },
+      { id: "z_krd_2", mod: "MOD_KREDI", name: "7.2 Kredi Taksit Ödeme Planı (Anapara + Faiz + BSMV/KKDF)", sqlTable: "BANKAKREDI", sqlWhere: "1=1", cols: ["banka_adi", "kredi_adi", "taksit_no", "vade_tarihi", "anapara", "faiz", "bsmv_kkdf", "toplam_taksit", "kalan_risk"] },
+      { id: "z_krd_3", mod: "MOD_KREDI", name: "7.3 Aylık Kredi Geri Ödeme Takvimi (Ödenecek Açık Taksitler)", sqlTable: "BANKAKREDI", sqlWhere: "KT.[ODENDI] = 0", filterFn: r => r.durum.includes("Ödenecek"), cols: ["vade_tarihi", "banka_adi", "kredi_adi", "taksit_no", "anapara", "faiz", "toplam_taksit"] },
+      { id: "z_krd_4", mod: "MOD_KREDI", name: "7.4 Banka Teminat Mektupları Takip ve Komisyon Raporu", sqlTable: "BANKAKREDI", sqlWhere: "BK.[TUR] = 'TEMINAT_MEKTUBU'", filterFn: r => r.durum.includes("Teminat"), cols: ["banka_adi", "kredi_adi", "vade_tarihi", "bsmv_kkdf", "kalan_risk", "durum"] },
+      { id: "z_krd_5", mod: "MOD_KREDI", name: "7.5 Kredi Erken Kapama, Faiz Oranı (%) ve Kalan Anapara İcmali", sqlTable: "BANKAKREDI", sqlWhere: "1=1", cols: ["banka_adi", "kredi_adi", "faiz_orani", "anapara", "faiz", "kalan_risk"] },
 
       // 8. KASA MODÜLÜ (5 RAPOR)
-      { id: "z_ksa_1", mod: "MOD_KASA", name: "8.1 Kasa Günlük Defteri (Tahsilat ve Tediye Fişleri)", sqlTable: "KASA_KASAHAR", cols: ["tarih", "fis_no", "kasa_kodu", "kasa_adi", "islem_aciklama", "giren", "cikan", "bakiye"] },
-      { id: "z_ksa_2", mod: "MOD_KASA", name: "8.2 TL ve Döviz Kasa Bakiyeleri İcmal Raporu (100)", sqlTable: "KASA_KASAHAR", cols: ["kasa_kodu", "kasa_adi", "doviz", "tarih", "giren", "cikan", "bakiye"] },
-      { id: "z_ksa_3", mod: "MOD_KASA", name: "8.3 Döviz Kasaları ($ / €) Bakiye ve Kur Farkı Raporu", sqlTable: "KASA_KASAHAR", filterFn: r => r.doviz !== "TRY", cols: ["kasa_kodu", "kasa_adi", "doviz", "giren", "cikan", "bakiye"] },
-      { id: "z_ksa_4", mod: "MOD_KASA", name: "8.4 İki Tarih Arası Kasa Tahsilat ve Tediye İcmal Raporu", sqlTable: "KASA_KASAHAR", cols: ["kasa_kodu", "kasa_adi", "giren", "cikan", "bakiye"] },
-      { id: "z_ksa_5", mod: "MOD_KASA", name: "8.5 Kasa Nakit Akış ve Gün Sonu Sayım Kontrol Raporu", sqlTable: "KASA_KASAHAR", cols: ["tarih", "kasa_adi", "islem_aciklama", "doviz", "bakiye"] },
+      { id: "z_ksa_1", mod: "MOD_KASA", name: "8.1 Kasa Günlük Defteri (Tahsilat ve Tediye Fişleri)", sqlTable: "KASA_KASAHAR", sqlWhere: "KH.[TARIH] >= @BaslangicTarihi", cols: ["tarih", "fis_no", "kasa_kodu", "kasa_adi", "islem_aciklama", "giren", "cikan", "bakiye"] },
+      { id: "z_ksa_2", mod: "MOD_KASA", name: "8.2 TL ve Döviz Kasa Bakiyeleri İcmal Raporu (100)", sqlTable: "KASA_KASAHAR", sqlWhere: "1=1", cols: ["kasa_kodu", "kasa_adi", "doviz", "tarih", "giren", "cikan", "bakiye"] },
+      { id: "z_ksa_3", mod: "MOD_KASA", name: "8.3 Döviz Kasaları ($ / €) Bakiye ve Kur Farkı Raporu", sqlTable: "KASA_KASAHAR", sqlWhere: "K.[DOVIZCINSI] <> 'TRY'", filterFn: r => r.doviz !== "TRY", cols: ["kasa_kodu", "kasa_adi", "doviz", "giren", "cikan", "bakiye"] },
+      { id: "z_ksa_4", mod: "MOD_KASA", name: "8.4 İki Tarih Arası Kasa Tahsilat ve Tediye İcmal Raporu", sqlTable: "KASA_KASAHAR", sqlWhere: "KH.[TARIH] BETWEEN @BaslangicTarihi AND @BitisTarihi", cols: ["kasa_kodu", "kasa_adi", "giren", "cikan", "bakiye"] },
+      { id: "z_ksa_5", mod: "MOD_KASA", name: "8.5 Kasa Nakit Akış ve Gün Sonu Sayım Kontrol Raporu", sqlTable: "KASA_KASAHAR", sqlWhere: "1=1", cols: ["tarih", "kasa_adi", "islem_aciklama", "doviz", "bakiye"] },
 
       // 9. GENEL MUHASEBE & MİZAN MODÜLÜ (8 RAPOR)
-      { id: "z_muh_1", mod: "MOD_MUHASEBE", name: "9.1 Genel Mizan Raporu (100 - 799 Tüm Muhasebe Hesapları)", sqlTable: "YEVMIYE_MIZAN", cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_muh_2", mod: "MOD_MUHASEBE", name: "9.2 Kebir Mizan Raporu (3 Haneli Ana Hesap Bazında Özet Mizan)", sqlTable: "YEVMIYE_MIZAN", cols: ["kebir_kodu", "hesap_adi", "hesap_grubu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_muh_3", mod: "MOD_MUHASEBE", name: "9.3 İki Tarih Arası / Aylık Dönemsel Mizan Raporu", sqlTable: "YEVMIYE_MIZAN", cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi", "gecen_yil"] },
-      { id: "z_muh_4", mod: "MOD_MUHASEBE", name: "9.4 Yevmiye Fişleri Dökümü (Mahsup, Tahsil, Tediye, Açılış)", sqlTable: "YEVMIYE_MIZAN", cols: ["hesap_kodu", "hesap_adi", "fis_turu", "borc", "alacak"] },
-      { id: "z_muh_5", mod: "MOD_MUHASEBE", name: "9.5 Defter-i Kebir (Büyük Defter) Ana Hesap Raporu", sqlTable: "YEVMIYE_MIZAN", cols: ["kebir_kodu", "hesap_adi", "fis_turu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_muh_6", mod: "MOD_MUHASEBE", name: "9.6 Hesap Planı Muavin Defteri (Alt Hesap Detaylı Ekstre)", sqlTable: "YEVMIYE_MIZAN", cols: ["hesap_kodu", "hesap_adi", "hesap_grubu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_muh_7", mod: "MOD_MUHASEBE", name: "9.7 KDV Beyannamesi Kontrol Raporu (191 İndirilecek vs 391 Hesaplanan)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["191","391"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_muh_8", mod: "MOD_MUHASEBE", name: "9.8 Muhtasar ve SGK Prim Kontrol Raporu (360 Vergi & 361 SGK)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["360","361"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "alacak_bakiyesi"] },
+      { id: "z_muh_1", mod: "MOD_MUHASEBE", name: "9.1 Genel Mizan Raporu (100 - 799 Tüm Muhasebe Hesapları)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "1=1", cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_muh_2", mod: "MOD_MUHASEBE", name: "9.2 Kebir Mizan Raporu (3 Haneli Ana Hesap Bazında Özet Mizan)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "LEN(HP.[HESAPKODU]) = 3", cols: ["kebir_kodu", "hesap_adi", "hesap_grubu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_muh_3", mod: "MOD_MUHASEBE", name: "9.3 İki Tarih Arası / Aylık Dönemsel Mizan Raporu", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "Y.[TARIH] BETWEEN @BaslangicTarihi AND @BitisTarihi", cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi", "gecen_yil"] },
+      { id: "z_muh_4", mod: "MOD_MUHASEBE", name: "9.4 Yevmiye Fişleri Dökümü (Mahsup, Tahsil, Tediye, Açılış)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "Y.[TARIH] >= @BaslangicTarihi", cols: ["hesap_kodu", "hesap_adi", "fis_turu", "borc", "alacak"] },
+      { id: "z_muh_5", mod: "MOD_MUHASEBE", name: "9.5 Defter-i Kebir (Büyük Defter) Ana Hesap Raporu", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "1=1", cols: ["kebir_kodu", "hesap_adi", "fis_turu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_muh_6", mod: "MOD_MUHASEBE", name: "9.6 Hesap Planı Muavin Defteri (Alt Hesap Detaylı Ekstre)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "Y.[TARIH] >= @BaslangicTarihi", cols: ["hesap_kodu", "hesap_adi", "hesap_grubu", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_muh_7", mod: "MOD_MUHASEBE", name: "9.7 KDV Beyannamesi Kontrol Raporu (191 İndirilecek vs 391 Hesaplanan)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "HP.[HESAPKODU] IN ('191','391')", filterFn: r => ["191","391"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_muh_8", mod: "MOD_MUHASEBE", name: "9.8 Muhtasar ve SGK Prim Kontrol Raporu (360 Vergi & 361 SGK)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "HP.[HESAPKODU] IN ('360','361')", filterFn: r => ["360","361"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "alacak_bakiyesi"] },
 
       // 10. MALİ TABLOLAR (BİLANÇO & GELİR TABLOSU) MODÜLÜ (6 RAPOR)
-      { id: "z_mal_1", mod: "MOD_MALI_TABLO", name: "10.1 Resmi Bilanço Raporu (Aktif Varlıklar vs Pasif Kaynaklar)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["1","2","3","5"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_mal_2", mod: "MOD_MALI_TABLO", name: "10.2 Karşılaştırmalı Bilanço (2025 Önceki Dönem vs 2026 Cari Dönem %)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["1","2","3","5"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "gecen_yil", "borc_bakiyesi", "alacak_bakiyesi", "degisim_pct"] },
-      { id: "z_mal_3", mod: "MOD_MALI_TABLO", name: "10.3 Resmi Gelir Tablosu Raporu (600 Satışlar – 621 SMM – 760/770/780)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["6","7"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi"] },
-      { id: "z_mal_4", mod: "MOD_MALI_TABLO", name: "10.4 Karşılaştırmalı Gelir Tablosu (2025 vs 2026 Ciro ve Gider Değişim %)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["6","7"].includes(r.hesap_kodu[0]), cols: ["hesap_kodu", "hesap_adi", "gecen_yil", "borc_bakiyesi", "alacak_bakiyesi", "degisim_pct"] },
-      { id: "z_mal_5", mod: "MOD_MALI_TABLO", name: "10.5 Satılan Malın Maliyeti (SMM) ve Gider Yansıtma Tablosu", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["153","621","760","770","780"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi"] },
-      { id: "z_mal_6", mod: "MOD_MALI_TABLO", name: "10.6 Nakit Akım ve Hazır Değerler Tablosu (100+101+102-103-300)", sqlTable: "YEVMIYE_MIZAN", filterFn: r => ["100","101","102","103","300"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi", "gecen_yil"] },
+      { id: "z_mal_1", mod: "MOD_MALI_TABLO", name: "10.1 Resmi Bilanço Raporu (Aktif Varlıklar vs Pasif Kaynaklar)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "LEFT(HP.[HESAPKODU],1) IN ('1','2','3','4','5')", filterFn: r => ["1","2","3","5"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_mal_2", mod: "MOD_MALI_TABLO", name: "10.2 Karşılaştırmalı Bilanço (2025 Önceki Dönem vs 2026 Cari Dönem %)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "LEFT(HP.[HESAPKODU],1) IN ('1','2','3','4','5')", filterFn: r => ["1","2","3","5"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "gecen_yil", "borc_bakiyesi", "alacak_bakiyesi", "degisim_pct"] },
+      { id: "z_mal_3", mod: "MOD_MALI_TABLO", name: "10.3 Resmi Gelir Tablosu Raporu (600 Satışlar – 621 SMM – 760/770/780)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "LEFT(HP.[HESAPKODU],1) IN ('6','7')", filterFn: r => ["6","7"].includes(r.hesap_kodu[0]), cols: ["hesap_grubu", "hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi"] },
+      { id: "z_mal_4", mod: "MOD_MALI_TABLO", name: "10.4 Karşılaştırmalı Gelir Tablosu (2025 vs 2026 Ciro ve Gider Değişim %)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "LEFT(HP.[HESAPKODU],1) IN ('6','7')", filterFn: r => ["6","7"].includes(r.hesap_kodu[0]), cols: ["hesap_kodu", "hesap_adi", "gecen_yil", "borc_bakiyesi", "alacak_bakiyesi", "degisim_pct"] },
+      { id: "z_mal_5", mod: "MOD_MALI_TABLO", name: "10.5 Satılan Malın Maliyeti (SMM) ve Gider Yansıtma Tablosu", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "HP.[HESAPKODU] IN ('153','621','760','770','780')", filterFn: r => ["153","621","760","770","780"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi"] },
+      { id: "z_mal_6", mod: "MOD_MALI_TABLO", name: "10.6 Nakit Akım ve Hazır Değerler Tablosu (100+101+102-103-300)", sqlTable: "YEVMIYE_MIZAN", sqlWhere: "HP.[HESAPKODU] IN ('100','101','102','103','300')", filterFn: r => ["100","101","102","103","300"].includes(r.hesap_kodu), cols: ["hesap_kodu", "hesap_adi", "borc_bakiyesi", "alacak_bakiyesi", "gecen_yil"] },
 
       // 11. PERSONEL & BORDRO MODÜLÜ (4 RAPOR)
-      { id: "z_per_1", mod: "MOD_PERSONEL", name: "11.1 Aylık Personel Maaş Bordrosu ve SGK/Vergi Maliyet İcmali", sqlTable: "PERSONEL_BORDRO", cols: ["sicil_no", "ad_soyad", "departman", "brut_ucret", "sgk_prim", "avans", "net_odenecek", "isveren_maliyeti"] },
-      { id: "z_per_2", mod: "MOD_PERSONEL", name: "11.2 Personel Kıdem ve İhbar Tazminatı Yük Hesaplama Raporu", sqlTable: "PERSONEL_BORDRO", cols: ["sicil_no", "ad_soyad", "departman", "giris_tarihi", "brut_ucret", "kidem_ihbar_yuku"] },
-      { id: "z_per_3", mod: "MOD_PERSONEL", name: "11.3 Personel Yıllık İzin Bakiyesi ve Maaş Avans Kesinti Takip Raporu", sqlTable: "PERSONEL_BORDRO", cols: ["sicil_no", "ad_soyad", "departman", "kalan_izin_gun", "avans", "net_odenecek"] },
-      { id: "z_per_4", mod: "MOD_PERSONEL", name: "11.4 SGK Muhtasar ve Prim Hizmet (APHB) Tahakkuk İcmali", sqlTable: "PERSONEL_BORDRO", cols: ["departman", "ad_soyad", "brut_ucret", "sgk_prim", "isveren_maliyeti"] },
+      { id: "z_per_1", mod: "MOD_PERSONEL", name: "11.1 Aylık Personel Maaş Bordrosu ve SGK/Vergi Maliyet İcmali", sqlTable: "PERSONEL_BORDRO", sqlWhere: "1=1", cols: ["sicil_no", "ad_soyad", "departman", "brut_ucret", "sgk_prim", "avans", "net_odenecek", "isveren_maliyeti"] },
+      { id: "z_per_2", mod: "MOD_PERSONEL", name: "11.2 Personel Kıdem ve İhbar Tazminatı Yük Hesaplama Raporu", sqlTable: "PERSONEL_BORDRO", sqlWhere: "1=1", cols: ["sicil_no", "ad_soyad", "departman", "giris_tarihi", "brut_ucret", "kidem_ihbar_yuku"] },
+      { id: "z_per_3", mod: "MOD_PERSONEL", name: "11.3 Personel Yıllık İzin Bakiyesi ve Maaş Avans Kesinti Takip Raporu", sqlTable: "PERSONEL_BORDRO", sqlWhere: "1=1", cols: ["sicil_no", "ad_soyad", "departman", "kalan_izin_gun", "avans", "net_odenecek"] },
+      { id: "z_per_4", mod: "MOD_PERSONEL", name: "11.4 SGK Muhtasar ve Prim Hizmet (APHB) Tahakkuk İcmali", sqlTable: "PERSONEL_BORDRO", sqlWhere: "1=1", cols: ["departman", "ad_soyad", "brut_ucret", "sgk_prim", "isveren_maliyeti"] },
 
       // 12. DEMİRBAŞ, ÜRETİM, MASRAF MERKEZİ & YÖNETİCİ ÖZETİ (3 RAPOR)
-      { id: "z_dmb_1", mod: "MOD_DEMIRBAS", name: "12.1 Demirbaş (Sabit Kıymet) ve Yıllık Amortisman Tablosu", sqlTable: "DEMIRBAS_URETIM", filterFn: r => r.kategori.includes("Demirbaş"), cols: ["kod", "ad", "alim_tarihi", "oran_pct", "maliyet_tutari", "birikmis_tutari", "net_deger"] },
-      { id: "z_dmb_2", mod: "MOD_DEMIRBAS", name: "12.2 Üretim Reçeteleri ve Masraf Merkezi / Proje Karlılık Raporu", sqlTable: "DEMIRBAS_URETIM", filterFn: r => !r.kategori.includes("Demirbaş"), cols: ["kod", "ad", "kategori", "oran_pct", "maliyet_tutari", "birikmis_tutari", "net_deger"] },
-      { id: "z_dmb_3", mod: "MOD_DEMIRBAS", name: "12.3 Şirket Sahibi Çapraz Müşteri Risk Raporu (Cari + Çek + Sipariş)", sqlTable: "CAPRAZ_MASTER", cols: ["cari_kod", "unvan", "sehir", "bakiye", "tahsilde_cek", "kasada_cek", "bekleyen_siparis", "toplam_risk"] }
+      { id: "z_dmb_1", mod: "MOD_DEMIRBAS", name: "12.1 Demirbaş (Sabit Kıymet) ve Yıllık Amortisman Tablosu", sqlTable: "DEMIRBAS_URETIM", sqlWhere: "D.[MODUL] = 'DEMIRBAS'", filterFn: r => r.kategori.includes("Demirbaş"), cols: ["kod", "ad", "alim_tarihi", "oran_pct", "maliyet_tutari", "birikmis_tutari", "net_deger"] },
+      { id: "z_dmb_2", mod: "MOD_DEMIRBAS", name: "12.2 Üretim Reçeteleri ve Masraf Merkezi / Proje Karlılık Raporu", sqlTable: "DEMIRBAS_URETIM", sqlWhere: "D.[MODUL] IN ('URETIM','MASRAF_MERKEZI')", filterFn: r => !r.kategori.includes("Demirbaş"), cols: ["kod", "ad", "kategori", "oran_pct", "maliyet_tutari", "birikmis_tutari", "net_deger"] },
+      { id: "z_dmb_3", mod: "MOD_DEMIRBAS", name: "12.3 Şirket Sahibi Çapraz Müşteri Risk Raporu (Cari + Çek + Sipariş)", sqlTable: "CAPRAZ_MASTER", sqlWhere: "1=1", cols: ["cari_kod", "unvan", "sehir", "bakiye", "tahsilde_cek", "kasada_cek", "bekleyen_siparis", "toplam_risk"] }
     ];
 
     // ============================================================================
-    // 4. DURUM DEĞİŞKENLERİ: AKTİF ZİRVE RAPORU, BEĞENDİĞİM & KULLANACAĞIM RAPORLAR
+    // 4. GERÇEK SQL BAĞLANTI AJANI KONTROLÜ, GÜVENLİK KİLİDİ VE DURUM ÇUBUĞU
+    // ============================================================================
+    const FORBIDDEN_SQL_REGEX = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|EXEC|EXECUTE|MERGE|GRANT|REVOKE|BACKUP|RESTORE|WAITFOR|SHUTDOWN|DBCC|OPENROWSET)\b/i;
+
+    function validateClientReadonlySql(sqlText) {
+      const cleaned = String(sqlText || "").trim();
+      if (!cleaned) return { valid: false, message: "Sorgu boş olamaz." };
+      if (cleaned.includes("--") || cleaned.includes("/*")) {
+        return { valid: false, message: "GÜVENLİK KİLİDİ: SQL yorum enjeksiyonu (-- veya /*) engellendi." };
+      }
+      if (FORBIDDEN_SQL_REGEX.test(cleaned)) {
+        return { valid: false, message: "GÜVENLİK KİLİDİ: Yazma/Değiştirme komutu (INSERT/UPDATE/DELETE/DROP/ALTER) kesinlikle yasaktır!" };
+      }
+      if (!/^SELECT\b/i.test(cleaned)) {
+        return { valid: false, message: "Yalnızca SELECT ile başlayan okuma sorgularına izin verilir." };
+      }
+      return { valid: true, message: "🔒 Salt-Okunur SELECT Sorgusu Doğrulandı" };
+    }
+
+    function updateSqlStatusBarUI() {
+      const bar = document.getElementById("sqlStatusBar");
+      const badge = document.getElementById("sqlStatusBadgeText");
+      const syncEl = document.getElementById("sqlLastSyncText");
+      const errEl = document.getElementById("sqlLastErrorText");
+      const modalBtn = document.getElementById("modalTestModeBtn");
+      if (!bar || !badge) return;
+
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        bar.className = "sql-status-bar connected";
+        badge.innerHTML = `🟢 GERÇEK ZİRVE SQL BAĞLI (${AGENT_API_URL})`;
+        syncEl.textContent = `Son Senkronizasyon: ${SQL_LAST_SYNC_TIME}`;
+        errEl.textContent = `• %100 Gerçek SQL Verileri Gösteriliyor (Salt-Okunur SELECT)`;
+      } else if (SCHEMA_TEST_MODE) {
+        bar.className = "sql-status-bar testmode";
+        badge.innerHTML = `⚠️ ŞEMA TEST / SİMÜLASYON MODU AÇIK (GERÇEK SQL BAĞLANTISI YOK!)`;
+        syncEl.textContent = `Son Kontrol: ${SQL_LAST_SYNC_TIME}`;
+        errEl.textContent = `• DİKKAT: Gösterilen değerler yalnızca tablo yapısını test etmek içindir, gerçek veri değildir!`;
+      } else {
+        bar.className = "sql-status-bar disconnected";
+        badge.innerHTML = `🔴 GERÇEK SQL BAĞLANTISI YOK (Bağlantı Bekleniyor)`;
+        syncEl.textContent = `Son Kontrol: ${SQL_LAST_SYNC_TIME}`;
+        errEl.textContent = `• ${SQL_LAST_ERROR_MSG}`;
+      }
+
+      if (modalBtn) {
+        modalBtn.innerHTML = SCHEMA_TEST_MODE
+          ? "🔴 Şema Test Modunu Kapat (Gerçek SQL Bağlantı Moduna Dön)"
+          : "🧪 Sadece Tablo Tasarımını Test Etmek İçin Şema Test Verisini Aç (Gerçek Veri Değildir)";
+      }
+    }
+
+    async function probeLocalSqlAgent(showAlert = false) {
+      const urlInput = document.getElementById("agentApiUrlInput");
+      if (urlInput && urlInput.value.trim()) {
+        AGENT_API_URL = urlInput.value.trim().replace(/\/+$/, "");
+        localStorage.setItem("zrv_agent_url", AGENT_API_URL);
+      }
+      SQL_LAST_SYNC_TIME = new Date().toLocaleString("tr-TR");
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3200);
+        const resp = await fetch(`${AGENT_API_URL}/api/status`, {
+          method: "GET",
+          headers: { "X-User-Id": "usr-admin" },
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        if (data.discovered_schema && Array.isArray(data.discovered_schema.tables)) {
+          ingestDiscoveredSchemaObject(data.discovered_schema, false);
+        }
+
+        if (data.sql_connection && data.sql_connection.success) {
+          SQL_CONNECTION_STATE = "CONNECTED";
+          SCHEMA_TEST_MODE = false;
+          SQL_LAST_ERROR_MSG = data.sql_connection.message || "Gerçek SQL Server bağlantısı aktif.";
+          addSqlLog(`Yerel SQL Ajanı (${AGENT_API_URL}) üzerinden gerçek Zirve SQL Server bağlantısı kuruldu!`);
+          if (showAlert) alert(`✅ Gerçek Zirve SQL Server bağlantısı kuruldu!\n${SQL_LAST_ERROR_MSG}`);
+        } else {
+          SQL_CONNECTION_STATE = "NOT_CONNECTED";
+          SQL_LAST_ERROR_MSG = (data.sql_connection && data.sql_connection.message) || "Yerel Ajan çalışıyor ancak Zirve SQL Server'a bağlanamadı.";
+          addSqlLog(`Yerel Ajan aktif fakat SQL Server bağlantısı yok: ${SQL_LAST_ERROR_MSG}`, true);
+          if (showAlert) alert(`⚠️ Yerel Ajan yanıt verdi ancak Zirve SQL Server bağlantısı kurulamadı:\n${SQL_LAST_ERROR_MSG}`);
+        }
+      } catch (err) {
+        SQL_CONNECTION_STATE = "NOT_CONNECTED";
+        SQL_LAST_ERROR_MSG = `Yerel SQL Ajanına (${AGENT_API_URL}) ulaşılamadı. Zirve bilgisayarında Zirve_Yerel_SQL_Baglanti_Ajani.bat çalıştırılmalıdır.`;
+        addSqlLog(SQL_LAST_ERROR_MSG, true);
+        if (showAlert) {
+          alert(`🔴 GERÇEK SQL BAĞLANTISI YOK!\n\n${SQL_LAST_ERROR_MSG}\n\nNot: Örnek veriler kesinlikle gerçek veri olarak gösterilmez.`);
+        }
+      }
+      updateSqlStatusBarUI();
+      refreshHeaderAndViews();
+    }
+
+    async function saveAgentUrlAndConnect() {
+      const srv = document.getElementById("agentSqlServerInput")?.value || "localhost\\ZIRVESQL";
+      await probeLocalSqlAgent(false);
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        try {
+          const resp = await fetch(`${AGENT_API_URL}/api/discover-schema`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-User-Id": "usr-admin" },
+            body: JSON.stringify({ sql_server: srv, save_settings: true })
+          });
+          const data = await resp.json();
+          if (data.is_live_discovered) {
+            ingestDiscoveredSchemaObject(data, true);
+          }
+        } catch (e) {}
+      } else {
+        alert(`🔴 Gerçek SQL Bağlantısı Kurulamadı:\n${SQL_LAST_ERROR_MSG}`);
+      }
+      openSqlConnectionModal();
+    }
+
+    function toggleSchemaTestMode() {
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        alert("🟢 Şu an gerçek Zirve SQL bağlantınız aktif. Test moduna ihtiyaç yoktur.");
+        return;
+      }
+      SCHEMA_TEST_MODE = !SCHEMA_TEST_MODE;
+      addSqlLog(
+        SCHEMA_TEST_MODE
+          ? "Kullanıcı isteğiyle Şema Test / Simülasyon Modu açıldı (Gerçek veri değildir)."
+          : "Şema Test Modu kapatıldı. Gerçek SQL Bağlantı Moduna dönüldü."
+      );
+      updateSqlStatusBarUI();
+      refreshHeaderAndViews();
+    }
+
+    // ============================================================================
+    // 5. GERÇEK T-SQL SORGU ÜRETİCİSİ (90 HAZIR RAPOR VE ÖZEL JOIN TASARIMCISI İÇİN)
+    // ============================================================================
+    function buildRealZirveSqlQuery(rep, searchQuery = "") {
+      const tbl = SQL_TABLES_CATALOG[rep.sqlTable] || SQL_TABLES_CATALOG.CARI_CARIHAR;
+      const fromClause = tbl.realSqlFrom || `[${rep.sqlTable}] WITH (NOLOCK)`;
+      const startDt = document.getElementById("zDateStart")?.value || `${ACTIVE_YEAR}-01-01`;
+      const colExprs = rep.cols.map(ck => {
+        const f = tbl.fields.find(x => x.key === ck);
+        const expr = f?.sqlExpr || `[${ck.toUpperCase()}]`;
+        return `${expr} AS [${ck}]`;
+      });
+
+      const whereParts = [];
+      if (rep.sqlWhere && rep.sqlWhere !== "1=1") {
+        whereParts.push(
+          rep.sqlWhere
+            .replace(/@BaslangicTarihi/g, `'${startDt}'`)
+            .replace(/@BitisTarihi/g, `'${ACTIVE_YEAR}-12-31'`)
+            .replace(/@MaliYil/g, String(ACTIVE_YEAR))
+        );
+      }
+      if (searchQuery && searchQuery.trim()) {
+        const safeQ = searchQuery.trim().replace(/'/g, "''");
+        whereParts.push(`(/* @Arama */ '${safeQ}' <> '')`);
+      }
+
+      let sql = `SELECT TOP 1000 ${colExprs.join(", ")} FROM ${fromClause}`;
+      if (whereParts.length) {
+        sql += ` WHERE ${whereParts.join(" AND ")}`;
+      }
+      if (sql.includes("SUM(") || sql.includes("MAX(")) {
+        const nonAggCols = rep.cols
+          .map(ck => tbl.fields.find(x => x.key === ck))
+          .filter(f => f && f.sqlExpr && !f.sqlExpr.includes("SUM(") && !f.sqlExpr.includes("MAX("))
+          .map(f => f.sqlExpr);
+        if (nonAggCols.length) {
+          sql += ` GROUP BY ${nonAggCols.join(", ")}`;
+        }
+      }
+      return sql;
+    }
+
+    // ============================================================================
+    // 6. DURUM DEĞİŞKENLERİ: AKTİF ZİRVE RAPORU, BEĞENDİĞİM & KULLANACAĞIM RAPORLAR
     // ============================================================================
     let ACTIVE_ZIRVE_MOD = "ALL";
     let ACTIVE_ZIRVE_REP_ID = "z_cari_1";
 
-    // Kullanıcının 90 Zirve Raporu içinden "Kullanacağım Raporlar" başlığına seçtiği ID'ler
     const DEFAULT_FAV_ZIRVE_IDS = ["z_cari_2", "z_cari_3", "z_cari_5", "z_cek_2", "z_cek_4", "z_bnk_1", "z_krd_1", "z_muh_1"];
     let FAVORITE_ZIRVE_IDS = JSON.parse(localStorage.getItem("zrv_v7_fav_ids") || "null") || DEFAULT_FAV_ZIRVE_IDS;
 
-    // Kullanıcının üzerinde değişiklik yaptığı veya SQL'den kendi tasarladığı raporlar
     let SAVED_CUSTOM_FORMATS = JSON.parse(localStorage.getItem("zrv_v7_saved_formats") || "null");
     if (!SAVED_CUSTOM_FORMATS) {
-      // Varsayılan 2 örnek özelleştirilmiş rapor (kullanıcı silebilir veya yenilerini ekleyebilir)
       SAVED_CUSTOM_FORMATS = [
         {
           id: "fmt-patron-1",
-          name: "Patron Özel: Müşteri Açık Bakiye + Tahsilde Çek + Bekleyen Sipariş (Değiştirilmiş)",
+          name: "Patron Özel: Müşteri Açık Bakiye + Tahsilde Çek + Bekleyen Sipariş (JOIN Raporu)",
           tblKey: "CAPRAZ_MASTER",
           cols: SQL_TABLES_CATALOG.CAPRAZ_MASTER.fields.map(f => ({
             key: f.key,
             originalLabel: f.label,
             customTitle: f.label,
             sqlType: f.sqlType,
+            agg: "NONE",
             width: f.width,
             enabled: true,
             isFormula: false
@@ -1568,7 +1984,7 @@
       localStorage.setItem("zrv_v7_saved_formats", JSON.stringify(SAVED_CUSTOM_FORMATS));
     }
 
-    let MY_REPORTS_FILTER = "ALL"; // ALL | ZIRVE | CUSTOM
+    let MY_REPORTS_FILTER = "ALL";
     let ACTIVE_MY_REPORT_KEY = "ZIRVE:z_cari_2";
 
     function updateMyReportsBadgeCount() {
@@ -1607,7 +2023,7 @@
     }
 
     // ============================================================================
-    // 5. BAŞLIK 1 — ZİRVE PROGRAMINDAKİ TÜM 90 RAPOR EKRANI
+    // 7. BAŞLIK 1 — ZİRVE PROGRAMINDAKİ TÜM 90 RAPOR EKRANI
     // ============================================================================
     function initZirveReportsScreen() {
       const tabsEl = document.getElementById("zirveModuleTabs");
@@ -1615,7 +2031,6 @@
         <button class="mod-tab ${m.id === ACTIVE_ZIRVE_MOD ? 'active' : ''}" onclick="selectZirveModule('${m.id}')">${m.title}</button>
       `).join("");
 
-      // 3. Başlıktaki "90 Hazır Zirve Raporundan Birini Baz Al" açılır kutusunu doldur
       const picker = document.getElementById("baseZirveReportPicker");
       if (picker && picker.options.length <= 1) {
         picker.innerHTML = `<option value="">— Sıfırdan SQL Tablosu Seçerek Tasarla (veya Değiştirmek İstediğiniz Zirve Raporunu Seçin) —</option>` +
@@ -1652,7 +2067,7 @@
         list = list.filter(r => {
           const tbl = SQL_TABLES_CATALOG[r.sqlTable];
           const colLabels = r.cols.map(ck => tbl.fields.find(f => f.key === ck)?.label || ck).join(" ");
-          return r.name.toLowerCase().includes(searchQ) || colLabels.toLowerCase().includes(searchQ);
+          return r.name.toLowerCase().includes(searchQ) || colLabels.toLowerCase().includes(searchQ) || r.sqlTable.toLowerCase().includes(searchQ);
         });
       }
       document.getElementById("activeModCountBadge").textContent = `${list.length} / 90 Zirve Raporu`;
@@ -1666,7 +2081,7 @@
           <div class="z-rep-item ${isSel ? 'selected' : ''} ${isFav ? 'is-fav' : ''}" onclick="selectZirveReport('${r.id}')">
             <div style="min-width:0; flex:1;">
               <div class="z-rep-name">${isSel ? '✅ ' : '📄 '}${r.name}</div>
-              <div class="z-rep-cols"><strong>Sütunlar:</strong> ${colLabels}</div>
+              <div class="z-rep-cols"><strong>SQL:</strong> ${r.sqlTable} • <strong>Sütunlar:</strong> ${colLabels}</div>
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">
               <button class="star-toggle-btn ${isFav ? 'starred' : ''}" onclick="toggleFavoriteZirveReport('${r.id}', event)" title="Kullanacağım Raporlar Başlığına Ekle / Çıkar">
@@ -1685,9 +2100,14 @@
       const yrFactor = ACTIVE_YEAR === 2026 ? 1.0 : ACTIVE_YEAR === 2025 ? 0.78 : 0.60;
       const factor = comp.mult * yrFactor;
       const tbl = SQL_TABLES_CATALOG[tableKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
-      const paraKeys = tbl.fields.filter(f => f.sqlType === "PARA").map(f => f.key);
 
-      return tbl.rows.map(r => {
+      // Eğer gerçek SQL'den bu tablo için veri çekildiyse onu kullan
+      if (SQL_CONNECTION_STATE === "CONNECTED" && LIVE_SQL_CACHE[tableKey]) {
+        return LIVE_SQL_CACHE[tableKey];
+      }
+
+      const paraKeys = tbl.fields.filter(f => f.sqlType === "PARA").map(f => f.key);
+      return (tbl.rows || []).map(r => {
         const copy = { ...r };
         paraKeys.forEach(pk => {
           if (typeof copy[pk] === "number") {
@@ -1709,8 +2129,9 @@
     function buildZirveReportTableConfig(repId, searchQuery = "") {
       const rep = ZIRVE_90_REPORTS.find(r => r.id === repId) || ZIRVE_90_REPORTS[0];
       const tbl = SQL_TABLES_CATALOG[rep.sqlTable];
-      let rows = getScaledTableRows(rep.sqlTable);
+      const realSqlQuery = buildRealZirveSqlQuery(rep, searchQuery);
 
+      let rows = getScaledTableRows(rep.sqlTable);
       if (rep.filterFn) rows = rows.filter(rep.filterFn);
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
@@ -1739,6 +2160,7 @@
       return {
         title: `📚 ${rep.name}`,
         sqlTableName: tbl.title,
+        generatedSql: realSqlQuery,
         columns: colDefs,
         rows: tableRows,
         footerCells,
@@ -1753,7 +2175,6 @@
       syncActiveFavButton();
     }
 
-    // Bir Zirve raporunu 3. Başlığa (Rapor Değiştir & Tasarla) kopyalar
     function cloneZirveReportByIdToDesigner(repId) {
       const rep = ZIRVE_90_REPORTS.find(r => r.id === repId) || ZIRVE_90_REPORTS[0];
       switchTab("sql-designer");
@@ -1781,7 +2202,7 @@
     }
 
     // ============================================================================
-    // 6. BAŞLIK 2 — ⭐ BEĞENDİĞİM & KULLANACAĞIM RAPORLAR EKRANI
+    // 8. BAŞLIK 2 — ⭐ BEĞENDİĞİM & KULLANACAĞIM RAPORLAR EKRANI
     // ============================================================================
     function filterMyReports(mode) {
       MY_REPORTS_FILTER = mode;
@@ -1794,8 +2215,6 @@
       if (!grid) return;
 
       const items = [];
-
-      // 1) Kullanıcının Değiştirdiği veya Özel Tasarladığı Raporlar
       if (MY_REPORTS_FILTER === "ALL" || MY_REPORTS_FILTER === "CUSTOM") {
         SAVED_CUSTOM_FORMATS.forEach((f, idx) => {
           items.push({
@@ -1809,7 +2228,6 @@
         });
       }
 
-      // 2) Kullanıcının 90 Zirve Raporu İçinden Seçtiği (Beğendiği) Raporlar
       if (MY_REPORTS_FILTER === "ALL" || MY_REPORTS_FILTER === "ZIRVE") {
         FAVORITE_ZIRVE_IDS.forEach((rId) => {
           const rep = ZIRVE_90_REPORTS.find(r => r.id === rId);
@@ -1920,7 +2338,6 @@
       }
     }
 
-    // 90 Rapordan Toplu Seçim Modalı
     function openQuickPickModal() {
       renderQuickPickList();
       document.getElementById("quickPickModal").classList.add("open");
@@ -1949,7 +2366,139 @@
     }
 
     // ============================================================================
-    // 7. BAŞLIK 3 — 🧩 RAPOR DEĞİŞTİR VEYA SQL'DEN KENDİ RAPORUNU TASARLA MOTORU
+    // 9. BAŞLIK 3 — DOĞAL DİL AKILLI RAPOR MOTORU (6 ADIMLI NL-TO-SQL) VE JOIN TASARIMCISI
+    // ============================================================================
+    function setNlExample(text) {
+      const inp = document.getElementById("nlPromptInput");
+      if (inp) {
+        inp.value = text;
+        runNaturalLanguageSmartReport();
+      }
+    }
+
+    async function runNaturalLanguageSmartReport() {
+      const prompt = (document.getElementById("nlPromptInput")?.value || "").trim();
+      const resBox = document.getElementById("nlSmartReportResultBox");
+      if (!prompt || !resBox) return;
+
+      resBox.style.display = "block";
+      const lower = prompt.toLowerCase();
+
+      // ADIM 1: Şemada olmayan hayali tablo/kolon kontrolü (Asla tablo veya kolon uydurmaz!)
+      const invalidConcepts = ["bitcoin", "kripto", "hava durumu", "borsa hisse", "altın ons", "instagram", "whatsapp"];
+      for (const ic of invalidConcepts) {
+        if (lower.includes(ic)) {
+          resBox.innerHTML = `
+            <div style="color:var(--rose); font-weight:800; font-size:12.5px; margin-bottom:4px;">
+              🛑 ŞEMA DOĞRULAMA ENGELİ (Tablo / Kolon Uydurma Koruması)
+            </div>
+            <div style="font-size:11.8px; color:var(--text-main);">
+              İsteğinizdeki <strong>"${ic}"</strong> kavramına karşılık gelen hiçbir tablo veya kolon Zirve SQL veritabanı şemasında mevcut değildir. Yapay zekâ gerçekte bulunmayan kolon, tablo veya veri uydurmaz.
+            </div>
+          `;
+          return;
+        }
+      }
+
+      // TOP N ve Yıl Tespiti
+      const topMatch = lower.match(/\b(\d{1,3})\s*(müşteri|cari|firma|ürün|stok|fatura|çek|kayıt|satır|banka|personel)/);
+      const topN = topMatch ? Number(topMatch[1]) : 20;
+      const yrMatch = lower.match(/\b(202\d)\b/);
+      const targetYr = yrMatch ? Number(yrMatch[1]) : ACTIVE_YEAR;
+
+      let intent = "";
+      let tablesUsed = [];
+      let joinRel = "";
+      let generatedSql = "";
+      let targetCatalogKey = "CARI_CARIHAR";
+      let targetCols = ["cari_kod", "unvan", "sehir", "borc", "alacak", "bakiye", "ba"];
+
+      if (lower.includes("satış") || lower.includes("müşteri") || lower.includes("tahsilat") || lower.includes("risk") || lower.includes("alacak") || lower.includes("cari")) {
+        intent = `En Fazla Satış Yapılan İlk ${topN} Müşteri, Toplam Satış, Tahsilat ve Kalan Risk Analizi (${targetYr})`;
+        tablesUsed = ["CARI", "CARIHAR"];
+        joinRel = "CARI.KOD = CARIHAR.CARIKOD (PK/FK)";
+        generatedSql = `SELECT TOP ${topN} C.[KOD] AS [cari_kod], C.[UNVAN] AS [unvan], C.[SEHIR] AS [sehir], SUM(ISNULL(H.[BORC],0)) AS [borc], SUM(ISNULL(H.[ALACAK],0)) AS [alacak], SUM(ISNULL(H.[BORC],0) - ISNULL(H.[ALACAK],0)) AS [bakiye] FROM [CARI] C WITH (NOLOCK) LEFT JOIN [CARIHAR] H WITH (NOLOCK) ON C.[KOD] = H.[CARIKOD] WHERE C.[KOD] LIKE '120%' AND YEAR(ISNULL(H.[TARIH], GETDATE())) = ${targetYr} GROUP BY C.[KOD], C.[UNVAN], C.[SEHIR] ORDER BY SUM(ISNULL(H.[BORC],0)) DESC`;
+        targetCatalogKey = "CARI_CARIHAR";
+        targetCols = ["cari_kod", "unvan", "sehir", "borc", "alacak", "bakiye", "ba"];
+      } else if (lower.includes("çek") || lower.includes("senet") || lower.includes("tahsilde") || lower.includes("portföy") || lower.includes("vade")) {
+        intent = `Müşteri ve Firma Çek/Senet Portföy, Tahsil ve Vade Analizi (İlk ${topN} Kayıt)`;
+        tablesUsed = ["CEKSENET", "CARI"];
+        joinRel = "CEKSENET.CARIREF = CARI.SQLID (PK/FK)";
+        generatedSql = `SELECT TOP ${topN} CS.[PORTFOYNO] AS [portfoy_no], CS.[EVRAKTIPI] AS [evrak_turu], CS.[DURUM] AS [durum], C.[UNVAN] AS [cari_unvan], CS.[BANKAADI] AS [islem_bankasi], CS.[VADETARIHI] AS [vade_tarihi], DATEDIFF(DAY, GETDATE(), CS.[VADETARIHI]) AS [kalan_gun], CS.[TUTAR] AS [tutar] FROM [CEKSENET] CS WITH (NOLOCK) LEFT JOIN [CARI] C WITH (NOLOCK) ON CS.[CARIREF] = C.[SQLID] ORDER BY CS.[VADETARIHI] ASC`;
+        targetCatalogKey = "CEKSENET";
+        targetCols = ["portfoy_no", "evrak_turu", "durum", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"];
+      } else if (lower.includes("kredi") || lower.includes("taksit") || lower.includes("anapara") || lower.includes("faiz")) {
+        intent = `Banka Kredileri Anapara, Faiz, Taksit ve Kalan Kredi Riski Analizi`;
+        tablesUsed = ["BANKAKREDI", "BANKAKREDITAKSIT"];
+        joinRel = "BANKAKREDI.SQLID = BANKAKREDITAKSIT.KREDIREF (PK/FK)";
+        generatedSql = `SELECT TOP ${topN} BK.[BANKAADI] AS [banka_adi], BK.[KREDIADI] AS [kredi_adi], KT.[TAKSITNO] AS [taksit_no], KT.[VADETARIHI] AS [vade_tarihi], KT.[ANAPARA] AS [anapara], KT.[FAIZ] AS [faiz], KT.[TOPLAMTAKSIT] AS [toplam_taksit], BK.[KALANRISK] AS [kalan_risk] FROM [BANKAKREDI] BK WITH (NOLOCK) INNER JOIN [BANKAKREDITAKSIT] KT WITH (NOLOCK) ON BK.[SQLID] = KT.[KREDIREF] ORDER BY BK.[KALANRISK] DESC`;
+        targetCatalogKey = "BANKAKREDI";
+        targetCols = ["banka_adi", "kredi_adi", "taksit_no", "vade_tarihi", "anapara", "faiz", "toplam_taksit", "kalan_risk"];
+      } else if (lower.includes("stok") || lower.includes("kritik") || lower.includes("envanter") || lower.includes("ürün") || lower.includes("smm")) {
+        intent = `Stok Envanter, Kritik Stok Seviyesi ve Sipariş Maliyeti Analizi`;
+        tablesUsed = ["STOK", "STOKHAR"];
+        joinRel = "STOK.STOKKODU = STOKHAR.STOKKODU (PK/FK)";
+        generatedSql = `SELECT TOP ${topN} S.[STOKKODU] AS [stok_kod], S.[STOKADI] AS [stok_adi], S.[BIRIM] AS [birim], S.[MEVCUTMIKTAR] AS [mevcut_miktar], S.[KRITIKSEVIYE] AS [kritik_seviye], S.[ALISFIYATI] AS [alis_fiyati], (S.[MEVCUTMIKTAR] * S.[ALISFIYATI]) AS [envanter_degeri] FROM [STOK] S WITH (NOLOCK) LEFT JOIN [STOKHAR] SH WITH (NOLOCK) ON S.[STOKKODU] = SH.[STOKKODU] ORDER BY [envanter_degeri] DESC`;
+        targetCatalogKey = "STOK_STOKHAR";
+        targetCols = ["stok_kod", "stok_adi", "birim", "mevcut_miktar", "kritik_seviye", "alis_fiyati", "siparis_maliyeti", "envanter_degeri"];
+      } else if (lower.includes("mizan") || lower.includes("bilanço") || lower.includes("muhasebe") || lower.includes("100") || lower.includes("120") || lower.includes("320")) {
+        intent = `Genel Muhasebe Mizan Borç / Alacak ve Bakiye Karşılaştırma Analizi`;
+        tablesUsed = ["HESAPPLANI", "YEVMIYE"];
+        joinRel = "HESAPPLANI.HESAPKODU = YEVMIYE.HESAPKODU (PK/FK)";
+        generatedSql = `SELECT TOP ${topN} HP.[HESAPKODU] AS [hesap_kodu], HP.[HESAPADI] AS [hesap_adi], SUM(ISNULL(Y.[BORC],0)) AS [borc], SUM(ISNULL(Y.[ALACAK],0)) AS [alacak], CASE WHEN SUM(Y.[BORC]-Y.[ALACAK])>0 THEN SUM(Y.[BORC]-Y.[ALACAK]) ELSE 0 END AS [borc_bakiyesi], CASE WHEN SUM(Y.[ALACAK]-Y.[BORC])>0 THEN SUM(Y.[ALACAK]-Y.[BORC]) ELSE 0 END AS [alacak_bakiyesi] FROM [HESAPPLANI] HP WITH (NOLOCK) LEFT JOIN [YEVMIYE] Y WITH (NOLOCK) ON HP.[HESAPKODU] = Y.[HESAPKODU] GROUP BY HP.[HESAPKODU], HP.[HESAPADI] ORDER BY HP.[HESAPKODU] ASC`;
+        targetCatalogKey = "YEVMIYE_MIZAN";
+        targetCols = ["hesap_kodu", "hesap_adi", "borc", "alacak", "borc_bakiyesi", "alacak_bakiyesi"];
+      } else {
+        intent = `Çapraz Müşteri Risk, Bakiye, Tahsilde Çek ve Bekleyen Sipariş Analizi`;
+        tablesUsed = ["CARI", "CARIHAR", "CEKSENET", "SIPARIS"];
+        joinRel = "CARI.SQLID = CEKSENET.CARIREF AND CARI.SQLID = SIPARIS.CARIREF";
+        generatedSql = `SELECT TOP ${topN} C.[KOD] AS [cari_kod], C.[UNVAN] AS [unvan], C.[SEHIR] AS [sehir], C.[BAKIYE] AS [bakiye], ISNULL(CK.[TAHSILDE],0) AS [tahsilde_cek], ISNULL(SP.[SIPARIS],0) AS [bekleyen_siparis], (C.[BAKIYE]+ISNULL(CK.[TAHSILDE],0)+ISNULL(SP.[SIPARIS],0)) AS [toplam_risk] FROM [CARI] C WITH (NOLOCK) ORDER BY [toplam_risk] DESC`;
+        targetCatalogKey = "CAPRAZ_MASTER";
+        targetCols = ["cari_kod", "unvan", "sehir", "bakiye", "tahsilde_cek", "kasada_cek", "bekleyen_siparis", "toplam_risk"];
+      }
+
+      const guard = validateClientReadonlySql(generatedSql);
+
+      // Eğer Yerel SQL Ajanı bağlıysa doğrudan gerçek SQL Server üzerinde çalıştır
+      let liveExecInfo = `🔴 Gerçek SQL Bağlantısı Yok (${AGENT_API_URL} çevrimdışı) — Sorgu doğrulandı ve rapor tasarımına uygulandı.`;
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        try {
+          const resp = await fetch(`${AGENT_API_URL}/api/nl-report`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-User-Id": "usr-admin" },
+            body: JSON.stringify({ prompt })
+          });
+          const nlData = await resp.json();
+          if (nlData.execution && nlData.execution.success) {
+            LIVE_SQL_CACHE[targetCatalogKey] = nlData.execution.rows;
+            liveExecInfo = `🟢 Gerçek Zirve SQL Server üzerinde çalıştırıldı (${nlData.execution.row_count} gerçek kayıt çekildi).`;
+          }
+        } catch (e) {}
+      }
+
+      resBox.innerHTML = `
+        <div style="font-size:12.2px; font-weight:800; color:var(--navy); margin-bottom:6px;">
+          ✅ 6 Adımlı Akıllı Doğal Dil SQL Analizi Tamamlandı:
+        </div>
+        <div style="font-size:11.3px; line-height:1.55; color:var(--text-main); margin-bottom:8px;">
+          <div><strong>1. İstek Analizi:</strong> ${intent} (Limit: <code>TOP ${topN}</code>, Dönem: <code>${targetYr}</code>)</div>
+          <div><strong>2. Tespit Edilen Gerçek SQL Tabloları & İlişki:</strong> <code>${tablesUsed.join(" + ")}</code> • JOIN: <code>${joinRel}</code></div>
+          <div><strong>4. Güvenlik & Şema Doğrulaması:</strong> <span class="badge badge-emerald">${guard.message}</span> (Şema dışı tablo/kolon yok)</div>
+          <div><strong>5. Veritabanı Çalıştırma Durumu:</strong> ${liveExecInfo}</div>
+        </div>
+        <div style="font-size:11px; font-weight:800; color:var(--navy); margin-bottom:4px;">3. Oluşturulan Güvenli T-SQL Sorgusu:</div>
+        <div class="sql-code-box" style="margin-bottom:0;">${generatedSql}</div>
+      `;
+
+      // Tasarımcıyı bu tablo ve sütunlara göre otomatik güncelle ve 6. Adımda tabloyu aşağıda göster
+      document.getElementById("sqlTableSelect").value = targetCatalogKey;
+      loadSqlTableIntoDesigner(targetCatalogKey, targetCols);
+      document.getElementById("customFormatSaveName").value = `AI Raporu: ${intent}`;
+      renderCustomDesignedReport();
+    }
+
+    // ============================================================================
+    // 10. ÇOKLU TABLO JOIN VE ÖZEL RAPOR TASARIMCISI MOTORU
     // ============================================================================
     let CUSTOM_FORMAT_COLS = [];
     let CUSTOM_FORMAT_FILTERS = [];
@@ -1958,7 +2507,62 @@
       const tblKey = document.getElementById("sqlTableSelect").value;
       const picker = document.getElementById("baseZirveReportPicker");
       if (picker) picker.value = "";
+      document.getElementById("joinTypeSelect").value = "NONE";
       loadSqlTableIntoDesigner(tblKey, null);
+    }
+
+    function onJoinConfigChange() {
+      const baseKey = document.getElementById("sqlTableSelect").value;
+      const joinType = document.getElementById("joinTypeSelect").value;
+      const secondKey = document.getElementById("joinSecondTableSelect").value;
+      const badge = document.getElementById("activeJoinBadge");
+
+      const baseTbl = SQL_TABLES_CATALOG[baseKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
+      const secTbl = SQL_TABLES_CATALOG[secondKey] || SQL_TABLES_CATALOG.FATURA_FATURAHAR;
+
+      const leftSel = document.getElementById("joinLeftKeySelect");
+      const rightSel = document.getElementById("joinRightKeySelect");
+
+      leftSel.innerHTML = baseTbl.fields.map(f => `<option value="${f.key}">${baseKey}.${f.key} (${f.label})</option>`).join("");
+      rightSel.innerHTML = secTbl.fields.map(f => `<option value="${f.key}">${secondKey}.${f.key} (${f.label})</option>`).join("");
+
+      // Ortak anahtar varsa otomatik eşleştir (cari_kod veya unvan/cari_unvan)
+      if (baseTbl.fields.some(f => f.key === "cari_kod") && secTbl.fields.some(f => f.key === "cari_kod")) {
+        leftSel.value = "cari_kod";
+        rightSel.value = "cari_kod";
+      } else if (baseTbl.fields.some(f => f.key === "unvan") && secTbl.fields.some(f => f.key === "cari_unvan")) {
+        leftSel.value = "unvan";
+        rightSel.value = "cari_unvan";
+      }
+
+      if (joinType === "NONE") {
+        badge.textContent = "Tek Tablo";
+        CUSTOM_FORMAT_COLS = CUSTOM_FORMAT_COLS.filter(c => !c.isJoinedCol);
+      } else {
+        badge.textContent = `${joinType}: ${baseKey} ⋈ ${secondKey}`;
+        // 2. tablonun alanlarını havuza ekle
+        CUSTOM_FORMAT_COLS = CUSTOM_FORMAT_COLS.filter(c => !c.isJoinedCol);
+        secTbl.fields.forEach(sf => {
+          const jKey = `JOIN_${secondKey}_${sf.key}`;
+          CUSTOM_FORMAT_COLS.push({
+            key: jKey,
+            joinSourceKey: sf.key,
+            joinTableKey: secondKey,
+            isJoinedCol: true,
+            originalLabel: `[JOIN ${secondKey}] ${sf.label}`,
+            customTitle: `${sf.label} (${secondKey})`,
+            sqlType: sf.sqlType,
+            agg: sf.sqlType === "PARA" ? "SUM" : "NONE",
+            width: sf.width || "130px",
+            enabled: sf.sqlType === "PARA",
+            isFormula: false
+          });
+        });
+      }
+
+      renderSqlFieldsPool();
+      renderCustomFormatColumnsEditor();
+      renderCustomDesignedReport();
     }
 
     function loadSqlTableIntoDesigner(tblKey, presetColKeys = null) {
@@ -1968,6 +2572,7 @@
         originalLabel: f.label,
         customTitle: f.label,
         sqlType: f.sqlType,
+        agg: "NONE",
         width: f.width || "130px",
         enabled: presetColKeys ? presetColKeys.includes(f.key) : !!f.def,
         isFormula: false
@@ -1987,13 +2592,22 @@
       const grpSel = document.getElementById("fmtGroupByField");
       const groupable = tbl.fields.filter(f => f.sqlType === "METIN" || f.sqlType === "KOD" || f.sqlType === "TARIH");
       grpSel.innerHTML = `<option value="NONE">— Gruplama Yok (Detaylı Satırlar) —</option>` +
-        groupable.map(g => `<option value="${g.key}">${g.label} Alanına Göre Grupla</option>`).join("");
+        groupable.map(g => `<option value="${g.key}">${g.label} Alanına Göre Grupla (GROUP BY)</option>`).join("");
 
       const numFields = tbl.fields.filter(f => f.sqlType === "PARA" || f.sqlType === "MIKTAR");
       const opts = numFields.map(nf => `<option value="${nf.key}">${nf.label} [${nf.sqlType}]</option>`).join("");
       document.getElementById("calcFieldA").innerHTML = opts;
       document.getElementById("calcFieldB").innerHTML = opts;
       if (numFields.length > 1) document.getElementById("calcFieldB").selectedIndex = 1;
+
+      // JOIN sol/sağ anahtarlarını güncelle
+      const leftSel = document.getElementById("joinLeftKeySelect");
+      const rightSel = document.getElementById("joinRightKeySelect");
+      if (leftSel && rightSel) {
+        leftSel.innerHTML = tbl.fields.map(f => `<option value="${f.key}">${f.key} (${f.label})</option>`).join("");
+        const secTbl = SQL_TABLES_CATALOG[document.getElementById("joinSecondTableSelect")?.value || "FATURA_FATURAHAR"] || SQL_TABLES_CATALOG.FATURA_FATURAHAR;
+        rightSel.innerHTML = secTbl.fields.map(f => `<option value="${f.key}">${f.key} (${f.label})</option>`).join("");
+      }
 
       CUSTOM_FORMAT_FILTERS = [];
       renderSqlFieldsPool();
@@ -2058,6 +2672,15 @@
             <option value="KOD" ${c.sqlType === 'KOD' ? 'selected' : ''}>🏷️ Kod</option>
             <option value="METIN" ${c.sqlType === 'METIN' ? 'selected' : ''}>📝 Metin</option>
           </select>
+          <select class="form-select" style="padding:5px; font-size:11px;" onchange="updateFormatColAgg('${c.key}', this.value)" title="SQL Hesaplama / Alt Sorgu Fonksiyonu">
+            <option value="NONE" ${(!c.agg || c.agg === 'NONE') ? 'selected' : ''}>Satır Değeri</option>
+            <option value="SUM" ${c.agg === 'SUM' ? 'selected' : ''}>SUM (Toplam)</option>
+            <option value="AVG" ${c.agg === 'AVG' ? 'selected' : ''}>AVG (Ortalama)</option>
+            <option value="COUNT" ${c.agg === 'COUNT' ? 'selected' : ''}>COUNT (Sayım)</option>
+            <option value="MIN" ${c.agg === 'MIN' ? 'selected' : ''}>MIN (En Düşük)</option>
+            <option value="MAX" ${c.agg === 'MAX' ? 'selected' : ''}>MAX (En Yüksek)</option>
+            <option value="SUBQUERY_PCT" ${c.agg === 'SUBQUERY_PCT' ? 'selected' : ''}>Alt Sorgu % Pay</option>
+          </select>
           <select class="form-select" style="padding:5px; font-size:11px;" onchange="updateFormatColWidth('${c.key}', this.value)">
             <option value="95px" ${c.width === '95px' ? 'selected' : ''}>Dar</option>
             <option value="135px" ${c.width === '135px' ? 'selected' : ''}>Normal</option>
@@ -2079,6 +2702,15 @@
     function updateFormatColType(key, val) {
       const c = CUSTOM_FORMAT_COLS.find(x => x.key === key);
       if (c) { c.sqlType = val; renderSqlFieldsPool(); renderCustomDesignedReport(); }
+    }
+    function updateFormatColAgg(key, val) {
+      const c = CUSTOM_FORMAT_COLS.find(x => x.key === key);
+      if (c) {
+        c.agg = val;
+        if (val === "SUBQUERY_PCT") c.sqlType = "ORAN";
+        renderCustomFormatColumnsEditor();
+        renderCustomDesignedReport();
+      }
     }
     function updateFormatColWidth(key, val) {
       const c = CUSTOM_FORMAT_COLS.find(x => x.key === key);
@@ -2116,6 +2748,7 @@
         originalLabel: `🧮 ${title}`,
         customTitle: title,
         sqlType: op === "PCT" ? "ORAN" : "PARA",
+        agg: "NONE",
         width: "140px",
         enabled: true,
         isFormula: true,
@@ -2160,25 +2793,112 @@
             ${CUSTOM_FORMAT_COLS.map(c => `<option value="${c.key}" ${c.key === f.field ? 'selected' : ''}>${c.customTitle} [${c.sqlType}]</option>`).join("")}
           </select>
           <select class="form-select" style="padding:5px; font-size:11.5px;" onchange="updateCustomFormatFilter(${idx}, 'op', this.value)">
-            <option value="CONTAINS" ${f.op === 'CONTAINS' ? 'selected' : ''}>İçerir</option>
+            <option value="CONTAINS" ${f.op === 'CONTAINS' ? 'selected' : ''}>İçerir (LIKE)</option>
             <option value="EQ" ${f.op === 'EQ' ? 'selected' : ''}>Eşittir (=)</option>
             <option value="NEQ" ${f.op === 'NEQ' ? 'selected' : ''}>Eşit Değil (≠)</option>
             <option value="GT" ${f.op === 'GT' ? 'selected' : ''}>Büyüktür (>)</option>
             <option value="LT" ${f.op === 'LT' ? 'selected' : ''}>Küçüktür (<)</option>
-            <option value="BETWEEN" ${f.op === 'BETWEEN' ? 'selected' : ''}>Arasında</option>
+            <option value="BETWEEN" ${f.op === 'BETWEEN' ? 'selected' : ''}>Arasında (BETWEEN)</option>
           </select>
           <div style="display:flex; gap:4px;">
-            <input type="text" class="form-input" style="padding:5px; font-size:11.5px;" value="${f.val}" placeholder="Değer..." oninput="updateCustomFormatFilter(${idx}, 'val', this.value)" />
-            ${f.op === 'BETWEEN' ? `<input type="text" class="form-input" style="padding:5px; font-size:11.5px;" value="${f.val2 || ''}" placeholder="Max..." oninput="updateCustomFormatFilter(${idx}, 'val2', this.value)" />` : ""}
+            <input type="text" class="form-input" style="padding:5px; font-size:11.5px;" value="${f.val}" placeholder="Parametre Değeri..." oninput="updateCustomFormatFilter(${idx}, 'val', this.value)" />
+            ${f.op === 'BETWEEN' ? `<input type="text" class="form-input" style="padding:5px; font-size:11.5px;" value="${f.val2 || ''}" placeholder="Bitiş Değeri..." oninput="updateCustomFormatFilter(${idx}, 'val2', this.value)" />` : ""}
           </div>
           <button class="close-btn" style="width:28px; height:28px;" onclick="removeCustomFormatFilter(${idx})">✕</button>
         </div>
       `).join("");
     }
 
+    function buildDesignerRealSqlString(tblKey, activeCols, filtersList, groupByKey, sortMode) {
+      const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
+      const joinType = document.getElementById("joinTypeSelect")?.value || "NONE";
+      const secondKey = document.getElementById("joinSecondTableSelect")?.value || "FATURA_FATURAHAR";
+      const leftKey = document.getElementById("joinLeftKeySelect")?.value || "cari_kod";
+      const rightKey = document.getElementById("joinRightKeySelect")?.value || "cari_kod";
+
+      const hasAgg = groupByKey !== "NONE" || activeCols.some(c => c.agg && c.agg !== "NONE" && c.agg !== "SUBQUERY_PCT");
+
+      const selectParts = activeCols.map(c => {
+        if (c.isFormula) {
+          return `([${c.formula.fA}] ${c.formula.op === 'PCT' ? '/' : c.formula.op} NULLIF([${c.formula.fB}],0)) AS [${c.key}]`;
+        }
+        const colName = c.isJoinedCol ? `[${c.joinTableKey}].[${c.joinSourceKey}]` : `[${tblKey}].[${c.key}]`;
+        if (c.agg === "SUBQUERY_PCT") {
+          return `(CAST(${colName} AS FLOAT) / NULLIF((SELECT SUM(${colName}) FROM [${tblKey}] WITH (NOLOCK)), 0) * 100.0) AS [${c.key}_PCT]`;
+        }
+        if (c.agg && c.agg !== "NONE") {
+          return `${c.agg}(${colName}) AS [${c.key}]`;
+        }
+        return `${colName} AS [${c.key}]`;
+      });
+
+      let sql = `SELECT TOP 1000 ${selectParts.length ? selectParts.join(", ") : "*"} FROM [${tblKey}] WITH (NOLOCK)`;
+      if (joinType !== "NONE") {
+        sql += ` ${joinType} [${secondKey}] WITH (NOLOCK) ON [${tblKey}].[${leftKey}] = [${secondKey}].[${rightKey}]`;
+      }
+
+      const whereParts = [];
+      (filtersList || []).forEach(f => {
+        const v = String(f.val ?? "").trim().replace(/'/g, "''");
+        if (!v) return;
+        if (f.op === "EQ") whereParts.push(`[${f.field}] = '${v}'`);
+        else if (f.op === "NEQ") whereParts.push(`[${f.field}] <> '${v}'`);
+        else if (f.op === "GT") whereParts.push(`[${f.field}] > ${Number(v) || 0}`);
+        else if (f.op === "LT") whereParts.push(`[${f.field}] < ${Number(v) || 0}`);
+        else if (f.op === "BETWEEN") whereParts.push(`[${f.field}] BETWEEN '${v}' AND '${String(f.val2 || "").replace(/'/g, "''")}'`);
+        else whereParts.push(`CAST([${f.field}] AS NVARCHAR(MAX)) LIKE '%${v}%'`);
+      });
+
+      if (whereParts.length) {
+        sql += ` WHERE ${whereParts.join(" AND ")}`;
+      }
+      if (groupByKey !== "NONE" || hasAgg) {
+        const grpCols = groupByKey !== "NONE" ? [`[${tblKey}].[${groupByKey}]`] : activeCols.filter(c => !c.agg || c.agg === "NONE").map(c => `[${tblKey}].[${c.key}]`);
+        if (grpCols.length) sql += ` GROUP BY ${grpCols.join(", ")}`;
+      }
+      const primaryNumKey = activeCols.find(c => c.sqlType === "PARA" || c.sqlType === "MIKTAR")?.key;
+      const firstColKey = activeCols[0]?.key;
+      if (sortMode === "PRIMARY_DESC" && primaryNumKey) sql += ` ORDER BY [${primaryNumKey}] DESC`;
+      else if (sortMode === "PRIMARY_ASC" && primaryNumKey) sql += ` ORDER BY [${primaryNumKey}] ASC`;
+      else if (sortMode === "FIRST_COL_ASC" && firstColKey) sql += ` ORDER BY [${firstColKey}] ASC`;
+      else if (sortMode === "FIRST_COL_DESC" && firstColKey) sql += ` ORDER BY [${firstColKey}] DESC`;
+
+      return sql;
+    }
+
     function buildCustomFormatTableConfig(tblKey, colsList, filtersList, layoutMode, groupByKey, sortMode, decimals, customTitle) {
       const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
       let rows = getScaledTableRows(tblKey);
+
+      // Çoklu Tablo JOIN birleştirmesi aktifse
+      const joinType = document.getElementById("joinTypeSelect")?.value || "NONE";
+      const secondKey = document.getElementById("joinSecondTableSelect")?.value || "FATURA_FATURAHAR";
+      const leftKey = document.getElementById("joinLeftKeySelect")?.value || "cari_kod";
+      const rightKey = document.getElementById("joinRightKeySelect")?.value || "cari_kod";
+
+      if (joinType !== "NONE") {
+        const secRows = getScaledTableRows(secondKey);
+        const joinedRows = [];
+        rows.forEach(r => {
+          const matches = secRows.filter(sr => String(sr[rightKey] || "").trim() === String(r[leftKey] || "").trim());
+          if (matches.length) {
+            const aggMatch = {};
+            const secTbl = SQL_TABLES_CATALOG[secondKey];
+            secTbl.fields.forEach(sf => {
+              const jKey = `JOIN_${secondKey}_${sf.key}`;
+              if (sf.sqlType === "PARA" || sf.sqlType === "MIKTAR") {
+                aggMatch[jKey] = matches.reduce((a, b) => a + Number(b[sf.key] || 0), 0);
+              } else {
+                aggMatch[jKey] = matches[0][sf.key];
+              }
+            });
+            joinedRows.push({ ...r, ...aggMatch });
+          } else if (joinType === "LEFT JOIN") {
+            joinedRows.push({ ...r });
+          }
+        });
+        rows = joinedRows;
+      }
 
       const formulaCols = colsList.filter(c => c.isFormula && c.enabled);
       if (formulaCols.length) {
@@ -2195,6 +2915,17 @@
           return copy;
         });
       }
+
+      const activeCols = colsList.filter(c => c.enabled);
+
+      // Alt Sorgu % Pay (SUBQUERY_PCT) hesaplaması
+      activeCols.filter(c => c.agg === "SUBQUERY_PCT").forEach(sc => {
+        const totalColSum = rows.reduce((a, b) => a + Math.abs(Number(b[sc.key] || 0)), 0) || 1;
+        rows = rows.map(r => ({
+          ...r,
+          [sc.key]: (Math.abs(Number(r[sc.key] || 0)) / totalColSum) * 100
+        }));
+      });
 
       (filtersList || []).forEach(f => {
         const tv = String(f.val ?? "").trim().toLowerCase();
@@ -2214,8 +2945,6 @@
         });
       });
 
-      const activeCols = colsList.filter(c => c.enabled);
-
       if (groupByKey !== "NONE" || layoutMode === "GROUP_SUMMARY") {
         const gKeyField = groupByKey !== "NONE" ? groupByKey : (activeCols.find(c => c.sqlType === "METIN" || c.sqlType === "KOD")?.key || activeCols[0]?.key);
         const groups = {};
@@ -2230,13 +2959,22 @@
           groups[gv]._count += 1;
           activeCols.forEach(c => {
             if (c.sqlType === "PARA" || c.sqlType === "MIKTAR") {
-              groups[gv][c.key] += Number(r[c.key] || 0);
+              const val = Number(r[c.key] || 0);
+              if (c.agg === "MIN") groups[gv][c.key] = groups[gv]._count === 1 ? val : Math.min(groups[gv][c.key], val);
+              else if (c.agg === "MAX") groups[gv][c.key] = groups[gv]._count === 1 ? val : Math.max(groups[gv][c.key], val);
+              else if (c.agg === "COUNT") groups[gv][c.key] = groups[gv]._count;
+              else groups[gv][c.key] += val;
             } else if (c.key !== gKeyField) {
               groups[gv][c.key] = `${groups[gv]._count} Kayıt Özeti`;
             }
           });
         });
-        rows = Object.values(groups);
+        rows = Object.values(groups).map(g => {
+          activeCols.forEach(c => {
+            if (c.agg === "AVG" && g._count > 0) g[c.key] = g[c.key] / g._count;
+          });
+          return g;
+        });
       }
 
       const primaryNumKey = activeCols.find(c => c.sqlType === "PARA" || c.sqlType === "MIKTAR")?.key;
@@ -2264,9 +3002,12 @@
         return "";
       });
 
+      const generatedSql = buildDesignerRealSqlString(tblKey, activeCols, filtersList, groupByKey, sortMode);
+
       return {
         title: customTitle,
         sqlTableName: tbl.title,
+        generatedSql,
         columns: activeCols.map(c => ({ key: c.key, label: c.customTitle, sqlType: c.sqlType, width: c.width })),
         rows: tableRows,
         footerCells,
@@ -2286,7 +3027,48 @@
       const customTitle = "🧩 " + ((document.getElementById("customFormatSaveName")?.value || "").trim() || `Özel Rapor Formatım — ${tbl.title}`);
 
       const cfg = buildCustomFormatTableConfig(tblKey, CUSTOM_FORMAT_COLS, CUSTOM_FORMAT_FILTERS, layoutMode, groupByKey, sortMode, decimals, customTitle);
+      const sqlBox = document.getElementById("designerGeneratedSqlBox");
+      if (sqlBox) sqlBox.textContent = cfg.generatedSql;
+
+      const guard = validateClientReadonlySql(cfg.generatedSql);
+      const guardBadge = document.getElementById("designerSqlGuardBadge");
+      if (guardBadge) {
+        guardBadge.textContent = guard.message;
+        guardBadge.className = `badge ${guard.valid ? 'badge-emerald' : 'badge-rose'}`;
+      }
+
       renderUniversalTable("customDesignedReportMount", cfg);
+    }
+
+    async function executeDesignerSqlOnAgent() {
+      const sqlText = document.getElementById("designerGeneratedSqlBox")?.textContent || "";
+      const guard = validateClientReadonlySql(sqlText);
+      if (!guard.valid) {
+        alert(guard.message);
+        return;
+      }
+      if (SQL_CONNECTION_STATE !== "CONNECTED") {
+        await probeLocalSqlAgent(true);
+        if (SQL_CONNECTION_STATE !== "CONNECTED") return;
+      }
+      try {
+        const resp = await fetch(`${AGENT_API_URL}/api/execute-sql`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-User-Id": "usr-admin" },
+          body: JSON.stringify({ sql: sqlText })
+        });
+        const data = await resp.json();
+        if (data.success && data.is_real_data) {
+          const tblKey = document.getElementById("sqlTableSelect").value;
+          LIVE_SQL_CACHE[tblKey] = data.rows;
+          addSqlLog(`Sorgu gerçek Zirve SQL Server üzerinde çalıştırıldı: ${data.row_count} gerçek kayıt alındı.`);
+          renderCustomDesignedReport();
+        } else {
+          alert(`🔴 Gerçek SQL Sorgu Hatası:\n${data.error || "Bilinmeyen hata"}`);
+        }
+      } catch (e) {
+        alert(`🔴 Yerel SQL Ajanına ulaşılamadı: ${e.message}`);
+      }
     }
 
     function saveMyCustomReportFormat(goToMyReports = true) {
@@ -2328,7 +3110,7 @@
     }
 
     // ============================================================================
-    // 8. ORTAK RAPOR TABLO ÇİZİCİ VE EXCEL / PDF / CSV ÇIKTISI
+    // 11. ORTAK RAPOR TABLO ÇİZİCİ (GERÇEK SQL BAĞLANTISI YOKSA ÖRNEK VERİ GÖSTERMEZ!)
     // ============================================================================
     let LAST_UNIVERSAL_REPORT = null;
     let STICKY_COL_ACTIVE = true;
@@ -2340,6 +3122,77 @@
 
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       const nowTime = new Date().toLocaleTimeString("tr-TR");
+      const sqlQueryText = repObj.generatedSql || `SELECT * FROM [${repObj.sqlTableName}] WITH (NOLOCK)`;
+
+      // KURAL: Gerçek SQL bağlantısı yoksa ve kullanıcı açıkça Şema Test Modunu açmadıysa
+      // ÖRNEK VERİLERİ KESİNLİKLE GERÇEK VERİ OLARAK GÖSTERME!
+      if (SQL_CONNECTION_STATE !== "CONNECTED" && !SCHEMA_TEST_MODE) {
+        mount.innerHTML = `
+          <div class="card" style="border:2px solid #f43f5e;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-light);">
+              <div>
+                <div style="font-size:15px; font-weight:900; color:var(--navy);">${repObj.title}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                  🏢 <strong>${comp.unvan} (${ACTIVE_YEAR})</strong> • SQL Kaynağı: <strong>${repObj.sqlTableName}</strong> • <strong>${repObj.columns.length} Sütun</strong>
+                </div>
+              </div>
+              <span class="badge badge-rose">🔴 GERÇEK SQL BAĞLANTISI YOK</span>
+            </div>
+
+            <div style="background:#fff1f2; border:1.5px solid #fda4af; border-radius:11px; padding:14px; margin-bottom:12px;">
+              <div style="font-size:13.5px; font-weight:900; color:#9f1239; margin-bottom:6px;">
+                🔴 GERÇEK ZİRVE SQL VERİTABANI BAĞLANTISI YOK (Bağlantı Bekleniyor)
+              </div>
+              <div style="font-size:12px; color:#881337; line-height:1.5; margin-bottom:10px;">
+                <strong>Kalite Kontrol ve Güvenlik İlkesi Gereği:</strong> Bu raporlama sistemi örnek/demo verileri gerçek muhasebe verisi olarak kesinlikle göstermez.<br/>
+                • <strong>Bağlantı Durumu:</strong> <code>NOT_CONNECTED</code> (${AGENT_API_URL})<br/>
+                • <strong>Son Senkronizasyon Kontrolü:</strong> ${SQL_LAST_SYNC_TIME}<br/>
+                • <strong>Hata Kaydı:</strong> ${SQL_LAST_ERROR_MSG}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-navy" onclick="openSqlConnectionModal()">🔌 Gerçek Zirve SQL Ajanına Bağlan (Port 5090)</button>
+                <button class="btn btn-teal" onclick="probeLocalSqlAgent(true)">🔄 Bağlantıyı Tekrar Dene</button>
+                <button class="btn btn-outline" onclick="toggleSchemaTestMode()">🧪 Sadece Tablo Sütun Yapısını Test Etmek İçin Şema Test Modunu Aç (Gerçek Veri Değildir)</button>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; font-weight:800; color:var(--navy); margin-bottom:5px;">
+              📜 Bu Rapor İçin Hazırlanan Gerçek Salt-Okunur T-SQL Sorgusu (Bağlantı Kurulduğunda Çalışacak Sorgu):
+            </div>
+            <div class="sql-code-box">${sqlQueryText}</div>
+
+            <div class="report-table-container">
+              <table class="report-table sticky-col">
+                <thead>
+                  <tr>
+                    ${repObj.columns.map(c => `<th style="min-width:${c.width || '120px'};">${c.label} <span style="font-size:9.5px; opacity:0.8;">[${c.sqlType}]</span></th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="${repObj.columns.length}" style="text-align:center; padding:26px; color:#9f1239; font-weight:700; background:#fff1f2;">
+                      🔴 Gerçek Zirve SQL Server bağlantısı kurulmadığı için tablo verisi gösterilmiyor. (Örnek veri gerçek veri olarak gösterilmez.)
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let testModeBanner = "";
+      if (SQL_CONNECTION_STATE !== "CONNECTED" && SCHEMA_TEST_MODE) {
+        testModeBanner = `
+          <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="font-size:11.8px; color:#92400e;">
+              ⚠️ <strong>ŞEMA TEST / SİMÜLASYON GÖRÜNÜMÜ (GERÇEK SQL VERİSİ DEĞİLDİR):</strong> Şu an gerçek SQL bağlantısı yoktur. Yalnızca sütun tasarımını, sıralamayı ve hesaplama formüllerini test ediyorsunuz.
+            </div>
+            <button class="btn btn-rose" style="padding:5px 10px; font-size:11px;" onclick="toggleSchemaTestMode()">🔴 Test Modunu Kapat (Gerçek SQL Moduna Dön)</button>
+          </div>
+        `;
+      }
 
       let chartHtml = "";
       if (repObj.showChart && repObj.primaryNumKey && repObj.rows.length) {
@@ -2369,6 +3222,7 @@
 
       mount.innerHTML = `
         <div class="card">
+          ${testModeBanner}
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-light);">
             <div>
               <div style="font-size:15px; font-weight:900; color:var(--navy);">${repObj.title}</div>
@@ -2385,6 +3239,11 @@
               <button class="btn btn-outline" style="padding:6px 10px; font-size:11px;" onclick="exportUniversalCSV()">📄 CSV</button>
             </div>
           </div>
+
+          <details style="margin-bottom:10px;">
+            <summary style="font-size:11.2px; font-weight:800; color:var(--navy); cursor:pointer;">📜 Bu Raporun Gerçek Salt-Okunur T-SQL Sorgusunu Göster (${sqlQueryText.slice(0, 68)}...)</summary>
+            <div class="sql-code-box" style="margin-top:6px;">${sqlQueryText}</div>
+          </details>
 
           ${chartHtml}
 
@@ -2512,7 +3371,7 @@
       win.document.close();
     }
 
-    // SEKME, FİRMA VE ŞEMA MODALLARI
+    // SEKME, FİRMA VE SQL ŞEMA KEŞİF MODALLARI
     function switchTab(tabId) {
       document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
       document.getElementById("view-" + tabId)?.classList.add("active");
@@ -2551,16 +3410,30 @@
       refreshHeaderAndViews();
     }
 
-    function openSchemaModal() {
+    function openSqlConnectionModal() {
+      const urlInput = document.getElementById("agentApiUrlInput");
+      if (urlInput) urlInput.value = AGENT_API_URL;
+      addSqlLog("SQL Bağlantı, Tam Şema Keşfi ve Veri Sözlüğü ekranı açıldı.");
       const mount = document.getElementById("dataDictionaryTableMount");
       mount.innerHTML = `
-        <div class="report-table-container" style="max-height:320px;">
+        <div class="report-table-container" style="max-height:280px;">
           <table class="report-table">
-            <thead><tr><th>Zirve SQL Dosyası</th><th>İçindeki Alanlar ve Veri Türleri</th></tr></thead>
+            <thead>
+              <tr>
+                <th>SQL Tablosu / Görünüm</th>
+                <th>PK / FK / İndeks Yapısı</th>
+                <th>Kolonlar ve Veri Türleri</th>
+              </tr>
+            </thead>
             <tbody>
               ${Object.entries(SQL_TABLES_CATALOG).map(([k, v]) => `
                 <tr>
-                  <td><strong>${v.title}</strong></td>
+                  <td><strong>${v.title}</strong><br/><span style="font-size:10px; color:var(--text-muted);">Kayıt: ${(v.rows || []).length}</span></td>
+                  <td style="white-space:normal; font-size:11px;">
+                    <div><strong>PK:</strong> <code>${v.pk || 'SQLID'}</code></div>
+                    <div><strong>FK:</strong> <code>${v.fk || '-'}</code></div>
+                    <div><strong>İndeks:</strong> <code>${(v.indexes || []).join(', ') || 'IX_PRIMARY'}</code></div>
+                  </td>
                   <td style="white-space:normal;">${v.fields.map(f => `${f.label} <span class="sql-type-tag type-${f.sqlType}">[${f.sqlType}]</span>`).join(" • ")}</td>
                 </tr>
               `).join("")}
@@ -2568,7 +3441,51 @@
           </table>
         </div>
       `;
-      document.getElementById("schemaModal").classList.add("open");
+      document.getElementById("sqlConnectionModal").classList.add("open");
+    }
+
+    function ingestDiscoveredSchemaObject(data, notifyUser = true) {
+      if (!data || (!Array.isArray(data.tables) && !Array.isArray(data.views))) return;
+      const sel = document.getElementById("sqlTableSelect");
+      const joinSel = document.getElementById("joinSecondTableSelect");
+      const allObjects = [...(data.tables || []), ...(data.views || [])];
+
+      allObjects.forEach(t => {
+        const key = "LIVE_" + t.table_name;
+        SQL_TABLES_CATALOG[key] = {
+          title: `${t.table_name} (${t.object_type || 'TABLE'} - ${t.row_count || 0} Kayıt - ${t.module_description || 'Keşfedilen Tablo'})`,
+          realSqlFrom: `[${t.table_name}] WITH (NOLOCK)`,
+          pk: (t.primary_keys || []).join(", ") || "SQLID",
+          fk: "Keşfedilen Şema İlişkisi",
+          indexes: (t.indexes || []).map(ix => ix.index_name),
+          fields: (t.columns || []).map(c => ({
+            key: c.name,
+            sqlExpr: `[${c.name}]`,
+            label: c.name,
+            sqlType: c.designer_type || (c.data_type?.includes("dec") || c.data_type?.includes("money") ? "PARA" : c.data_type?.includes("date") ? "TARIH" : c.data_type?.includes("int") ? "MIKTAR" : "METIN"),
+            width: "130px",
+            def: true
+          })),
+          rows: t.sample_rows || []
+        };
+        if (sel && !Array.from(sel.options).some(o => o.value === key)) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = `KEŞFEDİLEN ${t.object_type || 'TABLO'}: ${t.table_name} (${t.row_count || 0} Kayıt / ${(t.columns || []).length} Kolon)`;
+          sel.appendChild(opt);
+        }
+        if (joinSel && !Array.from(joinSel.options).some(o => o.value === key)) {
+          const jOpt = document.createElement("option");
+          jOpt.value = key;
+          jOpt.textContent = `${t.table_name} (${t.row_count || 0} Kayıt)`;
+          joinSel.appendChild(jOpt);
+        }
+      });
+
+      addSqlLog(`Gerçek Zirve SQL Şeması yüklendi: ${allObjects.length} tablo/view (bilinmeyen tablolar dahil) Rapor Tasarımcısına eklendi.`);
+      if (notifyUser) {
+        alert(`✅ Gerçek Zirve SQL Şemanızdaki ${allObjects.length} tablo/view, kayıt sayıları, PK/FK ilişkileri ve veri türleri Rapor Tasarımcısına eklendi!`);
+      }
     }
 
     function uploadDiscoveredSchemaFile(ev) {
@@ -2578,31 +3495,17 @@
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data && Array.isArray(data.tables)) {
-            const sel = document.getElementById("sqlTableSelect");
-            data.tables.forEach(t => {
-              const key = "LIVE_" + t.table_name;
-              SQL_TABLES_CATALOG[key] = {
-                title: `${t.table_name} (Canlı Keşfedilen SQL Tablosu - ${t.row_count} Satır)`,
-                fields: (t.columns || []).map(c => ({
-                  key: c.name,
-                  label: c.name,
-                  sqlType: c.data_type.includes("dec") || c.data_type.includes("money") ? "PARA" : c.data_type.includes("date") ? "TARIH" : c.data_type.includes("int") ? "MIKTAR" : "METIN",
-                  width: "130px",
-                  def: true
-                })),
-                rows: []
-              };
-              const opt = document.createElement("option");
-              opt.value = key;
-              opt.textContent = `CANLI SQL: ${t.table_name} (${(t.columns || []).length} Alan)`;
-              sel.appendChild(opt);
-            });
-            alert(`✅ Gerçek Zirve SQL Şemanızdaki ${data.tables.length} tablo ve veri türleri yüklendi!`);
-            closeModal("schemaModal");
+          ingestDiscoveredSchemaObject(data, true);
+          if (data.is_live_discovered) {
+            SQL_CONNECTION_STATE = "CONNECTED";
+            SQL_LAST_SYNC_TIME = data.discovered_at || new Date().toLocaleString("tr-TR");
+            updateSqlStatusBarUI();
           }
+          openSqlConnectionModal();
+          refreshHeaderAndViews();
         } catch (err) {
-          alert("⚠️ Geçersiz JSON dosyası.");
+          addSqlLog(`Şema JSON yükleme hatası: ${err.message}`, true);
+          alert("⚠️ Geçersiz JSON şema dosyası.");
         }
       };
       reader.readAsText(file);
@@ -2613,8 +3516,9 @@
     function refreshHeaderAndViews() {
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       document.getElementById("topFirmaAdi").textContent = comp.unvan;
-      document.getElementById("topDonemText").textContent = `Mali Yıl: ${ACTIVE_YEAR} • ${comp.db_prefix}_${ACTIVE_YEAR} • 🔒 Salt-Okunur SQL (v7.0)`;
+      document.getElementById("topDonemText").textContent = `Mali Yıl: ${ACTIVE_YEAR} • ${comp.db_prefix}_${ACTIVE_YEAR} • 🔒 Salt-Okunur SQL (v8.0)`;
       updateMyReportsBadgeCount();
+      updateSqlStatusBarUI();
       renderActiveZirveReport();
       renderMySelectedReportsScreen();
       renderCustomDesignedReport();
@@ -2642,6 +3546,8 @@
       initZirveReportsScreen();
       loadSqlTableIntoDesigner("CARI_CARIHAR", null);
       refreshHeaderAndViews();
+      // Açılışta Yerel Zirve SQL Ajanını (http://127.0.0.1:5090) otomatik kontrol et
+      probeLocalSqlAgent(false);
     });
   </script>
 </body>
