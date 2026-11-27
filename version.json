@@ -1,13 +1,10 @@
 {
-  "version": "5.0.0",
-  "build": 500,
+  "version": "6.0.0",
+  "build": 600,
   "releaseDate": "2026-11-27",
-  "title": "Zirve Mobil Rapor v5.0.0 — Kurumsal SQL Raporlama ve Analiz Platformu (15 Hazır Rapor Kategorisi + 9 Adımlı Özel Rapor Tasarımcısı + 6 Grafik Tipi + Excel/PDF/CSV + Şema Keşfi)",
+  "title": "Zirve Mobil Rapor v6.0.0 — 1. Zirve Programının Verdiği Tüm Orijinal Raporlar (30 Rapor) + 2. SQL Dosyasından Veri Türü Seçip Kendi Rapor Formatını Tasarlama",
   "notes": [
-    "🏢 Kurumsal Açık Tema (Beyaz, Açık Gri, Lacivert ve Turkuaz): Ana ekranda 6 ana bölüm (Zirve Hazır Raporları, Özel Rapor Tasarımcısı, Favori Raporlarım, Son Görüntülenenler, Grafik & Analizler, Firma & Dönem Seçimi).",
-    "🔍 Gerçek SQL Şema Keşfi & Veri Sözlüğü: Zirve_SQL_Sema_Kesif.bat ile gerçek SQL Server şemasını (Tablolar, Alanlar, Veri Tipleri, PK/FK İlişkileri) keşfedip JSON olarak yükleyebilme; canlı bağlantı yokken şeffaf durum bildirimi.",
-    "📚 15 Zirve Hazır Rapor Kategorisi & 14 Gelişmiş Analiz Raporu: Cari, Muhasebe, Mizan, Bilanço, Gelir Tablosu, Kasa, Banka, Çek/Senet, Fatura, Tahsilat/Ödeme, Borç/Alacak, KDV, Muavin Defter, Hesap Ekstresi, Dönem Karşılaştırma.",
-    "🎛️ 9 Adımlı Özel Rapor Tasarımcısı: 10 Filtre Operatörü, 12 Hesaplama Tipi (Borç, Alacak, Bakiye, Yüzde, Fark, Önceki Dönem Kıyas), Sütun Başlığı/Genişliği/Ondalık Basamak Düzenleme, Rapor Kaydetme/Kopyalama/Silme/Paylaşma.",
-    "📈 6 Grafik Tipi (Sütun, Çizgi, Pasta, Alan, Karşılaştırmalı, Aylık Trend) + Eksen Seçici ve Excel (XLSX), PDF, CSV Dışa Aktarma."
+    "📚 1. Öncelik: Zirve Programının Verdiği Tüm Raporlar (9 Modül, 30 Orijinal Zirve Raporu): Her rapor Zirve Finansman'daki kendi gerçek sütun formatıyla (Yaşlandırma, Cari Ekstre Yürüyen Bakiye, Tahsildeki Çekler, Kredi Taksit Planı, Envanter, Satış Kârlılık, Mizan, Bilanço, Gelir Tablosu, KDV Tahakkuk, Muavin, Bordro) açılır.",
+    "🧩 2. Aşama: SQL Dosyasından Veri Türü Seçip Kendi Rapor Formatını Tasarlama: SQL tablosunu ve içindeki veri türlerini ([Kod], [Metin], [Tarih], [Para ₺], [Miktar]) seçerek kendi sütun diziliminizi, özel formül sütununuzu, filtrelerinizi ve gruplama formatınızı oluşturup kaydetme."
   ]
 }
