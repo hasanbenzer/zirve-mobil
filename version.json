@@ -1,12 +1,13 @@
 {
-  "version": "4.0.0",
-  "build": 400,
+  "version": "5.0.0",
+  "build": 500,
   "releaseDate": "2026-11-27",
-  "title": "Zirve Finansman Mobil v4.0.0 — %100 Salt-Okunur (Read-Only) Sınırsız Rapor Stüdyosu (2 Boyutlu Pivot Matris + Dinamik Tablo Okuma/JOIN + SUM/AVG/MIN/MAX)",
+  "title": "Zirve Mobil Rapor v5.0.0 — Kurumsal SQL Raporlama ve Analiz Platformu (15 Hazır Rapor Kategorisi + 9 Adımlı Özel Rapor Tasarımcısı + 6 Grafik Tipi + Excel/PDF/CSV + Şema Keşfi)",
   "notes": [
-    "🔒 %100 Salt-Okunur (Read-Only) Güvenlik Kilidi: Zirve SQL veritabanına hiçbir şekilde yazma (INSERT/UPDATE/DELETE) yapılmaz; yalnızca SELECT WITH (NOLOCK) ile mevcut veriler okunur.",
-    "📊 2 Boyutlu Çapraz Pivot Matris (Satır × Sütun): Satır alanını ve Sütun alanını seçerek (Örn: Satırda Bankalar × Sütunda Çek Durumu veya Satırda Şehirler × Sütunda Yaşlandırma) Excel Pivot Table gibi çapraz matris rapor üretme.",
-    "🔗 Dinamik Tablo Birleştirerek Okuma (SELECT JOIN): Zirve'deki iki tabloyu ortak alan üzerinden (sadece okuma modunda) yan yana bağlayarak her iki tablonun tüm verilerini tek raporda kullanabilme.",
-    "🧮 Toplama Fonksiyonu Seçimi (TOPLAM / ORTALAMA / ADET / EN YÜKSEK / EN DÜŞÜK) ve Salt-Okunur SELECT Sorgu Çalıştırıcısı."
+    "🏢 Kurumsal Açık Tema (Beyaz, Açık Gri, Lacivert ve Turkuaz): Ana ekranda 6 ana bölüm (Zirve Hazır Raporları, Özel Rapor Tasarımcısı, Favori Raporlarım, Son Görüntülenenler, Grafik & Analizler, Firma & Dönem Seçimi).",
+    "🔍 Gerçek SQL Şema Keşfi & Veri Sözlüğü: Zirve_SQL_Sema_Kesif.bat ile gerçek SQL Server şemasını (Tablolar, Alanlar, Veri Tipleri, PK/FK İlişkileri) keşfedip JSON olarak yükleyebilme; canlı bağlantı yokken şeffaf durum bildirimi.",
+    "📚 15 Zirve Hazır Rapor Kategorisi & 14 Gelişmiş Analiz Raporu: Cari, Muhasebe, Mizan, Bilanço, Gelir Tablosu, Kasa, Banka, Çek/Senet, Fatura, Tahsilat/Ödeme, Borç/Alacak, KDV, Muavin Defter, Hesap Ekstresi, Dönem Karşılaştırma.",
+    "🎛️ 9 Adımlı Özel Rapor Tasarımcısı: 10 Filtre Operatörü, 12 Hesaplama Tipi (Borç, Alacak, Bakiye, Yüzde, Fark, Önceki Dönem Kıyas), Sütun Başlığı/Genişliği/Ondalık Basamak Düzenleme, Rapor Kaydetme/Kopyalama/Silme/Paylaşma.",
+    "📈 6 Grafik Tipi (Sütun, Çizgi, Pasta, Alan, Karşılaştırmalı, Aylık Trend) + Eksen Seçici ve Excel (XLSX), PDF, CSV Dışa Aktarma."
   ]
 }
