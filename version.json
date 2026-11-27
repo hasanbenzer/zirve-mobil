@@ -1,12 +1,12 @@
 {
-  "version": "8.0.0",
-  "build": 800,
+  "version": "8.5.0",
+  "build": 850,
   "release_date": "2026-11-28",
-  "title": "Zirve Mobil Rapor v8.0 — Gerçek Zirve SQL Veri Entegrasyonu, Çoklu Tablo JOIN ve Doğal Dil Akıllı SQL Raporlama Motoru",
+  "title": "Zirve Mobil Rapor v8.5 — 27 Senaryo Doğrulamalı Akıllı Doğal Dil SQL Rapor Motoru (NL-to-SQL) & Canlı AI Test Laboratuvarı",
   "changelog": [
-    "1. Gerçek SQL Bağlantısı ve Şeffaf Durum Kontrolü: Örnek verilerin gerçek veri gibi gösterilmesi tamamen engellendi. Yerel SQL Ajanı (Port 5090) üzerinden gerçek Zirve SQL Server bağlantısı, son senkronizasyon zamanı ve hata kayıtları eklendi. Bağlantı yoksa 'GERÇEK SQL BAĞLANTISI YOK' durumu ve üretilen gerçek T-SQL sorgusu açıkça gösterilir.",
-    "2. Tam SQL Şema Keşfi (PK/FK/İndeks/View/Bilinmeyen Tablolar): Tüm veritabanları, tablolar, görünümler (views), kayıt sayıları, PK/FK ilişkileri ve indeksler keşfedilerek bilinmeyen tablolar dahil tümü rapor tasarımcısında kullanılabilir hale getirildi.",
-    "3. Çoklu Tablo JOIN, Alt Sorgu ve 90 Raporun Gerçek T-SQL Eşleştirmesi: 90 hazır Zirve raporunun tamamı gerçek T-SQL (SELECT ... WITH NOLOCK, JOIN, GROUP BY) sorgularıyla eşleştirildi; tasarımcıya çoklu tablo JOIN (INNER/LEFT JOIN) ve SUM/AVG/COUNT/MIN/MAX/Alt Sorgu % Pay hesaplamaları eklendi.",
-    "4. Doğal Dille Akıllı SQL Rapor Motoru (6 Adımlı NL-to-SQL): Doğal Türkçe isteği analiz eden, gerçek şema tablolarını ve ilişkilerini bulan, tablo/kolon uydurmayan, güvenli T-SQL üreten, doğrulayan ve gerçek veritabanında çalıştıran akıllı motor eklendi."
+    "1. 6 Adımlı Akıllı Doğal Dil SQL Rapor Motoru (NL-to-SQL v8.5): 12 Zirve modülünün tamamını ve çapraz JOIN tablolarını puanlamalı semantik analizle eşleştiren, istenen kolonları eşanlamlı sözlükten dinamik seçen motor.",
+    "2. Dinamik Filtre, Gruplama, Sıralama ve TOP N Bağlaması: Doğal Türkçe cümleden Şehir, 120/320 Cari Tipi, Gecikme Günü (>30 gün), Tutar Eşiği (>200 bin TL), Çek/Fatura/İrsaliye Durumu, Mizan Hesap Kodu (100,102,120,300,320), GROUP BY (şehir/plasiyer/banka/depo/departman/hesap grubu), ORDER BY ve TOP N kurallarını çıkarıp tabloya birebir uygular.",
+    "3. Tablo/Kolon Uydurmama (Hallucination Guard) ve Yazma/Silme Güvenlik Kilidi: Şemada bulunmayan kavramları, hayali tablo adlarını (... tablosu) ve hayali kolon adlarını (... kolonu/sütunu) ayrıca silme/sıfırlama/güncelleme taleplerini anında tespit edip engeller.",
+    "4. Canlı 27 Senaryolu Otomatik AI Doğrulama Test Laboratuvarı: Tek tuşla 27 farklı muhasebe ve güvenlik senaryosunu canlı test edip doğrulayan interaktif test paneli eklendi."
   ]
 }
