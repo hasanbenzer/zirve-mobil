@@ -897,6 +897,12 @@
             </div>
           </div>
 
+          <!-- Aktif Bağlam (Context Memory) Gösterge Çubuğu -->
+          <div id="nlContextBadgeBar" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:11.2px; color:#1e40af;">
+            <div>🧠 <strong>Aktif Rapor Bağlamı:</strong> <span id="nlContextSummaryText">—</span></div>
+            <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px;" onclick="clearActiveNlContext()">🔄 Bağlamı Sıfırla (Yeni Rapor)</button>
+          </div>
+
           <!-- Yapay Zekâ Hazırlık Aşamaları, Yönetici Özeti, "Nasıl Hesaplandı?" ve "Benim İstediğim Bu Değildi" Çıktısı -->
           <div id="nlSmartReportResultBox" style="display:none; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:11px; margin-top:8px;"></div>
 
@@ -1240,11 +1246,17 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "9.0.0";
-    const APP_BUILD = 900;
+    const APP_VERSION = "9.0.1";
+    const APP_BUILD = 901;
     let CUSTOM_TOP_N = 1000;
     let ACTIVE_NL_CONTEXT = null;
-    let LEARNED_NL_MEMORY = JSON.parse(localStorage.getItem("zrv_v9_learned_nl") || "{}");
+    let LEARNED_NL_MEMORY = [];
+    try {
+      const parsedMem = JSON.parse(localStorage.getItem("zirve_learned_nl_v9") || localStorage.getItem("zrv_v9_learned_nl") || "[]");
+      LEARNED_NL_MEMORY = Array.isArray(parsedMem) ? parsedMem : [];
+    } catch (e) {
+      LEARNED_NL_MEMORY = [];
+    }
 
     // ============================================================================
     // 1. ZİRVE FİRMALARI VE GERÇEK SQL BAĞLANTI DURUMU DEĞİŞKENLERİ
@@ -2981,7 +2993,8 @@
       const cleanLower = normInfo.normalized;
 
       // 0. ÖĞRENİLEN RAPOR HAFIZASI KONTROLÜ (KENDİNİ GELİŞTİREN MOTOR)
-      const learnedMatch = LEARNED_NL_MEMORY.find(m => m.normPrompt === cleanLower);
+      const learnedList = Array.isArray(LEARNED_NL_MEMORY) ? LEARNED_NL_MEMORY : [];
+      const learnedMatch = learnedList.find(m => m && m.normPrompt === cleanLower);
 
       // 1. SALT-OKUNUR GÜVENLİK KONTROLÜ (Yazma / Silme Talebi Engeli)
       for (const pat of NL_WRITE_PATTERNS) {
@@ -3611,6 +3624,9 @@
       renderCustomFormatFilters();
       renderCustomFormatColumnsEditor();
       renderCustomDesignedReport();
+      try {
+        resBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (e) {}
     }
 
     // ============================================================================
