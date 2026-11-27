@@ -1,0 +1,18 @@
+{
+  "name": "Zirve Finansman Mobil Rapor",
+  "short_name": "Zirve Mobil",
+  "description": "Zirve Finansman SQL Alacaklar, Borçlar, Kredi Ödemeleri ve Stok Anlık Mobil Raporlama Uygulaması",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./zirve-logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
