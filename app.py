@@ -1,10 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-ZİRVE FİNANSMAN MOBİL RAPORLAMA SUNUCUSU (PWA & REST API)
-=========================================================
-- Ana Ekran: Alacaklarım, Borçlarım, Kredi Ödemelerim, Stoklarım
-- Zirve SQL Server (MSSQL) Salt-Okunur (Read-Only) Canlı Veri Köprüsü
-- Yerel Ağ (Wi-Fi) ve Uzaktan (Tailscale / Cloudflare Tunnel) Cep Telefonu Erişimi
+ZİRVE FİNANSMAN MOBİL RAPORLAMA SUNUCUSU (PWA, TABLO KATALOĞU & AI RAPOR TASARLAYICI)
+=====================================================================================
 """
 
 import os
@@ -15,6 +12,8 @@ from zirve_sql_connector import (
     load_config,
     save_config,
     test_sql_connection,
+    discover_sql_tables,
+    design_ai_report,
     fetch_zirve_data,
 )
 
@@ -44,8 +43,20 @@ def index():
 
 @app.route("/api/dashboard", methods=["GET"])
 def api_dashboard():
-    data = fetch_zirve_data()
-    return jsonify(data)
+    return jsonify(fetch_zirve_data())
+
+
+@app.route("/api/catalog", methods=["GET"])
+def api_catalog():
+    return jsonify(discover_sql_tables())
+
+
+@app.route("/api/ai-report", methods=["POST"])
+def api_ai_report():
+    payload = request.get_json(silent=True) or {}
+    prompt = payload.get("prompt", "")
+    report = design_ai_report(prompt)
+    return jsonify(report)
 
 
 @app.route("/api/config", methods=["GET", "POST"])
@@ -58,7 +69,7 @@ def api_config():
 
     payload = request.get_json(silent=True) or {}
     updated = save_config(payload)
-    return jsonify({"status": "ok", "mode": updated.get("mode")})
+    return jsonify({"status": "ok", "mode": updated.get("mode"), "enabled_reports": updated.get("enabled_reports")})
 
 
 @app.route("/api/test-sql", methods=["POST"])
@@ -72,7 +83,7 @@ if __name__ == "__main__":
     port = int(os.environ.get("ZIRVE_MOBIL_PORT", 5090))
     local_ip = get_local_ip()
     print("=" * 72)
-    print("  ZİRVE FİNANSMAN MOBİL RAPORLAMA SERVİSİ BAŞLATILDI")
+    print("  ZİRVE FİNANSMAN MOBİL + YAPAY ZEKA RAPOR TASARLAYICI BAŞLATILDI")
     print(f"  Bilgisayardan Erişim : http://127.0.0.1:{port}")
     print(f"  Cep Telefonundan     : http://{local_ip}:{port}")
     print("=" * 72)

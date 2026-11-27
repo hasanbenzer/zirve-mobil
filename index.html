@@ -10,13 +10,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./zirve-logo.svg" />
   <link rel="apple-touch-icon" href="./zirve-logo.svg" />
-  <title>Zirve Finansman Mobil Rapor</title>
+  <title>Zirve Finansman Mobil & AI Rapor</title>
   <style>
     :root {
       --bg: #0b1120;
       --bg-card: #151f32;
       --bg-card-hover: #1e293b;
-      --border: rgba(148, 163, 184, 0.14);
+      --border: rgba(148, 163, 184, 0.15);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --emerald: #10b981;
@@ -28,7 +28,7 @@
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.15);
       --purple: #8b5cf6;
-      --purple-bg: rgba(139, 92, 246, 0.15);
+      --purple-bg: rgba(139, 92, 246, 0.16);
       --radius: 16px;
     }
 
@@ -44,26 +44,25 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: 92px;
       overflow-x: hidden;
     }
 
     .app-shell {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
       position: relative;
     }
 
-    /* Üst Başlık */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 17, 32, 0.88);
+      background: rgba(11, 17, 32, 0.9);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -80,7 +79,7 @@
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -91,13 +90,13 @@
     }
 
     .brand-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: -0.2px;
     }
 
     .brand-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -116,21 +115,24 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .icon-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 36px;
       height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 13px;
+      font-weight: 600;
       transition: all 0.15s ease;
     }
 
@@ -140,10 +142,9 @@
     }
 
     .content {
-      padding: 16px;
+      padding: 15px;
     }
 
-    /* Bağlantı Bilgi Bandı */
     .sync-banner {
       background: rgba(30, 41, 59, 0.65);
       border: 1px solid var(--border);
@@ -154,7 +155,7 @@
       justify-content: space-between;
       font-size: 11.5px;
       color: var(--text-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .sync-badge {
@@ -162,78 +163,98 @@
       border-radius: 99px;
       font-weight: 600;
       font-size: 10.5px;
+      cursor: pointer;
     }
 
-    .badge-live {
-      background: var(--emerald-bg);
-      color: var(--emerald);
+    .badge-live { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-demo { background: var(--blue-bg); color: #60a5fa; }
+
+    /* Hızlı AI & Tablo Seçici Barı */
+    .quick-action-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .badge-demo {
-      background: var(--blue-bg);
-      color: #60a5fa;
+    .strip-btn {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      color: #f8fafc;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
     }
 
-    /* 4 Ana KPI Kartı */
+    .strip-btn.secondary {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: var(--border);
+    }
+
+    /* KPI Kartları */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 11px;
+      margin-bottom: 15px;
     }
 
     .kpi-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 13px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease;
       position: relative;
       overflow: hidden;
     }
 
-    .kpi-card:active {
-      transform: scale(0.97);
-    }
+    .kpi-card:active { transform: scale(0.97); }
 
     .kpi-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text-muted);
     }
 
     .kpi-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 14px;
-      font-weight: 700;
     }
 
     .kpi-value {
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 800;
       letter-spacing: -0.5px;
       margin-bottom: 6px;
     }
 
     .kpi-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
     }
 
     .pill {
@@ -242,7 +263,7 @@
       gap: 4px;
       padding: 2px 7px;
       border-radius: 6px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
     }
 
@@ -250,13 +271,13 @@
     .pill-rose { background: var(--rose-bg); color: var(--rose); }
     .pill-amber { background: var(--amber-bg); color: var(--amber); }
     .pill-blue { background: var(--blue-bg); color: #60a5fa; }
+    .pill-purple { background: var(--purple-bg); color: #c084fc; }
 
-    /* Net Denge Kartı */
     .balance-card {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid rgba(59, 130, 246, 0.28);
       border-radius: var(--radius);
-      padding: 15px 16px;
+      padding: 14px 16px;
       margin-bottom: 16px;
     }
 
@@ -264,7 +285,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .balance-bar {
@@ -280,10 +301,8 @@
       height: 100%;
       background: linear-gradient(90deg, #10b981, #34d399);
       border-radius: 99px;
-      transition: width 0.4s ease;
     }
 
-    /* Bölüm Başlıkları */
     .section-header {
       display: flex;
       align-items: center;
@@ -292,7 +311,7 @@
     }
 
     .section-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -300,7 +319,7 @@
     }
 
     .section-link {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #60a5fa;
       background: none;
       border: none;
@@ -308,24 +327,18 @@
       font-weight: 600;
     }
 
-    /* Liste Kartları */
     .list-group {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .list-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .list-item:active {
-      background: var(--bg-card-hover);
     }
 
     .item-row {
@@ -339,17 +352,16 @@
       font-size: 13.5px;
       font-weight: 700;
       color: var(--text);
-      line-height: 1.3;
       margin-bottom: 4px;
     }
 
     .item-meta {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .item-amount {
@@ -358,12 +370,11 @@
     }
 
     .amount-val {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
-    /* Arama ve Filtre Çubuğu */
     .search-box {
       position: relative;
       margin-bottom: 12px;
@@ -376,13 +387,11 @@
       color: var(--text);
       padding: 11px 14px 11px 38px;
       border-radius: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
       outline: none;
     }
 
-    .search-input:focus {
-      border-color: var(--blue);
-    }
+    .search-input:focus { border-color: var(--blue); }
 
     .search-icon {
       position: absolute;
@@ -395,7 +404,7 @@
 
     .filter-chips {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
       margin-bottom: 12px;
@@ -408,9 +417,9 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -422,24 +431,204 @@
       color: #fff;
     }
 
-    /* Alt Navigasyon (Mobil Tab Bar) */
+    /* AI Rapor Tasarlayıcı Kartı */
+    .ai-hero {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(37, 99, 235, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .ai-textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      min-height: 74px;
+      resize: none;
+      outline: none;
+      margin: 10px 0;
+    }
+
+    .ai-textarea:focus {
+      border-color: #a78bfa;
+    }
+
+    .ai-prompt-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .ai-prompt-pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .ai-prompt-pill:active {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+    }
+
+    .wizard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ai-result-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 14px;
+    }
+
+    .ai-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .ai-mini-kpi {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .chart-row {
+      margin-bottom: 9px;
+    }
+
+    .chart-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .chart-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .ai-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .ai-table th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+
+    .ai-table td {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .sql-code-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: #34d399;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+
+    /* Toggle Switch (Ayarlar Tablo Seçici) */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.2s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: var(--emerald); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Alt Navigasyon (6 Sekme) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
     }
 
     .bottom-nav-inner {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 10px;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px 10px;
     }
 
     .nav-btn {
@@ -449,56 +638,43 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 6px 2px;
-      font-size: 10.5px;
+      gap: 3px;
+      padding: 5px 1px;
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
       border-radius: 10px;
     }
 
-    .nav-btn.active {
-      color: #60a5fa;
-    }
+    .nav-btn.active { color: #60a5fa; }
+    .nav-btn.ai-tab.active { color: #c084fc; }
 
-    .nav-icon {
-      font-size: 18px;
-      line-height: 1;
-    }
+    .nav-icon { font-size: 17px; line-height: 1; }
 
-    /* Görünüm Sekmeleri */
-    .view-pane {
-      display: none;
-    }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
 
-    .view-pane.active {
-      display: block;
-    }
-
-    /* Modal (Cari Ekstre & SQL Ayarları) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(5px);
       z-index: 100;
       display: none;
       align-items: flex-end;
       justify-content: center;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
       width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
+      max-width: 540px;
+      max-height: 90vh;
       background: #111827;
       border-top: 1px solid var(--border);
       border-radius: 22px 22px 0 0;
-      padding: 18px 16px 26px;
+      padding: 16px 15px 28px;
       overflow-y: auto;
     }
 
@@ -506,15 +682,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .modal-title { font-size: 15px; font-weight: 700; }
 
     .close-btn {
       background: var(--bg-card);
@@ -527,15 +700,12 @@
       font-size: 15px;
     }
 
-    .form-group {
-      margin-bottom: 12px;
-    }
-
+    .form-group { margin-bottom: 11px; }
     .form-label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-weight: 600;
     }
 
@@ -544,20 +714,20 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .btn-primary {
       width: 100%;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
       color: #fff;
       border: none;
       padding: 12px;
       border-radius: 11px;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
       margin-top: 6px;
     }
@@ -567,10 +737,10 @@
       background: var(--bg-card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 11px;
+      padding: 10px;
       border-radius: 11px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       margin-top: 8px;
     }
@@ -603,10 +773,7 @@
       overflow: hidden;
     }
 
-    .stock-bar-fill {
-      height: 100%;
-      border-radius: 99px;
-    }
+    .stock-bar-fill { height: 100%; border-radius: 99px; }
   </style>
 </head>
 <body>
@@ -618,17 +785,24 @@
         <div>
           <div class="brand-title" id="firmaAdi">Zirve Finansman Mobil</div>
           <div class="brand-sub">
-            <span class="status-dot" id="statusDot"></span>
-            <span id="donemText">2026 Dönemi • Anlık Rapor</span>
+            <span class="status-dot"></span>
+            <span id="donemText">2026 • 12 Zirve Tablosu + AI Rapor</span>
           </div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="icon-btn" id="installPwaBtn" onclick="installMobileApp()" title="Telefona Uygulama Olarak Kur" style="display:none; background:rgba(16,185,129,0.2); border-color:#10b981; color:#10b981;">📲</button>
-        <button class="icon-btn" onclick="refreshData()" title="Verileri Yenile">🔄</button>
-        <button class="icon-btn" onclick="openSettingsModal()" title="Zirve SQL Ayarları">⚙️</button>
+        <button class="icon-btn" id="installPwaBtn" onclick="installMobileApp()" title="Telefona Kur" style="display:none; background:rgba(16,185,129,0.2); border-color:#10b981; color:#10b981;">📲</button>
+        <button class="icon-btn" onclick="forceAppUpdate()" title="Uygulamayı Son Sürüme Güncelle" style="background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.4); color:#34d399;">🔄 Güncelle</button>
+        <button class="icon-btn" onclick="switchTab('ai')" title="Yapay Zeka Rapor Tasarla" style="background:var(--purple-bg); border-color:rgba(139,92,246,0.4); color:#c084fc;">✨ AI</button>
+        <button class="icon-btn" onclick="openSettingsModal('tables')" title="Zirve Tabloları ve Ayarlar">⚙️</button>
       </div>
     </header>
+
+    <!-- YENİ SÜRÜM GÜNCELLEME BİLDİRİM BANDI -->
+    <div id="updateBanner" style="display:none; background:linear-gradient(90deg, #059669, #2563eb); color:#fff; padding:10px 15px; font-size:12px; font-weight:700; align-items:center; justify-content:space-between; gap:10px;">
+      <span id="updateBannerText">🚀 Yeni sürüm hazır!</span>
+      <button onclick="forceAppUpdate()" style="background:#fff; color:#0f172a; border:none; padding:6px 12px; border-radius:8px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;">Hemen Güncelle</button>
+    </div>
 
     <main class="content">
       <!-- SENKRONİZASYON BANDI -->
@@ -636,70 +810,31 @@
         <div>
           Son Güncelleme: <strong id="sonGuncelleme" style="color:#e2e8f0;">--:--:--</strong>
         </div>
-        <span class="sync-badge badge-demo" id="sourceBadge">Zirve SQL Hazır</span>
+        <span class="sync-badge badge-demo" id="sourceBadge" onclick="openSettingsModal('sql')">🔵 Zirve SQL Hazır</span>
       </div>
 
       <!-- SEKME 1: ANA EKRAN (ÖZET) -->
       <section id="view-ozet" class="view-pane active">
-        <div class="kpi-grid">
-          <!-- 1. ALACAKLARIM -->
-          <div class="kpi-card" onclick="switchTab('alacaklar')">
-            <div class="kpi-head">
-              <span class="kpi-label">ALACAKLARIM</span>
-              <div class="kpi-icon" style="background: var(--emerald-bg); color: var(--emerald);">↙</div>
-            </div>
-            <div class="kpi-value" id="kpiAlacak" style="color: var(--emerald);">₺0</div>
-            <div class="kpi-sub">
-              <span id="kpiAlacakSayi">0 Müşteri</span>
-              <span class="pill pill-rose" id="kpiGecikmisAlacak">Geciken: ₺0</span>
-            </div>
-          </div>
-
-          <!-- 2. BORÇLARIM -->
-          <div class="kpi-card" onclick="switchTab('borclar')">
-            <div class="kpi-head">
-              <span class="kpi-label">BORÇLARIM</span>
-              <div class="kpi-icon" style="background: var(--rose-bg); color: var(--rose);">↗</div>
-            </div>
-            <div class="kpi-value" id="kpiBorc" style="color: var(--rose);">₺0</div>
-            <div class="kpi-sub">
-              <span id="kpiBorcSayi">0 Tedarikçi</span>
-              <span class="pill pill-amber" id="kpiGecikmisBorc">Geciken: ₺0</span>
-            </div>
-          </div>
-
-          <!-- 3. KREDİ ÖDEMELERİM -->
-          <div class="kpi-card" onclick="switchTab('krediler')">
-            <div class="kpi-head">
-              <span class="kpi-label">KREDİ ÖDEMELERİM</span>
-              <div class="kpi-icon" style="background: var(--amber-bg); color: var(--amber);">🏦</div>
-            </div>
-            <div class="kpi-value" id="kpiKredi" style="color: var(--amber);">₺0</div>
-            <div class="kpi-sub">
-              <span>Bu Ay Taksit</span>
-              <span class="pill pill-amber" id="kpiYakinKredi">Yakın: -</span>
-            </div>
-          </div>
-
-          <!-- 4. STOKLARIM -->
-          <div class="kpi-card" onclick="switchTab('stoklar')">
-            <div class="kpi-head">
-              <span class="kpi-label">STOKLARIM</span>
-              <div class="kpi-icon" style="background: var(--blue-bg); color: #60a5fa;">📦</div>
-            </div>
-            <div class="kpi-value" id="kpiStok" style="color: #60a5fa;">₺0</div>
-            <div class="kpi-sub">
-              <span id="kpiStokKalem">0 Kalem</span>
-              <span class="pill pill-rose" id="kpiKritikStok">0 Kritik</span>
-            </div>
-          </div>
+        <!-- Hızlı Erişim Butonları -->
+        <div class="quick-action-strip">
+          <button class="strip-btn" onclick="switchTab('ai')">
+            <span>🤖</span>
+            <span>AI Rapor Tasarla</span>
+          </button>
+          <button class="strip-btn secondary" onclick="openSettingsModal('tables')">
+            <span>📋</span>
+            <span id="activeTablesCountBtn">12 Zirve Tablosu Seç</span>
+          </button>
         </div>
+
+        <!-- Dinamik KPI Grid (Ayarlardan Seçilen Raporlara Göre) -->
+        <div class="kpi-grid" id="dynamicKpiGrid"></div>
 
         <!-- NET ALACAK / BORÇ DENGE KARTI -->
         <div class="balance-card">
           <div class="balance-top">
             <div>
-              <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">NET TİCARİ CARİ DENGE (ALACAK - BORÇ)</div>
+              <div style="font-size:11px; color:var(--text-muted); font-weight:700;">NET TİCARİ CARİ DENGE (120 ALACAK - 320 BORÇ)</div>
               <div id="netCariDenge" style="font-size:20px; font-weight:800; margin-top:3px; color:var(--emerald);">+₺0</div>
             </div>
             <span class="pill pill-emerald" id="alacakKarsilamaOrani">%100 Karşılama</span>
@@ -712,6 +847,18 @@
             <span>Borç Payı: <strong id="barBorcPct" style="color:var(--rose);">%35</strong></span>
           </div>
         </div>
+
+        <!-- SABİTLENMİŞ YAPAY ZEKA RAPORLARI -->
+        <div id="pinnedAiReportsSection" style="display:none;">
+          <div class="section-header">
+            <div class="section-title">📌 Sabitlenen Özel AI Raporlarım</div>
+            <button class="section-link" onclick="switchTab('ai')">+ Yeni Tasarla</button>
+          </div>
+          <div class="list-group" id="pinnedAiReportsList"></div>
+        </div>
+
+        <!-- SEÇİLİ EKSTRA MODÜL ÖZETLERİ (Kasa/Banka, Çek/Senet, Fatura, Sipariş, KDV vb.) -->
+        <div id="extraModulesContainer"></div>
 
         <!-- YAKLAŞAN KREDİ TAKSİTLERİ ÖZETİ -->
         <div class="section-header">
@@ -786,9 +933,70 @@
         </div>
         <div class="list-group" id="fullStokList"></div>
       </section>
+
+      <!-- SEKME 6: YAPAY ZEKA RAPOR TASARLAYICI (AI RAPOR) -->
+      <section id="view-ai" class="view-pane">
+        <div class="ai-hero">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-size:15px; font-weight:800; color:#f8fafc;">🤖 Zirve Yapay Zeka Rapor Tasarlayıcı</div>
+            <span class="pill pill-purple">Otomatik SQL + Grafik</span>
+          </div>
+          <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+            İstediğiniz raporu kendi cümlenizle yazın veya aşağıdaki Zirve tablolarından seçin; yapay zeka SQL sorgusunu, grafiğini ve tablosunu anında hazırlasın.
+          </div>
+
+          <textarea class="ai-textarea" id="aiPromptInput" placeholder="Örn: 30 günden fazla geciken 100.000 TL üstü müşteri alacaklarımı ve risk oranlarını göster..."></textarea>
+
+          <!-- Hazır Tek Dokunuşluk AI Rapor İstekleri -->
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; font-weight:600;">⚡ Hazır Akıllı Rapor Şablonları (Dokun & Üret):</div>
+          <div class="ai-prompt-grid">
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('30 günden fazla geciken 100.000 TL üstü alacaklarımı listele')">🚨 100 Bin TL+ Geciken Alacaklar</button>
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Kasa ve Bankadaki nakit paramız bu ayki kredi ve çek ödemelerimizi karşılıyor mu?')">💵 Nakit vs Kredi & Çek Likidite</button>
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Kritik seviyenin altına düşen stokların sipariş tamamlama maliyetini hesapla')">📦 Kritik Stok Sipariş Maliyeti</button>
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Son satış faturaları ciromuzu ve bu ayki tahmini ödenecek KDV durumunu çıkar')">🧾 Satış Cirosu & KDV Simülasyonu</button>
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Portföydeki müşteri çekleri ile kendi verdiğimiz çeklerin vade takvimini karşılaştır')">📑 Çek/Senet Vade Karşılaştırma</button>
+            <button class="ai-prompt-pill" onclick="runQuickAiPrompt('Bekleyen müşteri siparişlerini ve faturalanmamış açık irsaliyeleri göster')">🚚 Bekleyen Sipariş & İrsaliye</button>
+          </div>
+
+          <!-- Özel Parametrik Sihirbaz -->
+          <details style="margin-bottom:10px; background:rgba(15,23,42,0.55); padding:10px; border-radius:11px; border:1px solid var(--border);">
+            <summary style="font-size:12px; font-weight:700; cursor:pointer; color:#93c5fd;">🎛️ Tablo & Filtre Seçerek Özel Rapor Oluştur (Sihirbaz)</summary>
+            <div class="wizard-grid" style="margin-top:10px;">
+              <div>
+                <label class="form-label">Zirve Tablosu Seç</label>
+                <select class="form-select" id="wizTable" onchange="buildPromptFromWizard()">
+                  <option value="CARI (120 Alacaklar)">CARI (120 Müşteri Alacakları)</option>
+                  <option value="CARI (320 Borçlar)">CARI (320 Tedarikçi Borçları)</option>
+                  <option value="KASA & BANKA">KASA & BANKA (Nakit Mevcudu)</option>
+                  <option value="BANKAKREDI">BANKAKREDI (Kredi Taksitleri)</option>
+                  <option value="CEKSENET">CEKSENET (Çek & Senetler)</option>
+                  <option value="STOK & STOKHAR">STOK (Depo & Envanter)</option>
+                  <option value="FATURA (Satış/Alış)">FATURA (Satış & KDV)</option>
+                  <option value="SIPARIS & IRSALIYE">SIPARIS (Bekleyen Siparişler)</option>
+                  <option value="YEVMIYE & MIZAN">YEVMIYE / MIZAN (KDV & Vergi)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Analiz & Kriter</label>
+                <select class="form-select" id="wizFilter" onchange="buildPromptFromWizard()">
+                  <option value="vadesi geçen ve en yüksek tutarlı olanları">Vadesi Geçen & En Yüksekler</option>
+                  <option value="bu ayki nakit akış ve ödeme etkisini">Bu Ayki Nakit & Ödeme Etkisi</option>
+                  <option value="kritik seviye ve maliyet analizini">Kritik Seviye & Maliyet Analizi</option>
+                  <option value="tüm kayıtların grafik ve bakiye dağılımını">Tam Grafik & Bakiye Dağılımı</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <button class="btn-primary" onclick="generateAiReport()">✨ Yapay Zeka ile Raporu Tasarla & Göster</button>
+        </div>
+
+        <!-- AI Rapor Sonuç Alanı -->
+        <div id="aiReportOutput"></div>
+      </section>
     </main>
 
-    <!-- ALT NAVİGASYON BARI -->
+    <!-- ALT NAVİGASYON BARI (6 SEKME) -->
     <nav class="bottom-nav">
       <div class="bottom-nav-inner">
         <button class="nav-btn active" data-tab="ozet" onclick="switchTab('ozet')">
@@ -811,6 +1019,10 @@
           <span class="nav-icon">📦</span>
           <span>Stoklar</span>
         </button>
+        <button class="nav-btn ai-tab" data-tab="ai" onclick="switchTab('ai')">
+          <span class="nav-icon">🤖</span>
+          <span>AI Rapor</span>
+        </button>
       </div>
     </nav>
   </div>
@@ -829,65 +1041,229 @@
     </div>
   </div>
 
-  <!-- ZİRVE SQL BAĞLANTI AYARLARI MODALI -->
+  <!-- AYARLAR & ZİRVE TABLO KATALOĞU MODALI -->
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">⚙️ Zirve Finansman SQL Bağlantı Ayarları</div>
+        <div>
+          <div class="modal-title">⚙️ Zirve Tablo Seçici & Ayarlar</div>
+          <div style="font-size:11px; color:#34d399; margin-top:2px;" id="appVersionBadge">Sürüm: v2.1.0 (Güncel)</div>
+        </div>
         <button class="close-btn" onclick="closeSettingsModal()">✕</button>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Çalışma Modu</label>
-        <select class="form-select" id="cfgMode">
-          <option value="DEMO">Demo Verisi (Test & Ön İzleme Modu)</option>
-          <option value="LIVE_SQL">Canlı Zirve SQL Server (Salt-Okunur Bağlantı)</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Firma Ünvanı & Dönem Yılı</label>
-        <input type="text" class="form-input" id="cfgFirma" value="Örnek Ticaret & Sanayi Ltd. Şti." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Zirve SQL Server Adresi (Instance)</label>
-        <input type="text" class="form-input" id="cfgServer" value="localhost\ZIRVESQL" placeholder="Örn: localhost\ZIRVESQL veya 192.168.1.10\ZIRVESQL" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Zirve Finansman Veritabanı Adı</label>
-        <input type="text" class="form-input" id="cfgDatabase" value="ZIRVE_FINANSMAN_2026" placeholder="Örn: ZIRVE_FIRMAM_2026" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">SQL Kimlik Doğrulama</label>
-        <select class="form-select" id="cfgWinAuth">
-          <option value="true">Windows Authentication (Şifresiz Yerel Servis)</option>
-          <option value="false">SQL Server Kullanıcısı (sa / ReadOnly Kullanıcı)</option>
-        </select>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label class="form-label">SQL Kullanıcı Adı</label>
-          <input type="text" class="form-input" id="cfgUser" value="sa" />
+      <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="font-size:11.5px; color:#cbd5e1;">
+          <strong>🔄 Mobil Güncelleme Merkezi</strong>
+          <div style="font-size:10.5px; color:var(--text-muted);" id="updateStatusLabel">GitHub üzerindeki en son sürümü telefona çeker.</div>
         </div>
-        <div class="form-group">
-          <label class="form-label">SQL Şifresi</label>
-          <input type="password" class="form-input" id="cfgPass" placeholder="••••••" />
-        </div>
+        <button onclick="forceAppUpdate()" style="background:var(--emerald); color:#0f172a; border:none; padding:8px 12px; border-radius:9px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;">Şimdi Güncelle</button>
       </div>
 
-      <div id="sqlTestResult" style="display:none; padding:10px; border-radius:10px; font-size:12px; margin-bottom:10px;"></div>
+      <!-- Modal İçi Sekme Butonları -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <button class="chip active" id="tabBtnTables" onclick="switchSettingsSubTab('tables')" style="text-align:center;">📋 Çekilebilir Tablolar (12)</button>
+        <button class="chip" id="tabBtnSql" onclick="switchSettingsSubTab('sql')" style="text-align:center;">🔌 Zirve SQL Bağlantısı</button>
+      </div>
 
-      <button class="btn-primary" onclick="saveAndApplySettings()">💾 Ayarları Kaydet ve Verileri Güncelle</button>
-      <button class="btn-secondary" onclick="testSqlConnection()">🔌 Zirve SQL Bağlantısını Test Et</button>
+      <!-- ALT SEKME 1: ÇEKİLEBİLİR ZİRVE TABLOLARI TAM LİSTESİ -->
+      <div id="settingsPaneTables">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          Zirve Finansman veritabanından çekebileceğiniz <strong>12 ana tablo ve rapor modülü</strong> aşağıdadır. Anahtarları açarak istediğiniz raporu <strong>Ana Ekranınıza</strong> ekleyebilir veya <strong>AI ile Raporla</strong> diyebilirsiniz:
+        </div>
+        <div class="list-group" id="catalogTableList"></div>
+        <button class="btn-primary" style="margin-top:14px;" onclick="closeSettingsModal(); renderAll();">✅ Seçili Raporları Ana Ekrana Uygula</button>
+      </div>
+
+      <!-- ALT SEKME 2: ZİRVE SQL SERVER BAĞLANTI AYARLARI -->
+      <div id="settingsPaneSql" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Çalışma Modu</label>
+          <select class="form-select" id="cfgMode">
+            <option value="DEMO">Demo Verisi (Test & Ön İzleme Modu)</option>
+            <option value="LIVE_SQL">Canlı Zirve SQL Server (Salt-Okunur Bağlantı)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Firma Ünvanı & Dönem Yılı</label>
+          <input type="text" class="form-input" id="cfgFirma" value="Örnek Ticaret & Sanayi Ltd. Şti." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Zirve SQL Server Adresi (Instance)</label>
+          <input type="text" class="form-input" id="cfgServer" value="localhost\ZIRVESQL" placeholder="Örn: localhost\ZIRVESQL" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Zirve Finansman Veritabanı Adı</label>
+          <input type="text" class="form-input" id="cfgDatabase" value="ZIRVE_FINANSMAN_2026" placeholder="Örn: ZIRVE_FIRMAM_2026" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">SQL Kimlik Doğrulama</label>
+          <select class="form-select" id="cfgWinAuth">
+            <option value="true">Windows Authentication (Şifresiz Yerel Servis)</option>
+            <option value="false">SQL Server Kullanıcısı (sa / ReadOnly Kullanıcı)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">SQL Kullanıcı Adı</label>
+            <input type="text" class="form-input" id="cfgUser" value="sa" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">SQL Şifresi</label>
+            <input type="password" class="form-input" id="cfgPass" placeholder="••••••" />
+          </div>
+        </div>
+
+        <div id="sqlTestResult" style="display:none; padding:10px; border-radius:10px; font-size:12px; margin-bottom:10px;"></div>
+
+        <button class="btn-primary" onclick="saveAndApplySettings()">💾 SQL Ayarlarını Kaydet ve Güncelle</button>
+        <button class="btn-secondary" onclick="testSqlConnection()">🔌 Zirve SQL Bağlantısını Test Et</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // Gömülü Yedek Demo Verisi (Dosya doğrudan çift tıklanarak açıldığında bile anında çalışır)
+    // Zirve Finansman 12 Ana Tablo & Rapor Kataloğu
+    const ZIRVE_CATALOG = [
+      {
+        id: "alacaklar",
+        table_name: "CARI / CARIHAR (120 Alıcılar)",
+        title: "Alacaklarım (Müşteri Bakiyeleri)",
+        category: "Cari Hesap",
+        icon: "↙️",
+        color: "emerald",
+        record_count_demo: 148,
+        columns: ["KOD", "UNVAN", "TELEFON", "BAKIYE", "VADETARIHI", "GECIKME_GUN"],
+        sql_query: "SELECT c.KOD, c.UNVAN, SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) AS BAKIYE FROM CARI c WITH (NOLOCK) LEFT JOIN CARIHAR h WITH (NOLOCK) ON c.SQLID=h.CARIREF GROUP BY c.KOD, c.UNVAN HAVING SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) > 0"
+      },
+      {
+        id: "borclar",
+        table_name: "CARI / CARIHAR (320 Satıcılar)",
+        title: "Borçlarım (Tedarikçi Bakiyeleri)",
+        category: "Cari Hesap",
+        icon: "↗️",
+        color: "rose",
+        record_count_demo: 64,
+        columns: ["KOD", "UNVAN", "TELEFON", "BAKIYE", "VADETARIHI"],
+        sql_query: "SELECT c.KOD, c.UNVAN, ABS(SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END)) AS BAKIYE FROM CARI c WITH (NOLOCK) LEFT JOIN CARIHAR h WITH (NOLOCK) ON c.SQLID=h.CARIREF GROUP BY c.KOD, c.UNVAN HAVING SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) < 0"
+      },
+      {
+        id: "krediler",
+        table_name: "BANKAKREDI / BANKAKREDITAKSIT",
+        title: "Kredi Ödemelerim (Banka Taksitleri)",
+        category: "Banka & Finans",
+        icon: "🏦",
+        color: "amber",
+        record_count_demo: 36,
+        columns: ["BANKAADI", "KREDIADI", "TAKSITNO", "VADETARIHI", "ANAPARA", "FAIZ", "TOPLAM"],
+        sql_query: "SELECT k.BANKAADI, k.KREDIADI, t.TAKSITNO, t.VADETARIHI, t.ANAPARA, t.FAIZ FROM BANKAKREDI k WITH (NOLOCK) INNER JOIN BANKAKREDITAKSIT t WITH (NOLOCK) ON k.SQLID=t.KREDIREF"
+      },
+      {
+        id: "stoklar",
+        table_name: "STOK / STOKHAR",
+        title: "Stoklarım (Depo & Kritik Seviye)",
+        category: "Stok & Depo",
+        icon: "📦",
+        color: "blue",
+        record_count_demo: 412,
+        columns: ["STOKKODU", "STOKADI", "BIRIM", "MEVCUT_MIKTAR", "KRITIKSEVIYE", "TOPLAM_DEGER"],
+        sql_query: "SELECT s.STOKKODU, s.STOKADI, s.BIRIM, s.KRITIKSEVIYE, SUM(CASE WHEN sh.GC='G' THEN sh.MIKTAR ELSE -sh.MIKTAR END) AS MIKTAR FROM STOK s WITH (NOLOCK) LEFT JOIN STOKHAR sh WITH (NOLOCK) ON s.SQLID=sh.STOKREF GROUP BY s.STOKKODU, s.STOKADI, s.BIRIM, s.KRITIKSEVIYE"
+      },
+      {
+        id: "kasa_banka",
+        table_name: "KASA / KASAHAR & BANKA / BANKAHAR",
+        title: "Kasa & Banka Nakit Mevcudu",
+        category: "Nakit & Hazır Değerler",
+        icon: "💵",
+        color: "emerald",
+        record_count_demo: 920,
+        columns: ["HESAP_TIPI", "HESAP_ADI", "DOVIZ", "BAKIYE"],
+        sql_query: "SELECT k.KASAKODU, k.KASAADI, k.DOVIZCINSI, SUM(CASE WHEN kh.GC='G' THEN kh.TUTAR ELSE -kh.TUTAR END) AS BAKIYE FROM KASA k WITH (NOLOCK) LEFT JOIN KASAHAR kh WITH (NOLOCK) ON k.SQLID=kh.KASAREF GROUP BY k.KASAKODU, k.KASAADI, k.DOVIZCINSI"
+      },
+      {
+        id: "cek_senet",
+        table_name: "CEKSENET / CEKSENETHAR",
+        title: "Çek & Senet Portföyü (Alınan/Verilen)",
+        category: "Çek & Senet",
+        icon: "📑",
+        color: "purple",
+        record_count_demo: 54,
+        columns: ["EVRAK_TIPI", "KESIDECI", "BANKA", "VADETARIHI", "TUTAR", "DURUM"],
+        sql_query: "SELECT EVRAKTURU, PORTFOYNO, BORCLU, BANKAADI, VADETARIHI, TUTAR, DURUM FROM CEKSENET WITH (NOLOCK) ORDER BY VADETARIHI ASC"
+      },
+      {
+        id: "satis_faturalari",
+        table_name: "FATURA / FATURAHAR (Satış)",
+        title: "Günlük & Aylık Satış Faturaları",
+        category: "Fatura & Ciro",
+        icon: "🧾",
+        color: "blue",
+        record_count_demo: 1840,
+        columns: ["TARIH", "EVRAKNO", "CARI_UNVAN", "KDV_MATRAH", "KDV_TUTAR", "GENEL_TOPLAM"],
+        sql_query: "SELECT TOP 100 TARIH, EVRAKNO, CARIUNVAN, TOPLAM, KDVTUTARI, GENELTOPLAM FROM FATURA WITH (NOLOCK) WHERE FATURATURU IN (1,2) ORDER BY TARIH DESC"
+      },
+      {
+        id: "alis_giderler",
+        table_name: "FATURA / FATURAHAR (Alış & Gider)",
+        title: "Alış Faturaları & Masraf Raporu",
+        category: "Fatura & Ciro",
+        icon: "🛒",
+        color: "rose",
+        record_count_demo: 790,
+        columns: ["TARIH", "EVRAKNO", "TEDARIKCI", "GIDER_GRUBU", "GENEL_TOPLAM"],
+        sql_query: "SELECT TOP 100 TARIH, EVRAKNO, CARIUNVAN, TOPLAM, KDVTUTARI, GENELTOPLAM FROM FATURA WITH (NOLOCK) WHERE FATURATURU IN (3,4) ORDER BY TARIH DESC"
+      },
+      {
+        id: "siparisler",
+        table_name: "SIPARIS / SIPARISHAR",
+        title: "Bekleyen Müşteri Siparişleri",
+        category: "Sipariş & Sevkiyat",
+        icon: "🚚",
+        color: "amber",
+        record_count_demo: 29,
+        columns: ["SIPARIS_NO", "TARIH", "CARI_UNVAN", "TESLIM_TARIHI", "TUTAR", "DURUM"],
+        sql_query: "SELECT EVRAKNO, TARIH, CARIUNVAN, TESLIMTARIHI, GENELTOPLAM, DURUM FROM SIPARIS WITH (NOLOCK) WHERE KAPANDI=0"
+      },
+      {
+        id: "irsaliyeler",
+        table_name: "IRSALIYE / IRSALIYEHAR",
+        title: "Faturalanmamış Açık İrsaliyeler",
+        category: "Sipariş & Sevkiyat",
+        icon: "📋",
+        color: "purple",
+        record_count_demo: 14,
+        columns: ["IRSALIYE_NO", "TARIH", "CARI_UNVAN", "TUTAR"],
+        sql_query: "SELECT EVRAKNO, TARIH, CARIUNVAN, GENELTOPLAM FROM IRSALIYE WITH (NOLOCK) WHERE FATURALANDI=0"
+      },
+      {
+        id: "kdv_mizan",
+        table_name: "YEVMIYE / MIZAN (191 - 391 KDV)",
+        title: "Anlık KDV Dengesi & Mizan Özeti",
+        category: "Muhasebe & Vergi",
+        icon: "⚖️",
+        color: "blue",
+        record_count_demo: 3420,
+        columns: ["HESAP_KODU", "HESAP_ADI", "BORC_TOPLAM", "ALACAK_TOPLAM", "BAKIYE"],
+        sql_query: "SELECT HESAPKODU, HESAPADI, SUM(BORC) AS BORC, SUM(ALACAK) AS ALACAK FROM YEVMIYE WITH (NOLOCK) GROUP BY HESAPKODU, HESAPADI"
+      },
+      {
+        id: "personel_bordro",
+        table_name: "PERSONEL / BORDRO",
+        title: "Personel Maaş, SGK ve Avans Özeti",
+        category: "İnsan Kaynakları",
+        icon: "👥",
+        color: "emerald",
+        record_count_demo: 18,
+        columns: ["PERSONEL_ADI", "DEPARTMAN", "NET_MAAS", "SGK_PRIM"],
+        sql_query: "SELECT ADI, SOYADI, DEPARTMAN, NETUCRET, SGKTOPLAM FROM PERSONEL WITH (NOLOCK) WHERE AKTIF=1"
+      }
+    ];
+
     const FALLBACK_DATA = {
       meta: {
         firma_adi: "Örnek Ticaret & Sanayi Ltd. Şti.",
@@ -899,7 +1275,7 @@
       },
       ozet: {
         toplam_alacak: 1470000,
-        gecikmis_alacak: 760000,
+        gecikmis_alacak: 884500,
         alacakli_cari_sayisi: 6,
         toplam_borc: 852000,
         gecikmis_borc: 240000,
@@ -907,9 +1283,11 @@
         net_cari_denge: 618000,
         bu_ay_kredi_odeme: 276425,
         aktif_kredi_taksit_sayisi: 4,
-        toplam_stok_degeri: 2307840,
+        toplam_stok_degeri: 2322820,
         toplam_stok_kalemi: 7,
-        kritik_stok_sayisi: 3
+        kritik_stok_sayisi: 3,
+        toplam_kasa_banka: 1289000,
+        portfoy_cek_toplam: 470000
       },
       alacaklar: [
         {
@@ -921,8 +1299,8 @@
           toplam_alacak: 360000,
           bakiye: 485000,
           vade_durumu: "GECIKMIS",
-          gecikme_gun: 14,
-          vade_tarihi: "13.11.2026",
+          gecikme_gun: 38,
+          vade_tarihi: "20.10.2026",
           son_islem_tarihi: "24.11.2026",
           hareketler: [
             { tarih: "24.11.2026", evrak_no: "FAT-20260412", islem_turu: "Satış Faturası", aciklama: "Toptan Malzeme Satışı", borc: 185000, alacak: 0 },
@@ -956,8 +1334,8 @@
           toplam_alacak: 115000,
           bakiye: 275000,
           vade_durumu: "GECIKMIS",
-          gecikme_gun: 7,
-          vade_tarihi: "20.11.2026",
+          gecikme_gun: 32,
+          vade_tarihi: "26.10.2026",
           son_islem_tarihi: "20.11.2026",
           hareketler: [
             { tarih: "20.11.2026", evrak_no: "FAT-20260399", islem_turu: "Satış Faturası", aciklama: "Pano & Kablo Grubu Satışı", borc: 275000, alacak: 0 }
@@ -985,9 +1363,9 @@
           toplam_borc: 149500,
           toplam_alacak: 25000,
           bakiye: 124500,
-          vade_durumu: "YAKIN",
-          gecikme_gun: 0,
-          vade_tarihi: "29.11.2026",
+          vade_durumu: "GECIKMIS",
+          gecikme_gun: 12,
+          vade_tarihi: "15.11.2026",
           son_islem_tarihi: "22.11.2026",
           hareketler: []
         },
@@ -1068,153 +1446,55 @@
         }
       ],
       krediler: [
-        {
-          id: "KRD-01",
-          banka: "Garanti BBVA",
-          kredi_adi: "Ticari İşletme Kredisi (36 Ay)",
-          hesap_no: "300.01.001",
-          taksit_no: "14 / 36",
-          vade_tarihi: "29.11.2026",
-          kalan_gun: 2,
-          anapara: 68500,
-          faiz: 24200,
-          bsmv_kkdf: 1210,
-          toplam_taksit: 93910,
-          kalan_toplam_risk: 1480000,
-          durum: "YAKLASIYOR",
-          odendi: false
-        },
-        {
-          id: "KRD-02",
-          banka: "Türkiye İş Bankası",
-          kredi_adi: "Makine & Ekipman Yatırım Kredisi",
-          hesap_no: "300.01.002",
-          taksit_no: "8 / 24",
-          vade_tarihi: "06.12.2026",
-          kalan_gun: 9,
-          anapara: 82000,
-          faiz: 29500,
-          bsmv_kkdf: 1475,
-          toplam_taksit: 112975,
-          kalan_toplam_risk: 1312000,
-          durum: "BU_AY",
-          odendi: false
-        },
-        {
-          id: "KRD-03",
-          banka: "Ziraat Bankası",
-          kredi_adi: "KGF Destekli KOBİ Finansman",
-          hesap_no: "300.01.003",
-          taksit_no: "19 / 24",
-          vade_tarihi: "14.12.2026",
-          kalan_gun: 17,
-          anapara: 54000,
-          faiz: 14800,
-          bsmv_kkdf: 740,
-          toplam_taksit: 69540,
-          kalan_toplam_risk: 324000,
-          durum: "BU_AY",
-          odendi: false
-        },
-        {
-          id: "KRD-04",
-          banka: "Akbank",
-          kredi_adi: "Ticari Taşıt Kredisi (Ford Transit)",
-          hesap_no: "300.01.004",
-          taksit_no: "11 / 18",
-          vade_tarihi: "21.11.2026",
-          kalan_gun: -6,
-          anapara: 36000,
-          faiz: 11200,
-          bsmv_kkdf: 560,
-          toplam_taksit: 47760,
-          kalan_toplam_risk: 252000,
-          durum: "ODENDI",
-          odendi: true
-        }
+        { id: "KRD-01", banka: "Garanti BBVA", kredi_adi: "Ticari İşletme Kredisi (36 Ay)", hesap_no: "300.01.001", taksit_no: "14 / 36", vade_tarihi: "29.11.2026", kalan_gun: 2, anapara: 68500, faiz: 24200, bsmv_kkdf: 1210, toplam_taksit: 93910, kalan_toplam_risk: 1480000, durum: "YAKLASIYOR", odendi: false },
+        { id: "KRD-02", banka: "Türkiye İş Bankası", kredi_adi: "Makine & Ekipman Yatırım Kredisi", hesap_no: "300.01.002", taksit_no: "8 / 24", vade_tarihi: "06.12.2026", kalan_gun: 9, anapara: 82000, faiz: 29500, bsmv_kkdf: 1475, toplam_taksit: 112975, kalan_toplam_risk: 1312000, durum: "BU_AY", odendi: false },
+        { id: "KRD-03", banka: "Ziraat Bankası", kredi_adi: "KGF Destekli KOBİ Finansman", hesap_no: "300.01.003", taksit_no: "19 / 24", vade_tarihi: "14.12.2026", kalan_gun: 17, anapara: 54000, faiz: 14800, bsmv_kkdf: 740, toplam_taksit: 69540, kalan_toplam_risk: 324000, durum: "BU_AY", odendi: false },
+        { id: "KRD-04", banka: "Akbank", kredi_adi: "Ticari Taşıt Kredisi (Ford Transit)", hesap_no: "300.01.004", taksit_no: "11 / 18", vade_tarihi: "21.11.2026", kalan_gun: -6, anapara: 36000, faiz: 11200, bsmv_kkdf: 560, toplam_taksit: 47760, kalan_toplam_risk: 252000, durum: "ODENDI", odendi: true }
       ],
       stoklar: [
-        {
-          stok_kod: "STK-1001",
-          stok_adi: "Galvaniz Çelik Profil 40x60x2mm (6mt)",
-          kategori: "Metal & Profil",
-          birim: "Adet",
-          mevcut_miktar: 42,
-          kritik_seviye: 100,
-          birim_fiyat: 1450,
-          toplam_deger: 60900,
-          son_hareket: "Çıkış (-80 Adet) - 2 gün önce"
-        },
-        {
-          stok_kod: "STK-1002",
-          stok_adi: "Endüstriyel Bakır Kablo NYY 4x16 mm²",
-          kategori: "Elektrik",
-          birim: "Metre",
-          mevcut_miktar: 1850,
-          kritik_seviye: 500,
-          birim_fiyat: 340,
-          toplam_deger: 629000,
-          son_hareket: "Giriş (+500 Metre) - 4 gün önce"
-        },
-        {
-          stok_kod: "STK-1003",
-          stok_adi: "Schneider Otomatik Sigorta 3x63A C Tipi",
-          kategori: "Elektrik",
-          birim: "Adet",
-          mevcut_miktar: 18,
-          kritik_seviye: 50,
-          birim_fiyat: 1280,
-          toplam_deger: 23040,
-          son_hareket: "Çıkış (-32 Adet) - Dün"
-        },
-        {
-          stok_kod: "STK-1004",
-          stok_adi: "Poliüretan İzolasyon Köpüğü 750ml (Koli)",
-          kategori: "Yapı Kimyasalları",
-          birim: "Koli",
-          mevcut_miktar: 240,
-          kritik_seviye: 80,
-          birim_fiyat: 2150,
-          toplam_deger: 516000,
-          son_hareket: "Çıkış (-15 Koli) - Bugün"
-        },
-        {
-          stok_kod: "STK-1005",
-          stok_adi: "Paslanmaz Çelik Civata M12x50 A2 (Paket)",
-          kategori: "Bağlantı Elemanı",
-          birim: "Paket",
-          mevcut_miktar: 12,
-          kritik_seviye: 40,
-          birim_fiyat: 890,
-          toplam_deger: 10680,
-          son_hareket: "Çıkış (-20 Paket) - 3 gün önce"
-        },
-        {
-          stok_kod: "STK-1006",
-          stok_adi: "EPDM Kauçuk Sızdırmazlık Contası Rulo",
-          kategori: "Yalıtım",
-          birim: "Rulo",
-          mevcut_miktar: 310,
-          kritik_seviye: 75,
-          birim_fiyat: 1680,
-          toplam_deger: 520800,
-          son_hareket: "Giriş (+100 Rulo) - Geçen hafta"
-        },
-        {
-          stok_kod: "STK-1007",
-          stok_adi: "Hidrolik Pres Yağı ISO VG 46 (200 Lt Varil)",
-          kategori: "Madeni Yağ",
-          birim: "Varil",
-          mevcut_miktar: 38,
-          kritik_seviye: 15,
-          birim_fiyat: 14800,
-          toplam_deger: 562400,
-          son_hareket: "Çıkış (-2 Varil) - 5 gün önce"
-        }
+        { stok_kod: "STK-1001", stok_adi: "Galvaniz Çelik Profil 40x60x2mm (6mt)", kategori: "Metal & Profil", birim: "Adet", mevcut_miktar: 42, kritik_seviye: 100, birim_fiyat: 1450, toplam_deger: 60900, son_hareket: "Çıkış (-80 Adet) - 2 gün önce" },
+        { stok_kod: "STK-1002", stok_adi: "Endüstriyel Bakır Kablo NYY 4x16 mm²", kategori: "Elektrik", birim: "Metre", mevcut_miktar: 1850, kritik_seviye: 500, birim_fiyat: 340, toplam_deger: 629000, son_hareket: "Giriş (+500 Metre) - 4 gün önce" },
+        { stok_kod: "STK-1003", stok_adi: "Schneider Otomatik Sigorta 3x63A C Tipi", kategori: "Elektrik", birim: "Adet", mevcut_miktar: 18, kritik_seviye: 50, birim_fiyat: 1280, toplam_deger: 23040, son_hareket: "Çıkış (-32 Adet) - Dün" },
+        { stok_kod: "STK-1004", stok_adi: "Poliüretan İzolasyon Köpüğü 750ml (Koli)", kategori: "Yapı Kimyasalları", birim: "Koli", mevcut_miktar: 240, kritik_seviye: 80, birim_fiyat: 2150, toplam_deger: 516000, son_hareket: "Çıkış (-15 Koli) - Bugün" },
+        { stok_kod: "STK-1005", stok_adi: "Paslanmaz Çelik Civata M12x50 A2 (Paket)", kategori: "Bağlantı Elemanı", birim: "Paket", mevcut_miktar: 12, kritik_seviye: 40, birim_fiyat: 890, toplam_deger: 10680, son_hareket: "Çıkış (-20 Paket) - 3 gün önce" },
+        { stok_kod: "STK-1006", stok_adi: "EPDM Kauçuk Sızdırmazlık Contası Rulo", kategori: "Yalıtım", birim: "Rulo", mevcut_miktar: 310, kritik_seviye: 75, birim_fiyat: 1680, toplam_deger: 520800, son_hareket: "Giriş (+100 Rulo) - Geçen hafta" },
+        { stok_kod: "STK-1007", stok_adi: "Hidrolik Pres Yağı ISO VG 46 (200 Lt Varil)", kategori: "Madeni Yağ", birim: "Varil", mevcut_miktar: 38, kritik_seviye: 15, birim_fiyat: 14800, toplam_deger: 562400, son_hareket: "Çıkış (-2 Varil) - 5 gün önce" }
+      ],
+      kasa_banka: [
+        { kod: "100.01", ad: "Merkez TL Nakit Kasa", tip: "KASA", doviz: "TRY", bakiye: 145000 },
+        { kod: "100.02", ad: "Döviz Kasası ($4.500)", tip: "KASA", doviz: "USD", bakiye: 162000 },
+        { kod: "102.01", ad: "Garanti BBVA Ticari Vadesiz", tip: "BANKA", doviz: "TRY", bakiye: 540000 },
+        { kod: "102.02", ad: "Türkiye İş Bankası POS & Ticari", tip: "BANKA", doviz: "TRY", bakiye: 318000 },
+        { kod: "102.03", ad: "Ziraat Bankası Kurumsal Hesap", tip: "BANKA", doviz: "TRY", bakiye: 124000 }
+      ],
+      cek_senet: [
+        { portfoy_no: "CEK-2026-104", tip: "Müşteri Çeki (Alınan)", cari: "Anadolu Yapı Market A.Ş.", banka: "Yapı Kredi", vade: "02.12.2026", tutar: 210000, durum: "Portföyde" },
+        { portfoy_no: "CEK-2026-112", tip: "Müşteri Çeki (Alınan)", cari: "Marmara Lojistik Ltd.", banka: "Akbank", vade: "11.12.2026", tutar: 165000, durum: "Tahsilde" },
+        { portfoy_no: "KCEK-2026-041", tip: "Kendi Çekimiz (Verilen)", cari: "Erciyes Çelik & Profil A.Ş.", banka: "Garanti BBVA", vade: "03.12.2026", tutar: 195000, durum: "Ödenecek" },
+        { portfoy_no: "SNT-2026-019", tip: "Müşteri Senedi (Alınan)", cari: "Özdemir Mühendislik", banka: "Elden Tahsil", vade: "19.12.2026", tutar: 95000, durum: "Portföyde" }
+      ],
+      satis_faturalari: [
+        { tarih: "27.11.2026", evrak_no: "FAT-20260430", cari: "Anadolu Yapı Market A.Ş.", matrah: 154166, kdv: 30834, toplam: 185000 },
+        { tarih: "26.11.2026", evrak_no: "FAT-20260428", cari: "Marmara Lojistik Ltd.", matrah: 179166, kdv: 35834, toplam: 215000 },
+        { tarih: "25.11.2026", evrak_no: "FAT-20260425", cari: "Kuzey Yıldızı Gıda A.Ş.", matrah: 156666, kdv: 31334, toplam: 188000 },
+        { tarih: "22.11.2026", evrak_no: "FAT-20260405", cari: "Ege Teknik Hırdavat", matrah: 103750, kdv: 20750, toplam: 124500 }
+      ],
+      siparisler: [
+        { evrak_no: "SIP-2026-088", tarih: "25.11.2026", cari: "Anadolu Yapı Market A.Ş.", teslim_tarihi: "30.11.2026", tutar: 240000, durum: "Sevk Bekliyor" },
+        { evrak_no: "SIP-2026-091", tarih: "26.11.2026", cari: "Başkent Otomotiv Ltd.", teslim_tarihi: "02.12.2026", tutar: 115000, durum: "Hazırlanıyor" }
+      ],
+      kdv_mizan: [
+        { hesap_kod: "191", hesap_adi: "İndirilecek KDV (Bu Ay)", tutar: 184500 },
+        { hesap_kod: "391", hesap_adi: "Hesaplanan KDV (Bu Ay)", tutar: 268900 },
+        { hesap_kod: "360", hesap_adi: "Net Ödenecek KDV Tahmini", tutar: 84400 }
       ]
     };
 
     let STATE = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    let ENABLED_REPORTS = JSON.parse(localStorage.getItem("zirve_enabled_reports") || '["alacaklar","borclar","krediler","stoklar","kasa_banka","cek_senet"]');
+    let PINNED_AI_REPORTS = JSON.parse(localStorage.getItem("zirve_pinned_ai_reports") || "[]");
+    let LAST_AI_REPORT = null;
+
     let FILTERS = {
       alacak: "ALL",
       borc: "ALL",
@@ -1236,6 +1516,9 @@
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tabId === "ai" && !LAST_AI_REPORT) {
+        runQuickAiPrompt("30 günden fazla geciken 100.000 TL üstü alacaklarımı listele");
+      }
     }
 
     function setFilter(group, val, btnEl) {
@@ -1254,19 +1537,615 @@
       try {
         const res = await fetch("/api/dashboard");
         if (res.ok) {
-          STATE = await res.json();
+          const remote = await res.json();
+          STATE = { ...FALLBACK_DATA, ...remote };
         }
       } catch (e) {
-        // Dosya doğrudan açıldıysa gömülü veriyi günceller
         STATE.meta.son_guncelleme = new Date().toLocaleTimeString("tr-TR");
       }
       renderAll();
     }
 
+    function toggleReportModule(reportId, checked) {
+      if (checked && !ENABLED_REPORTS.includes(reportId)) {
+        ENABLED_REPORTS.push(reportId);
+      } else if (!checked) {
+        ENABLED_REPORTS = ENABLED_REPORTS.filter(x => x !== reportId);
+      }
+      localStorage.setItem("zirve_enabled_reports", JSON.stringify(ENABLED_REPORTS));
+      renderCatalogList();
+      renderAll();
+    }
+
+    function renderCatalogList() {
+      const container = document.getElementById("catalogTableList");
+      if (!container) return;
+      container.innerHTML = ZIRVE_CATALOG.map(t => {
+        const isOn = ENABLED_REPORTS.includes(t.id);
+        return `
+          <div class="list-item" style="cursor:default;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text);">${t.icon} ${t.title}</div>
+                <div style="font-size:11px; color:#60a5fa; font-family:monospace; margin-top:2px;">Tablo: ${t.table_name}</div>
+                <div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">
+                  Kayıt: <strong>${t.record_count_demo} satır</strong> • Kolonlar: ${t.columns.slice(0, 4).join(", ")}
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${isOn ? "checked" : ""} onchange="toggleReportModule('${t.id}', this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:10.5px; color:var(--text-muted);">Kategori: ${t.category}</span>
+              <button class="section-link" onclick="closeSettingsModal(); switchTab('ai'); runQuickAiPrompt('${t.table_name} tablosundaki ${t.title} verilerini analiz et ve grafikle göster');">🤖 AI ile Raporla →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDynamicKpis() {
+      const { ozet } = STATE;
+      const grid = document.getElementById("dynamicKpiGrid");
+      const cards = [];
+
+      if (ENABLED_REPORTS.includes("alacaklar")) {
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('alacaklar')">
+            <div class="kpi-head">
+              <span class="kpi-label">ALACAKLARIM</span>
+              <div class="kpi-icon" style="background: var(--emerald-bg); color: var(--emerald);">↙</div>
+            </div>
+            <div class="kpi-value" style="color: var(--emerald);">${fmtTL(ozet.toplam_alacak)}</div>
+            <div class="kpi-sub">
+              <span>${ozet.alacakli_cari_sayisi} Müşteri</span>
+              <span class="pill pill-rose">Geciken: ${fmtTL(ozet.gecikmis_alacak)}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("borclar")) {
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('borclar')">
+            <div class="kpi-head">
+              <span class="kpi-label">BORÇLARIM</span>
+              <div class="kpi-icon" style="background: var(--rose-bg); color: var(--rose);">↗</div>
+            </div>
+            <div class="kpi-value" style="color: var(--rose);">${fmtTL(ozet.toplam_borc)}</div>
+            <div class="kpi-sub">
+              <span>${ozet.borclu_cari_sayisi} Tedarikçi</span>
+              <span class="pill pill-amber">Geciken: ${fmtTL(ozet.gecikmis_borc)}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("krediler")) {
+        const bekleyenKrediler = STATE.krediler.filter(k => !k.odendi);
+        const yakinText = bekleyenKrediler.length > 0 ? `${bekleyenKrediler[0].banka.split(" ")[0]} (${bekleyenKrediler[0].vade_tarihi})` : "Yok";
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('krediler')">
+            <div class="kpi-head">
+              <span class="kpi-label">KREDİ ÖDEMELERİM</span>
+              <div class="kpi-icon" style="background: var(--amber-bg); color: var(--amber);">🏦</div>
+            </div>
+            <div class="kpi-value" style="color: var(--amber);">${fmtTL(ozet.bu_ay_kredi_odeme)}</div>
+            <div class="kpi-sub">
+              <span>Bu Ay</span>
+              <span class="pill pill-amber">${yakinText}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("stoklar")) {
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('stoklar')">
+            <div class="kpi-head">
+              <span class="kpi-label">STOKLARIM</span>
+              <div class="kpi-icon" style="background: var(--blue-bg); color: #60a5fa;">📦</div>
+            </div>
+            <div class="kpi-value" style="color: #60a5fa;">${fmtTL(ozet.toplam_stok_degeri)}</div>
+            <div class="kpi-sub">
+              <span>${ozet.toplam_stok_kalemi} Kalem</span>
+              <span class="pill pill-rose">${ozet.kritik_stok_sayisi} Kritik</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("kasa_banka")) {
+        const toplamNakit = (STATE.kasa_banka || []).reduce((acc, x) => acc + x.bakiye, 0);
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('ai'); runQuickAiPrompt('Kasa ve Bankadaki nakit paramız bu ayki kredi ve çek ödemelerimizi karşılıyor mu?')">
+            <div class="kpi-head">
+              <span class="kpi-label">KASA & BANKA</span>
+              <div class="kpi-icon" style="background: var(--emerald-bg); color: var(--emerald);">💵</div>
+            </div>
+            <div class="kpi-value" style="color: var(--emerald);">${fmtTL(toplamNakit)}</div>
+            <div class="kpi-sub">
+              <span>5 Hesap</span>
+              <span class="pill pill-emerald">Hazır Nakit</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("cek_senet")) {
+        const alinanCek = (STATE.cek_senet || []).filter(c => c.tip.includes("Alınan")).reduce((a, b) => a + b.tutar, 0);
+        const verilenCek = (STATE.cek_senet || []).filter(c => c.tip.includes("Verilen")).reduce((a, b) => a + b.tutar, 0);
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('ai'); runQuickAiPrompt('Portföydeki müşteri çekleri ile kendi verdiğimiz çeklerin vade takvimini karşılaştır')">
+            <div class="kpi-head">
+              <span class="kpi-label">ÇEK & SENET</span>
+              <div class="kpi-icon" style="background: var(--purple-bg); color: #c084fc;">📑</div>
+            </div>
+            <div class="kpi-value" style="color: #c084fc;">${fmtTL(alinanCek)}</div>
+            <div class="kpi-sub">
+              <span>Alınan Çek</span>
+              <span class="pill pill-rose">Ödenecek: ${fmtTL(verilenCek)}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("satis_faturalari")) {
+        const toplamSatis = (STATE.satis_faturalari || []).reduce((a, b) => a + b.toplam, 0);
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('ai'); runQuickAiPrompt('Son satış faturaları ciromuzu ve bu ayki tahmini ödenecek KDV durumunu çıkar')">
+            <div class="kpi-head">
+              <span class="kpi-label">SATIŞ FATURALARI</span>
+              <div class="kpi-icon" style="background: var(--blue-bg); color: #60a5fa;">🧾</div>
+            </div>
+            <div class="kpi-value" style="color: #60a5fa;">${fmtTL(toplamSatis)}</div>
+            <div class="kpi-sub">
+              <span>Son Dönem</span>
+              <span class="pill pill-blue">${(STATE.satis_faturalari || []).length} Fatura</span>
+            </div>
+          </div>
+        `);
+      }
+
+      if (ENABLED_REPORTS.includes("kdv_mizan")) {
+        const odenecekKdv = STATE.kdv_mizan?.[2]?.tutar || 84400;
+        cards.push(`
+          <div class="kpi-card" onclick="switchTab('ai'); runQuickAiPrompt('191 İndirilecek KDV ve 391 Hesaplanan KDV mizan dengesini göster')">
+            <div class="kpi-head">
+              <span class="kpi-label">KDV & MİZAN</span>
+              <div class="kpi-icon" style="background: var(--amber-bg); color: var(--amber);">⚖️</div>
+            </div>
+            <div class="kpi-value" style="color: var(--amber);">${fmtTL(odenecekKdv)}</div>
+            <div class="kpi-sub">
+              <span>191 vs 391</span>
+              <span class="pill pill-amber">Tahmini KDV</span>
+            </div>
+          </div>
+        `);
+      }
+
+      grid.innerHTML = cards.join("");
+      document.getElementById("activeTablesCountBtn").textContent = `${ENABLED_REPORTS.length} / 12 Tablo Aktif (Seç)`;
+    }
+
+    function renderExtraModulesOnHome() {
+      const container = document.getElementById("extraModulesContainer");
+      let html = "";
+
+      if (ENABLED_REPORTS.includes("kasa_banka") && STATE.kasa_banka) {
+        html += `
+          <div class="section-header">
+            <div class="section-title">💵 Kasa & Banka Anlık Bakiyeler (Zirve KASA/BANKA)</div>
+            <button class="section-link" onclick="switchTab('ai'); runQuickAiPrompt('Kasa ve Bankadaki nakit paramız bu ayki kredi ve çek ödemelerimizi karşılıyor mu?')">Analiz →</button>
+          </div>
+          <div class="list-group">
+            ${STATE.kasa_banka.map(kb => `
+              <div class="list-item">
+                <div class="item-row">
+                  <div>
+                    <div class="item-title">${kb.ad}</div>
+                    <div class="item-meta">
+                      <span class="pill ${kb.tip === 'KASA' ? 'pill-emerald' : 'pill-blue'}">${kb.tip}</span>
+                      <span>Hesap Kodu: ${kb.kod}</span>
+                      <span>• ${kb.doviz}</span>
+                    </div>
+                  </div>
+                  <div class="item-amount">
+                    <div class="amount-val" style="color:var(--emerald);">${fmtTL(kb.bakiye)}</div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (ENABLED_REPORTS.includes("cek_senet") && STATE.cek_senet) {
+        html += `
+          <div class="section-header">
+            <div class="section-title">📑 Yaklaşan Çek & Senet Vadeleri (Zirve CEKSENET)</div>
+            <button class="section-link" onclick="switchTab('ai'); runQuickAiPrompt('Portföydeki müşteri çekleri ile kendi verdiğimiz çeklerin vade takvimini karşılaştır')">Tümü →</button>
+          </div>
+          <div class="list-group">
+            ${STATE.cek_senet.map(cs => {
+              const isAlinan = cs.tip.includes("Alınan");
+              return `
+                <div class="list-item">
+                  <div class="item-row">
+                    <div>
+                      <div class="item-title">${cs.cari}</div>
+                      <div class="item-meta">
+                        <span class="pill ${isAlinan ? 'pill-emerald' : 'pill-rose'}">${cs.tip}</span>
+                        <span>${cs.banka}</span>
+                        <span>• Vade: ${cs.vade}</span>
+                      </div>
+                    </div>
+                    <div class="item-amount">
+                      <div class="amount-val" style="color:${isAlinan ? 'var(--emerald)' : 'var(--rose)'};">${fmtTL(cs.tutar)}</div>
+                      <div style="font-size:10.5px; color:var(--text-muted);">${cs.durum}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderPinnedAiReports() {
+      const sec = document.getElementById("pinnedAiReportsSection");
+      const listEl = document.getElementById("pinnedAiReportsList");
+      if (!PINNED_AI_REPORTS.length) {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      listEl.innerHTML = PINNED_AI_REPORTS.map((r, idx) => `
+        <div class="list-item" onclick="switchTab('ai'); runQuickAiPrompt('${r.prompt.replace(/'/g, "")}')">
+          <div class="item-row">
+            <div>
+              <div class="item-title">🤖 ${r.title}</div>
+              <div class="item-meta">
+                <span class="pill pill-purple">${r.kpiSummary}</span>
+                <span>Komut: "${r.prompt.slice(0, 38)}..."</span>
+              </div>
+            </div>
+            <button class="close-btn" style="width:26px; height:26px; font-size:12px;" onclick="event.stopPropagation(); unpinAiReport(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function pinCurrentAiReport() {
+      if (!LAST_AI_REPORT) return;
+      const prompt = document.getElementById("aiPromptInput").value || LAST_AI_REPORT.title;
+      const kpiSummary = LAST_AI_REPORT.kpis?.[0] ? `${LAST_AI_REPORT.kpis[0].label}: ${LAST_AI_REPORT.kpis[0].value}` : "Özel Rapor";
+      PINNED_AI_REPORTS.unshift({
+        title: LAST_AI_REPORT.title.replace("AI Raporu: ", ""),
+        prompt,
+        kpiSummary
+      });
+      PINNED_AI_REPORTS = PINNED_AI_REPORTS.slice(0, 6);
+      localStorage.setItem("zirve_pinned_ai_reports", JSON.stringify(PINNED_AI_REPORTS));
+      renderPinnedAiReports();
+      alert("📌 Rapor Ana Ekranınıza sabitlendi!");
+    }
+
+    function unpinAiReport(idx) {
+      PINNED_AI_REPORTS.splice(idx, 1);
+      localStorage.setItem("zirve_pinned_ai_reports", JSON.stringify(PINNED_AI_REPORTS));
+      renderPinnedAiReports();
+    }
+
+    // Yapay Zeka Rapor Tasarlama Motoru (Hem İstemci Tarafında Anında Çalışır Hem Backend İle Senkron)
+    function buildLocalAiReport(promptText) {
+      const q = (promptText || "").toLowerCase();
+
+      // 1) Geciken / Vadesi Geçmiş Alacaklar
+      if (q.includes("gecik") || q.includes("100") || q.includes("alacak") || q.includes("120")) {
+        const minTutar = q.includes("100") ? 100000 : 0;
+        let rows = STATE.alacaklar.filter(c => (c.vade_durumu === "GECIKMIS" || !q.includes("gecik")) && c.bakiye >= minTutar);
+        if (!rows.length) rows = STATE.alacaklar;
+        const toplam = rows.reduce((a, b) => a + b.bakiye, 0);
+        const maxVal = Math.max(...rows.map(r => r.bakiye), 1);
+
+        return {
+          title: "AI Raporu: Vadesi Geçmiş & Riskli Müşteri Alacakları Analizi",
+          explanation: `Zirve CARI ve CARIHAR (120 Alıcılar) tabloları tarandı. Kriterinize uyan ${rows.length} müşteri tespit edildi. Toplam riskli alacak tutarı ${fmtTL(toplam)}.`,
+          sql_query: `SELECT c.KOD, c.UNVAN, c.TELEFON,\n  SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) AS BAKIYE,\n  DATEDIFF(DAY, MAX(h.VADETARIHI), GETDATE()) AS GECIKME_GUN\nFROM CARI c WITH (NOLOCK)\nINNER JOIN CARIHAR h WITH (NOLOCK) ON c.SQLID = h.CARIREF\nGROUP BY c.KOD, c.UNVAN, c.TELEFON\nHAVING SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) >= ${minTutar}\nORDER BY BAKIYE DESC`,
+          kpis: [
+            { label: "Seçili Alacak", value: fmtTL(toplam), color: "var(--rose)" },
+            { label: "Müşteri Sayısı", value: `${rows.length} Cari`, color: "var(--amber)" },
+            { label: "En Yüksek Risk", value: fmtTL(rows[0]?.bakiye || 0), color: "#60a5fa" }
+          ],
+          chart: rows.map(r => ({
+            label: r.unvan.slice(0, 25),
+            display: `${fmtTL(r.bakiye)} (${r.gecikme_gun} gün)`,
+            pct: Math.round((r.bakiye / maxVal) * 100),
+            color: r.gecikme_gun > 0 ? "var(--rose)" : "var(--emerald)"
+          })),
+          columns: ["Cari Kod", "Müşteri Ünvanı", "Vade / Gecikme", "Net Bakiye"],
+          rows: rows.map(r => [r.cari_kod, r.unvan, r.gecikme_gun > 0 ? `${r.gecikme_gun} Gün Gecikti` : r.vade_tarihi, fmtTL(r.bakiye)])
+        };
+      }
+
+      // 2) Nakit, Kasa, Banka vs Kredi ve Çek Likidite Analizi
+      if (q.includes("nakit") || q.includes("kasa") || q.includes("banka") || q.includes("karşılıyor") || q.includes("likidite")) {
+        const toplamNakit = (STATE.kasa_banka || []).reduce((a, b) => a + b.bakiye, 0);
+        const alinanCek = (STATE.cek_senet || []).filter(c => c.tip.includes("Alınan")).reduce((a, b) => a + b.tutar, 0);
+        const buAyKredi = STATE.krediler.filter(k => !k.odendi).reduce((a, b) => a + b.toplam_taksit, 0);
+        const verilenCek = (STATE.cek_senet || []).filter(c => c.tip.includes("Verilen")).reduce((a, b) => a + b.tutar, 0);
+        const toplamOdeme = buAyKredi + verilenCek;
+        const netFazla = (toplamNakit + alinanCek) - toplamOdeme;
+
+        return {
+          title: "AI Raporu: Kasa & Banka Nakit Mevcudu vs Kredi & Çek Ödeme Gücü",
+          explanation: `Kasa ve Bankadaki hazır nakdiniz (${fmtTL(toplamNakit)}) ile portföydeki müşteri çekleriniz (${fmtTL(alinanCek)}), bu ayki kredi taksitleri ve kendi çek ödemelerinizi (${fmtTL(toplamOdeme)}) tamamen karşılıyor ve +${fmtTL(netFazla)} nakit fazlası bırakıyor.`,
+          sql_query: `SELECT 'KASA_BANKA' AS KALEM, SUM(BAKIYE) AS TUTAR FROM VW_ZIRVE_KASA_BANKA WITH (NOLOCK)\nUNION ALL\nSELECT 'KREDI_TAKSITLERI', SUM(ANAPARA+FAIZ+ISNULL(VERGI,0)) FROM BANKAKREDITAKSIT WITH (NOLOCK) WHERE ODENDI=0\nUNION ALL\nSELECT 'CEK_SENET_PORTFOY', SUM(TUTAR) FROM CEKSENET WITH (NOLOCK) WHERE DURUM=0`,
+          kpis: [
+            { label: "Kasa + Banka", value: fmtTL(toplamNakit), color: "var(--emerald)" },
+            { label: "Kredi + Çek Yükü", value: fmtTL(toplamOdeme), color: "var(--rose)" },
+            { label: "Net Likidite Fazlası", value: "+" + fmtTL(netFazla), color: "#60a5fa" }
+          ],
+          chart: [
+            { label: "Kasa & Banka Hazır Nakit", display: fmtTL(toplamNakit), pct: 100, color: "var(--emerald)" },
+            { label: "Portföydeki Müşteri Çekleri", display: fmtTL(alinanCek), pct: Math.round((alinanCek / toplamNakit) * 100), color: "#60a5fa" },
+            { label: "Ödenecek Kredi Taksitleri", display: fmtTL(buAyKredi), pct: Math.round((buAyKredi / toplamNakit) * 100), color: "var(--amber)" },
+            { label: "Ödenecek Kendi Çeklerimiz", display: fmtTL(verilenCek), pct: Math.round((verilenCek / toplamNakit) * 100), color: "var(--rose)" }
+          ],
+          columns: ["Hesap / Finans Kalemi", "Tablo", "Döviz / Vade", "Bakiye"],
+          rows: [
+            ...(STATE.kasa_banka || []).map(x => [x.ad, x.tip, x.doviz, fmtTL(x.bakiye)]),
+            ["Bu Ayki Kredi Taksitleri Toplamı", "BANKAKREDI", "3 Banka", fmtTL(buAyKredi)],
+            ["Ödenecek Kendi Çekimiz", "CEKSENET", "Vade: 03.12.2026", fmtTL(verilenCek)]
+          ]
+        };
+      }
+
+      // 3) Kritik Stok & Sipariş Tamamlama Maliyeti
+      if (q.includes("stok") || q.includes("kritik") || q.includes("maliyet") || q.includes("envanter")) {
+        const kritikler = STATE.stoklar.filter(s => s.mevcut_miktar <= s.kritik_seviye);
+        const rows = q.includes("kritik") ? kritikler : STATE.stoklar;
+        const tamamlamaMaliyeti = kritikler.reduce((acc, s) => acc + Math.max(0, (s.kritik_seviye - s.mevcut_miktar) * s.birim_fiyat), 0);
+        const toplamDeger = rows.reduce((a, b) => a + b.toplam_deger, 0);
+        const maxVal = Math.max(...rows.map(s => s.toplam_deger), 1);
+
+        return {
+          title: "AI Raporu: Kritik Stok Tedarik Maliyeti & Depo Envanter Analizi",
+          explanation: `Zirve STOK ve STOKHAR tablolarında ${kritikler.length} ürün kritik stok sınırının altına düşmüştür. Bu ürünleri kritik seviyeye tamamlamak için gereken sipariş bütçesi ${fmtTL(tamamlamaMaliyeti)}'dir.`,
+          sql_query: `SELECT s.STOKKODU, s.STOKADI, s.KRITIKSEVIYE,\n  SUM(CASE WHEN sh.GC='G' THEN sh.MIKTAR ELSE -sh.MIKTAR END) AS MEVCUT,\n  (s.KRITIKSEVIYE - SUM(CASE WHEN sh.GC='G' THEN sh.MIKTAR ELSE -sh.MIKTAR END)) * s.SATISFIYAT1 AS SIPARIS_MALIYETI\nFROM STOK s WITH (NOLOCK)\nLEFT JOIN STOKHAR sh WITH (NOLOCK) ON s.SQLID = sh.STOKREF\nGROUP BY s.STOKKODU, s.STOKADI, s.KRITIKSEVIYE, s.SATISFIYAT1`,
+          kpis: [
+            { label: "Kritik Ürün", value: `${kritikler.length} Kalem`, color: "var(--rose)" },
+            { label: "Sipariş Maliyeti", value: fmtTL(tamamlamaMaliyeti), color: "var(--amber)" },
+            { label: "Stok Değeri", value: fmtTL(toplamDeger), color: "#60a5fa" }
+          ],
+          chart: rows.map(s => ({
+            label: s.stok_adi.slice(0, 25),
+            display: `${s.mevcut_miktar} / ${s.kritik_seviye} ${s.birim} (${fmtTL(s.toplam_deger)})`,
+            pct: Math.max(15, Math.round((s.toplam_deger / maxVal) * 100)),
+            color: s.mevcut_miktar <= s.kritik_seviye ? "var(--rose)" : "var(--emerald)"
+          })),
+          columns: ["Stok Kodu", "Ürün Adı", "Mevcut / Kritik", "Eksik Sipariş Tutarı"],
+          rows: rows.map(s => {
+            const eksik = Math.max(0, s.kritik_seviye - s.mevcut_miktar);
+            return [s.stok_kod, s.stok_adi, `${s.mevcut_miktar} / ${s.kritik_seviye} ${s.birim}`, eksik > 0 ? fmtTL(eksik * s.birim_fiyat) : "Yeterli"];
+          })
+        };
+      }
+
+      // 4) Satış Faturaları Cirosu & KDV (191 - 391) Simülasyonu
+      if (q.includes("fatura") || q.includes("satış") || q.includes("ciro") || q.includes("kdv") || q.includes("mizan") || q.includes("191")) {
+        const faturalar = STATE.satis_faturalari || [];
+        const toplamCiro = faturalar.reduce((a, b) => a + b.toplam, 0);
+        const indirilecek = STATE.kdv_mizan?.[0]?.tutar || 184500;
+        const hesaplanan = STATE.kdv_mizan?.[1]?.tutar || 268900;
+        const odenecek = hesaplanan - indirilecek;
+        const maxVal = Math.max(...faturalar.map(f => f.toplam), 1);
+
+        return {
+          title: "AI Raporu: Satış Faturaları Cirosu & 191/391 KDV Tahakkuk Özeti",
+          explanation: `Zirve FATURA ve YEVMIYE tablolarına göre son satış faturaları toplamı ${fmtTL(toplamCiro)}. 391 Hesaplanan KDV (${fmtTL(hesaplanan)}) ile 191 İndirilecek KDV (${fmtTL(indirilecek)}) mahsubu sonrası tahmini ödenecek KDV ${fmtTL(odenecek)}'dir.`,
+          sql_query: `SELECT TARIH, EVRAKNO, CARIUNVAN, TOPLAM AS MATRAH, KDVTUTARI, GENELTOPLAM\nFROM FATURA WITH (NOLOCK)\nWHERE FATURATURU IN (1, 2)\nORDER BY TARIH DESC`,
+          kpis: [
+            { label: "Satış Cirosu", value: fmtTL(toplamCiro), color: "var(--emerald)" },
+            { label: "391 Hesaplanan KDV", value: fmtTL(hesaplanan), color: "#60a5fa" },
+            { label: "Net Ödenecek KDV", value: fmtTL(odenecek), color: "var(--amber)" }
+          ],
+          chart: faturalar.map(f => ({
+            label: `${f.cari.slice(0, 20)} (${f.evrak_no})`,
+            display: fmtTL(f.toplam),
+            pct: Math.round((f.toplam / maxVal) * 100),
+            color: "#60a5fa"
+          })),
+          columns: ["Tarih", "Fatura No", "Müşteri Ünvanı", "KDV Dahil Tutar"],
+          rows: faturalar.map(f => [f.tarih, f.evrak_no, f.cari, fmtTL(f.toplam)])
+        };
+      }
+
+      // 5) Çek & Senet Vade Takvimi
+      if (q.includes("çek") || q.includes("cek") || q.includes("senet")) {
+        const list = STATE.cek_senet || [];
+        const alinan = list.filter(x => x.tip.includes("Alınan")).reduce((a, b) => a + b.tutar, 0);
+        const verilen = list.filter(x => x.tip.includes("Verilen")).reduce((a, b) => a + b.tutar, 0);
+        const maxVal = Math.max(...list.map(x => x.tutar), 1);
+
+        return {
+          title: "AI Raporu: Çek & Senet Portföyü Vade Takvimi (CEKSENET)",
+          explanation: `Zirve CEKSENET tablosunda toplam ${fmtTL(alinan)} müşteri çek/senedi ve ${fmtTL(verilen)} ödenecek kendi çekimiz bulunmaktadır.`,
+          sql_query: `SELECT PORTFOYNO, EVRAKTURU, BORCLU, BANKAADI, VADETARIHI, TUTAR, DURUM\nFROM CEKSENET WITH (NOLOCK)\nORDER BY VADETARIHI ASC`,
+          kpis: [
+            { label: "Alınan Çek/Senet", value: fmtTL(alinan), color: "var(--emerald)" },
+            { label: "Verilen Çekimiz", value: fmtTL(verilen), color: "var(--rose)" },
+            { label: "Net Çek Dengesi", value: "+" + fmtTL(alinan - verilen), color: "#60a5fa" }
+          ],
+          chart: list.map(c => ({
+            label: `${c.cari.slice(0, 20)} (${c.vade})`,
+            display: fmtTL(c.tutar),
+            pct: Math.round((c.tutar / maxVal) * 100),
+            color: c.tip.includes("Alınan") ? "var(--emerald)" : "var(--rose)"
+          })),
+          columns: ["Portföy No", "Evrak Türü", "Cari / Banka", "Vade & Tutar"],
+          rows: list.map(c => [c.portfoy_no, c.tip, `${c.cari} (${c.banka})`, `${c.vade} • ${fmtTL(c.tutar)}`])
+        };
+      }
+
+      // 6) Sipariş, İrsaliye veya Tedarikçi Borçları / Genel Özel Rapor
+      if (q.includes("borç") || q.includes("320") || q.includes("tedarik")) {
+        const rows = STATE.borclar;
+        const toplam = rows.reduce((a, b) => a + b.bakiye, 0);
+        const maxVal = Math.max(...rows.map(r => r.bakiye), 1);
+        return {
+          title: "AI Raporu: Tedarikçi Borçları & Ödeme Öncelik Sıralaması (320)",
+          explanation: `Zirve 320 Satıcılar tablosundaki ${rows.length} tedarikçiye toplam ${fmtTL(toplam)} cari borç bulunmaktadır.`,
+          sql_query: `SELECT c.KOD, c.UNVAN, ABS(SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END)) AS BORC_BAKIYE\nFROM CARI c WITH (NOLOCK) INNER JOIN CARIHAR h WITH (NOLOCK) ON c.SQLID=h.CARIREF\nGROUP BY c.KOD, c.UNVAN HAVING SUM(CASE WHEN h.BA='B' THEN h.TUTAR ELSE -h.TUTAR END) < 0\nORDER BY BORC_BAKIYE DESC`,
+          kpis: [
+            { label: "Toplam Borç", value: fmtTL(toplam), color: "var(--rose)" },
+            { label: "Geciken Ödeme", value: fmtTL(STATE.ozet.gecikmis_borc), color: "var(--amber)" },
+            { label: "Tedarikçi", value: `${rows.length} Firma`, color: "#60a5fa" }
+          ],
+          chart: rows.map(r => ({
+            label: r.unvan.slice(0, 24),
+            display: `${fmtTL(r.bakiye)} (Vade: ${r.vade_tarihi})`,
+            pct: Math.round((r.bakiye / maxVal) * 100),
+            color: r.vade_durumu === "GECIKMIS" ? "var(--rose)" : "var(--amber)"
+          })),
+          columns: ["Cari Kod", "Tedarikçi Ünvanı", "Vade Tarihi", "Borç Bakiyesi"],
+          rows: rows.map(r => [r.cari_kod, r.unvan, r.vade_tarihi, fmtTL(r.bakiye)])
+        };
+      }
+
+      // Varsayılan Çapraz Tam Bilanço & Sipariş Raporu
+      const sipToplam = (STATE.siparisler || []).reduce((a, b) => a + b.tutar, 0);
+      return {
+        title: `AI Özel Raporu: ${promptText || "Zirve Finansman Çapraz Yönetim Özeti"}`,
+        explanation: `İsteğinize göre Zirve Finansman tabloları çapraz sorgulandı. Aktif alacaklarınız ${fmtTL(STATE.ozet.toplam_alacak)}, hazır kasa/banka nakdiniz ${fmtTL(STATE.ozet.toplam_kasa_banka)}, bekleyen müşteri siparişleriniz ${fmtTL(sipToplam)} seviyesindedir.`,
+        sql_query: `SELECT '120_ALACAKLAR' AS MODUL, SUM(BAKIYE) AS TUTAR FROM VW_ZIRVE_ALACAKLAR WITH (NOLOCK)\nUNION ALL SELECT '100_102_NAKİT', SUM(BAKIYE) FROM VW_ZIRVE_KASA_BANKA WITH (NOLOCK)\nUNION ALL SELECT '153_STOKLAR', SUM(TOPLAM_DEGER) FROM VW_ZIRVE_STOKLAR WITH (NOLOCK)\nUNION ALL SELECT 'BEKLEYEN_SIPARIS', SUM(GENELTOPLAM) FROM SIPARIS WITH (NOLOCK) WHERE KAPANDI=0`,
+        kpis: [
+          { label: "Toplam Alacak", value: fmtTL(STATE.ozet.toplam_alacak), color: "var(--emerald)" },
+          { label: "Kasa & Banka", value: fmtTL(STATE.ozet.toplam_kasa_banka), color: "#60a5fa" },
+          { label: "Bekleyen Sipariş", value: fmtTL(sipToplam), color: "var(--amber)" }
+        ],
+        chart: [
+          { label: "Depo Stok Envanteri (153)", display: fmtTL(STATE.ozet.toplam_stok_degeri), pct: 100, color: "#60a5fa" },
+          { label: "Ticari Alacaklar (120)", display: fmtTL(STATE.ozet.toplam_alacak), pct: 64, color: "var(--emerald)" },
+          { label: "Kasa & Banka Nakit (100/102)", display: fmtTL(STATE.ozet.toplam_kasa_banka), pct: 55, color: "var(--amber)" },
+          { label: "Ticari Borçlar (320)", display: fmtTL(STATE.ozet.toplam_borc), pct: 37, color: "var(--rose)" }
+        ],
+        columns: ["Zirve Modülü", "SQL Tablosu", "Durum", "Toplam Tutar"],
+        rows: [
+          ["Müşteri Alacakları", "CARI / CARIHAR (120)", "6 Müşteri", fmtTL(STATE.ozet.toplam_alacak)],
+          ["Kasa & Banka Mevcudu", "KASA / BANKA", "5 Hesap", fmtTL(STATE.ozet.toplam_kasa_banka)],
+          ["Stok Envanteri", "STOK / STOKHAR", "7 Kalem", fmtTL(STATE.ozet.toplam_stok_degeri)],
+          ["Bekleyen Siparişler", "SIPARIS / SIPARISHAR", "2 Sipariş", fmtTL(sipToplam)],
+          ["Tedarikçi Borçları", "CARI / CARIHAR (320)", "4 Tedarikçi", fmtTL(STATE.ozet.toplam_borc)]
+        ]
+      };
+    }
+
+    function runQuickAiPrompt(text) {
+      document.getElementById("aiPromptInput").value = text;
+      generateAiReport();
+    }
+
+    function buildPromptFromWizard() {
+      const tbl = document.getElementById("wizTable").value;
+      const flt = document.getElementById("wizFilter").value;
+      document.getElementById("aiPromptInput").value = `Zirve ${tbl} tablosundaki kayıtların ${flt} raporla ve grafikle göster.`;
+    }
+
+    async function generateAiReport() {
+      const promptText = document.getElementById("aiPromptInput").value.trim() || "Zirve Finansman tüm tabloların genel finansal özetini çıkar";
+      let report = buildLocalAiReport(promptText);
+
+      try {
+        const res = await fetch("/api/ai-report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText })
+        });
+        if (res.ok) {
+          const remoteReport = await res.json();
+          if (remoteReport && remoteReport.title) report = remoteReport;
+        }
+      } catch (e) {}
+
+      LAST_AI_REPORT = report;
+      const out = document.getElementById("aiReportOutput");
+
+      out.innerHTML = `
+        <div class="ai-result-box">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-size:14.5px; font-weight:800; color:#f8fafc;">${report.title}</div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.4;">${report.explanation}</div>
+            </div>
+          </div>
+
+          <!-- 3 Özel KPI -->
+          <div class="ai-kpi-row">
+            ${(report.kpis || []).map(k => `
+              <div class="ai-mini-kpi">
+                <div style="font-size:10px; color:var(--text-muted); font-weight:600;">${k.label}</div>
+                <div style="font-size:14px; font-weight:800; margin-top:3px; color:${k.color};">${k.value}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Görsel Grafik -->
+          <div style="margin-top:14px;">
+            <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">📊 GÖRSEL DAĞILIM GRAFİĞİ</div>
+            ${(report.chart || []).map(c => `
+              <div class="chart-row">
+                <div class="chart-label-line">
+                  <span style="font-weight:600;">${c.label}</span>
+                  <strong style="color:#e2e8f0;">${c.display}</strong>
+                </div>
+                <div class="chart-track">
+                  <div class="chart-bar" style="width:${c.pct}%; background:${c.color.startsWith('var') ? c.color : 'var(--blue)'};"></div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Detaylı Veri Tablosu -->
+          <div style="margin-top:14px;">
+            <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">📋 RAPOR VERİ TABLOSU</div>
+            <div class="ai-table-wrap">
+              <table class="ai-table">
+                <thead>
+                  <tr>${(report.columns || []).map(col => `<th>${col}</th>`).join("")}</tr>
+                </thead>
+                <tbody>
+                  ${(report.rows || []).map(r => `
+                    <tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Otomatik Üretilen Zirve SQL Sorgusu -->
+          <details style="margin-top:12px;">
+            <summary style="font-size:11.5px; font-weight:700; color:#34d399; cursor:pointer;">💻 Yapay Zekanın Ürettiği Zirve SQL Sorgusunu Gör (SELECT)</summary>
+            <div class="sql-code-box">${report.sql_query}</div>
+          </details>
+
+          <button class="btn-secondary" style="margin-top:12px; border-color:rgba(139,92,246,0.5); color:#c084fc;" onclick="pinCurrentAiReport()">
+            📌 Bu Raporu Ana Ekrana Sabitle
+          </button>
+        </div>
+      `;
+    }
+
     function renderAll() {
       const { meta, ozet } = STATE;
       document.getElementById("firmaAdi").textContent = meta.firma_adi || "Zirve Finansman Mobil";
-      document.getElementById("donemText").textContent = `${meta.donem_yili || 2026} Dönemi • Zirve Finansman`;
+      document.getElementById("donemText").textContent = `${meta.donem_yili || 2026} • ${ENABLED_REPORTS.length} Tablo Aktif`;
       document.getElementById("sonGuncelleme").textContent = meta.son_guncelleme || "--:--";
 
       const badge = document.getElementById("sourceBadge");
@@ -1274,28 +2153,13 @@
         badge.textContent = "🟢 Canlı Zirve SQL";
         badge.className = "sync-badge badge-live";
       } else {
-        badge.textContent = "🔵 Demo / Simülasyon Modu";
+        badge.textContent = "🔵 Demo / Tablo Seçici Aktif";
         badge.className = "sync-badge badge-demo";
       }
 
-      // 4 Ana KPI
-      document.getElementById("kpiAlacak").textContent = fmtTL(ozet.toplam_alacak);
-      document.getElementById("kpiAlacakSayi").textContent = `${ozet.alacakli_cari_sayisi} Müşteri`;
-      document.getElementById("kpiGecikmisAlacak").textContent = `Geciken: ${fmtTL(ozet.gecikmis_alacak)}`;
-
-      document.getElementById("kpiBorc").textContent = fmtTL(ozet.toplam_borc);
-      document.getElementById("kpiBorcSayi").textContent = `${ozet.borclu_cari_sayisi} Tedarikçi`;
-      document.getElementById("kpiGecikmisBorc").textContent = `Geciken: ${fmtTL(ozet.gecikmis_borc)}`;
-
-      document.getElementById("kpiKredi").textContent = fmtTL(ozet.bu_ay_kredi_odeme);
-      const bekleyenKrediler = STATE.krediler.filter(k => !k.odendi);
-      document.getElementById("kpiYakinKredi").textContent = bekleyenKrediler.length > 0
-        ? `${bekleyenKrediler[0].banka.split(" ")[0]} (${bekleyenKrediler[0].vade_tarihi})`
-        : "Ödeme Yok";
-
-      document.getElementById("kpiStok").textContent = fmtTL(ozet.toplam_stok_degeri);
-      document.getElementById("kpiStokKalem").textContent = `${ozet.toplam_stok_kalemi} Kalem`;
-      document.getElementById("kpiKritikStok").textContent = `${ozet.kritik_stok_sayisi} Kritik`;
+      renderDynamicKpis();
+      renderPinnedAiReports();
+      renderExtraModulesOnHome();
 
       // Net Cari Denge
       const net = ozet.toplam_alacak - ozet.toplam_borc;
@@ -1313,16 +2177,15 @@
       const karsilama = ozet.toplam_borc > 0 ? Math.round((ozet.toplam_alacak / ozet.toplam_borc) * 100) : 100;
       document.getElementById("alacakKarsilamaOrani").textContent = `%${karsilama} Borç Karşılama`;
 
-      // Özet Listeleri
       renderOzetLists();
       renderAlacaklar();
       renderBorclar();
       renderKrediler();
       renderStoklar();
+      renderCatalogList();
     }
 
     function renderOzetLists() {
-      // 1) Yaklaşan Krediler
       const krediEl = document.getElementById("ozetKrediList");
       const bekleyen = STATE.krediler.filter(k => !k.odendi).slice(0, 2);
       krediEl.innerHTML = bekleyen.map(k => `
@@ -1343,7 +2206,6 @@
         </div>
       `).join("");
 
-      // 2) Kritik Stoklar
       const stokEl = document.getElementById("ozetKritikStokList");
       const kritikler = STATE.stoklar.filter(s => s.mevcut_miktar <= s.kritik_seviye);
       stokEl.innerHTML = kritikler.map(s => `
@@ -1364,7 +2226,6 @@
         </div>
       `).join("");
 
-      // 3) En Yüksek Alacaklar
       const alacakEl = document.getElementById("ozetAlacakList");
       alacakEl.innerHTML = STATE.alacaklar.slice(0, 3).map(c => renderCariCard(c, "ALACAK")).join("");
     }
@@ -1572,7 +2433,17 @@
       document.getElementById("cariModal").classList.remove("open");
     }
 
-    function openSettingsModal() {
+    function switchSettingsSubTab(sub) {
+      const isTables = sub === "tables";
+      document.getElementById("settingsPaneTables").style.display = isTables ? "block" : "none";
+      document.getElementById("settingsPaneSql").style.display = isTables ? "none" : "block";
+      document.getElementById("tabBtnTables").classList.toggle("active", isTables);
+      document.getElementById("tabBtnSql").classList.toggle("active", !isTables);
+    }
+
+    function openSettingsModal(defaultTab = "tables") {
+      renderCatalogList();
+      switchSettingsSubTab(defaultTab);
       document.getElementById("settingsModal").classList.add("open");
     }
 
@@ -1614,7 +2485,7 @@
       } catch (e) {
         box.style.background = "var(--amber-bg)";
         box.style.color = "var(--amber)";
-        box.textContent = "ℹ️ SQL testi için arka plan Python servisini (Baslat_Zirve_Mobil.bat) Zirve'nin kurulu olduğu bilgisayarda çalıştırın.";
+        box.textContent = "ℹ️ Canlı SQL testi için arka plan Python servisini (Baslat_Zirve_Mobil.bat) Zirve'nin kurulu olduğu bilgisayarda çalıştırın.";
       }
     }
 
@@ -1626,7 +2497,8 @@
         database: document.getElementById("cfgDatabase").value,
         use_windows_auth: document.getElementById("cfgWinAuth").value === "true",
         username: document.getElementById("cfgUser").value,
-        password: document.getElementById("cfgPass").value
+        password: document.getElementById("cfgPass").value,
+        enabled_reports: ENABLED_REPORTS
       };
 
       STATE.meta.firma_adi = payload.firma_adi;
@@ -1660,14 +2532,57 @@
       }
     }
 
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const APP_VERSION = "2.1.0";
+    const APP_BUILD = 210;
+
+    async function checkRemoteVersion() {
+      try {
+        const res = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const vData = await res.json();
+        const savedBuild = Number(localStorage.getItem("zirve_installed_build") || APP_BUILD);
+        if (vData.build && (vData.build > APP_BUILD || vData.build > savedBuild)) {
+          const banner = document.getElementById("updateBanner");
+          const bannerText = document.getElementById("updateBannerText");
+          if (banner && bannerText) {
+            bannerText.textContent = `🚀 Yeni Sürüm Mevcut: v${vData.version} (${vData.title || ''})`;
+            banner.style.display = "flex";
+          }
+        }
+        localStorage.setItem("zirve_installed_build", String(Math.max(APP_BUILD, vData.build || APP_BUILD)));
+      } catch (e) {}
     }
 
-    // İlk Yükleme
+    async function forceAppUpdate() {
+      const lbl = document.getElementById("updateStatusLabel");
+      if (lbl) lbl.textContent = "⏳ Önbellek temizleniyor ve yeni sürüm indiriliyor...";
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            await reg.update().catch(() => {});
+            await reg.unregister().catch(() => {});
+          }
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          for (const k of keys) {
+            await caches.delete(k);
+          }
+        }
+      } catch (e) {}
+      const cleanUrl = window.location.origin + window.location.pathname + "?v=" + Date.now();
+      window.location.replace(cleanUrl);
+    }
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js?v=" + APP_VERSION).catch(() => {});
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
       refreshData();
+      checkRemoteVersion();
     });
   </script>
 </body>

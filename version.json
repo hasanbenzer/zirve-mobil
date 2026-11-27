@@ -1,0 +1,11 @@
+{
+  "version": "2.1.0",
+  "build": 210,
+  "releaseDate": "2026-11-27",
+  "title": "Zirve Finansman Mobil v2.1.0 — 12 Tablo Seçici, Yapay Zeka Rapor Tasarlayıcı ve Tek Tuşla Mobil Güncelleme",
+  "notes": [
+    "🤖 Yapay Zeka Rapor Tasarlayıcı (AI Rapor): Doğal Türkçe komutla veya Tablo/Filtre sihirbazıyla istediğiniz her raporu, grafiği ve Zirve SQL sorgusunu otomatik üretir.",
+    "📋 12 Zirve Finansman Tablo Seçici: CARI, CARIHAR, BANKAKREDI, STOK, KASA, BANKA, CEKSENET, FATURA, SIPARIS, IRSALIYE, YEVMIYE/MIZAN ve PERSONEL tablolarını ayarlardan açıp kapatabilme.",
+    "🔄 Tek Dokunuşla Mobil Güncelleme: Telefon önbelleğini (PWA Cache) otomatik temizleyip GitHub'daki en son sürümü anında telefona indiren güncelleme motoru."
+  ]
+}
