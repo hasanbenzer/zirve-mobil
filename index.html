@@ -853,10 +853,24 @@
 
       <!-- SEKME 1: ANA EKRAN (ÖZET) -->
       <section id="view-ozet" class="view-pane active">
+        <!-- PATRON ÖZETİ TEK TUŞ KOKPİT KARTI -->
+        <div onclick="openPatronModal()" style="background:linear-gradient(135deg, rgba(16,185,129,0.22), rgba(37,99,235,0.22)); border:1px solid rgba(16,185,129,0.45); border-radius:15px; padding:12px 14px; margin-bottom:11px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#f8fafc; display:flex; align-items:center; gap:6px;">
+              <span>👔 Patron Özeti (Şirket Sahibi Kokpiti)</span>
+              <span class="pill pill-emerald">7 Ana Rapor</span>
+            </div>
+            <div style="font-size:11px; color:#cbd5e1; margin-top:3px;">
+              Bankadaki Paralarım • Müşteri & Firma Çeklerim • Banka Kredi Riskim • Alacak/Borç & Resmi Mizan
+            </div>
+          </div>
+          <div style="font-size:18px; color:#34d399; font-weight:800;">›</div>
+        </div>
+
         <div class="quick-action-strip">
           <button class="strip-btn" onclick="switchTab('ai')">
-            <span>🤖</span>
-            <span>Rapor Tasarlama Stüdyosu</span>
+            <span>🎛️</span>
+            <span>Çok Kriterli Rapor Tasarla</span>
           </button>
           <button class="strip-btn secondary" onclick="openSettingsModal('tables')">
             <span>📋</span>
@@ -1050,19 +1064,57 @@
             </div>
           </div>
 
-          <!-- Satır 3: Baz Tarih, Min Tutar ve Metin/Banka Arama -->
-          <div class="studio-grid-3">
-            <div>
-              <label class="form-label">5. Baz Tarih (İtibarıyla)</label>
-              <input type="date" class="form-input" id="wizDate" value="2026-11-27" onchange="executeWizardReport()" />
+          <!-- Satır 3: Tarih Aralığı (Başlangıç & Bitiş/Baz Tarih) + Hızlı Tarih Çipleri -->
+          <div style="background:rgba(11,17,32,0.6); border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+              <label class="form-label" style="margin:0; color:#93c5fd;">5. Tarih & Vade Kriteri (Tarih ইtibarıyla veya Tarih Aralığı):</label>
+              <div style="display:flex; gap:4px;">
+                <button class="pill pill-blue" style="border:none; cursor:pointer;" onclick="setQuickDateRange('ALL')">Tüm Tarihler</button>
+                <button class="pill pill-emerald" style="border:none; cursor:pointer;" onclick="setQuickDateRange('AS_OF_TODAY')">Bugün İtibarıyla</button>
+                <button class="pill pill-amber" style="border:none; cursor:pointer;" onclick="setQuickDateRange('DEC_2026')">Aralık 2026</button>
+              </div>
             </div>
+            <div class="studio-grid-2" style="margin-bottom:0;">
+              <div>
+                <label class="form-label">Başlangıç / Baz Tarihi</label>
+                <input type="date" class="form-input" id="wizDate" value="2026-11-27" onchange="executeWizardReport()" />
+              </div>
+              <div>
+                <label class="form-label">Bitiş Vade Tarihi (Opsiyonel)</label>
+                <input type="date" class="form-input" id="wizDateEnd" value="2026-12-31" onchange="executeWizardReport()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Satır 3.5: Tutar Aralığı (Min - Max TL) ve Arama -->
+          <div class="studio-grid-3">
             <div>
               <label class="form-label">6. Min. Tutar (TL)</label>
               <input type="number" class="form-input" id="wizMinAmount" value="0" step="25000" placeholder="0" oninput="executeWizardReport()" />
             </div>
             <div>
-              <label class="form-label">7. Banka / Cari Filtre</label>
-              <input type="text" class="form-input" id="wizKeyword" placeholder="Örn: Garanti, Akbank..." oninput="executeWizardReport()" />
+              <label class="form-label">7. Max. Tutar (TL)</label>
+              <input type="number" class="form-input" id="wizMaxAmount" value="" step="50000" placeholder="Sınırsız" oninput="executeWizardReport()" />
+            </div>
+            <div>
+              <label class="form-label">8. Cari / Şehir / Kod Ara</label>
+              <input type="text" class="form-input" id="wizKeyword" placeholder="Örn: Ankara, Delta..." oninput="executeWizardReport()" />
+            </div>
+          </div>
+
+          <!-- Satır 3.8: Çoklu Banka & Kurum Seçici (Multi-Criteria Bank Chips) -->
+          <div style="margin-bottom:8px;">
+            <label class="form-label" style="color:#6ee7b7;">9. Banka / Kasa Kriteri (Birden Fazla Banka Seçebilirsiniz):</label>
+            <div class="filter-chips" id="multiBankChips" style="margin-bottom:2px;">
+              <button class="chip active" data-bank="ALL" onclick="toggleBankCriterion('ALL', this)">Tüm Bankalar & Kasalar</button>
+              <button class="chip" data-bank="Garanti BBVA" onclick="toggleBankCriterion('Garanti BBVA', this)">🏦 Garanti BBVA</button>
+              <button class="chip" data-bank="Türkiye İş Bankası" onclick="toggleBankCriterion('Türkiye İş Bankası', this)">🏦 İş Bankası</button>
+              <button class="chip" data-bank="Akbank" onclick="toggleBankCriterion('Akbank', this)">🏦 Akbank</button>
+              <button class="chip" data-bank="Ziraat Bankası" onclick="toggleBankCriterion('Ziraat Bankası', this)">🏦 Ziraat Bankası</button>
+              <button class="chip" data-bank="Yapı Kredi" onclick="toggleBankCriterion('Yapı Kredi', this)">🏦 Yapı Kredi</button>
+              <button class="chip" data-bank="Vakıfbank" onclick="toggleBankCriterion('Vakıfbank', this)">🏦 Vakıfbank</button>
+              <button class="chip" data-bank="QNB" onclick="toggleBankCriterion('QNB', this)">🏦 QNB Finansbank</button>
+              <button class="chip" data-bank="Kasa" onclick="toggleBankCriterion('Kasa', this)">💵 Nakit Kasa</button>
             </div>
           </div>
 
@@ -1077,9 +1129,15 @@
 
           <!-- Satır 5: SERBEST KOŞUL / FİLTRE KURALI OLUŞTURUCU (+ Koşul Ekle) -->
           <div style="margin-top:10px; padding-top:9px; border-top:1px solid var(--border);">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <label class="form-label" style="margin:0; color:#6ee7b7;">9. Serbest SQL Koşul / Filtre Kuralları (Dilediğiniz Değer İçin Kural Yazın):</label>
-              <button class="section-link" style="font-size:10.5px; color:#34d399;" onclick="addCustomRule()">➕ Yeni Koşul Ekle</button>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:6px;">
+              <label class="form-label" style="margin:0; color:#6ee7b7;">11. Çok Kriterli Serbest SQL Kuralları:</label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <select id="ruleJoinMode" class="form-select" style="width:auto; padding:3px 7px; font-size:10.5px;" onchange="executeWizardReport()">
+                  <option value="AND">VE (Tüm Kurallara Uysun)</option>
+                  <option value="OR">VEYA (Herhangi Birine Uysun)</option>
+                </select>
+                <button class="section-link" style="font-size:10.5px; color:#34d399; white-space:nowrap;" onclick="addCustomRule()">➕ Kural Ekle</button>
+              </div>
             </div>
             <div id="customRulesContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
@@ -1169,6 +1227,20 @@
         <button class="close-btn" onclick="closeCariModal()">✕</button>
       </div>
       <div id="modalCariBody"></div>
+    </div>
+  </div>
+
+  <!-- 👔 PATRON ÖZETİ (ŞİRKET SAHİBİ KOKPİTİ - 7 ANA KALEM TEK EKRAN) MODALI -->
+  <div class="modal-backdrop" id="patronModal" onclick="if(event.target===this) closePatronModal()">
+    <div class="modal-sheet" style="max-height:92vh;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">👔 Patron Özeti — Şirket Tam Finansal Kokpit</div>
+          <div style="font-size:11px; color:#34d399; margin-top:2px;" id="patronModalSubtitle">Tüm Varlıklar vs Borçlar, Bankalar, Çekler, Krediler ve Mizan</div>
+        </div>
+        <button class="close-btn" onclick="closePatronModal()">✕</button>
+      </div>
+      <div id="patronModalBody"></div>
     </div>
   </div>
 
@@ -1271,8 +1343,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "3.1.0";
-    const APP_BUILD = 310;
+    const APP_VERSION = "3.5.0";
+    const APP_BUILD = 350;
 
     // 1. ZİRVE ÇOKLU FİRMA LİSTESİ
     const ZIRVE_COMPANIES = [
@@ -1770,6 +1842,202 @@
     let TABLE_COL_SORT = { colIndex: -1, asc: false };
     let CUSTOM_RULES = [];
     let CUSTOM_FORMULA = null;
+    let SELECTED_BANKS = ["ALL"];
+
+    function toggleBankCriterion(bankName, btnEl) {
+      if (bankName === "ALL") {
+        SELECTED_BANKS = ["ALL"];
+      } else {
+        SELECTED_BANKS = SELECTED_BANKS.filter(x => x !== "ALL");
+        if (SELECTED_BANKS.includes(bankName)) {
+          SELECTED_BANKS = SELECTED_BANKS.filter(x => x !== bankName);
+          if (!SELECTED_BANKS.length) SELECTED_BANKS = ["ALL"];
+        } else {
+          SELECTED_BANKS.push(bankName);
+        }
+      }
+      document.querySelectorAll("#multiBankChips .chip").forEach(ch => {
+        const b = ch.getAttribute("data-bank");
+        ch.classList.toggle("active", SELECTED_BANKS.includes(b));
+      });
+      executeWizardReport();
+    }
+
+    function setQuickDateRange(mode) {
+      const dStart = document.getElementById("wizDate");
+      const dEnd = document.getElementById("wizDateEnd");
+      if (mode === "ALL") {
+        dStart.value = "2026-01-01";
+        dEnd.value = "2027-12-31";
+      } else if (mode === "AS_OF_TODAY") {
+        dStart.value = "2026-11-27";
+        dEnd.value = "2027-12-31";
+      } else if (mode === "DEC_2026") {
+        dStart.value = "2026-12-01";
+        dEnd.value = "2026-12-31";
+      }
+      executeWizardReport();
+    }
+
+    function openPatronModal() {
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[1];
+      document.getElementById("patronModalSubtitle").textContent = `${comp.unvan} (${ACTIVE_YEAR} Dönemi)`;
+
+      const toplamNakit = STATE.kasa_banka.reduce((a, b) => a + b.bakiye, 0);
+      const tahsildeCek = STATE.cek_senet.filter(c => c.durum_kod === "TAHSILDE").reduce((a, b) => a + b.tutar, 0);
+      const kasadaCek = STATE.cek_senet.filter(c => c.durum_kod === "PORTFOYDE").reduce((a, b) => a + b.tutar, 0);
+      const cirodaCek = STATE.cek_senet.filter(c => c.durum_kod === "CIRODA").reduce((a, b) => a + b.tutar, 0);
+      const firmaCekimiz = STATE.cek_senet.filter(c => c.durum_kod === "VERILEN").reduce((a, b) => a + b.tutar, 0);
+
+      const toplamAlacak = STATE.ozet.toplam_alacak;
+      const toplamBorc = STATE.ozet.toplam_borc;
+      const toplamStok = STATE.ozet.toplam_stok_degeri;
+
+      // Banka bazlı kredi riski gruplama
+      const krediByBank = {};
+      let toplamKrediRiski = 0;
+      let buAyKrediTaksit = 0;
+      STATE.krediler.filter(k => !k.odendi).forEach(k => {
+        if (!krediByBank[k.banka]) krediByBank[k.banka] = { taksit: 0, risk: 0, count: 0 };
+        krediByBank[k.banka].taksit += k.toplam_taksit;
+        krediByBank[k.banka].risk += k.kalan_toplam_risk;
+        krediByBank[k.banka].count += 1;
+        toplamKrediRiski += k.kalan_toplam_risk;
+        buAyKrediTaksit += k.toplam_taksit;
+      });
+
+      const kdv391 = STATE.kdv_mizan.find(x => x.hesap_kod === "391")?.tutar || 268900;
+      const kdv191 = STATE.kdv_mizan.find(x => x.hesap_kod === "191")?.tutar || 184500;
+      const odenecekKdv = Math.max(0, kdv391 - kdv191);
+
+      const toplamVarliklar = toplamNakit + tahsildeCek + kasadaCek + toplamAlacak + toplamStok;
+      const toplamYukumluluk = toplamBorc + firmaCekimiz + toplamKrediRiski + odenecekKdv;
+      const netSirketDegeri = toplamVarliklar - toplamYukumluluk;
+
+      document.getElementById("patronModalBody").innerHTML = `
+        <!-- 1. NET VARLIK BİLANÇOSU -->
+        <div style="background:linear-gradient(135deg, #064e3b, #0f172a); border:1px solid #10b981; border-radius:14px; padding:13px; margin-bottom:12px;">
+          <div style="font-size:10.5px; color:#a7f3d0; font-weight:700;">🏆 ŞİRKETİN BUGÜNKÜ NET VARLIK POZİSYONU (VARLIKLAR - TÜM BORÇ & KREDİLER)</div>
+          <div style="font-size:23px; font-weight:900; color:#34d399; margin:4px 0;">${(netSirketDegeri >= 0 ? "+" : "") + fmtTL(netSirketDegeri)}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(16,185,129,0.3); font-size:11px;">
+            <div>Toplam Aktif Varlıklar:<br><strong style="color:#6ee7b7; font-size:13px;">${fmtTL(toplamVarliklar)}</strong></div>
+            <div>Toplam Borç + Kredi + Çek:<br><strong style="color:#fda4af; font-size:13px;">${fmtTL(toplamYukumluluk)}</strong></div>
+          </div>
+        </div>
+
+        <!-- 2. HANGİ BANKADA VE KASADA NE KADAR PARAM VAR? -->
+        <div class="section-header" style="margin-top:8px;">
+          <div class="section-title">💵 1. Hangi Bankada Ne Kadar Param Var? (${fmtTL(toplamNakit)})</div>
+          <button class="section-link" onclick="closePatronModal(); openModuleInAi('kasa_banka')">Raporda Aç →</button>
+        </div>
+        <div class="list-group" style="margin-bottom:12px;">
+          ${STATE.kasa_banka.map(kb => `
+            <div class="list-item" style="padding:9px 12px;">
+              <div class="item-row">
+                <div>
+                  <div class="item-title" style="font-size:12px;">${kb.ad}</div>
+                  <div class="item-meta"><span>Kod: ${kb.kod}</span><span>• ${kb.doviz}</span></div>
+                </div>
+                <div class="amount-val" style="color:var(--emerald); font-size:13px;">${kb.bakiye_fmt}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- 3. MÜŞTERİ ÇEKLERİM vs FİRMA ÇEKLERİM -->
+        <div class="section-header">
+          <div class="section-title">📑 2. Müşteri Çeklerim & Firma Çeklerim</div>
+          <button class="section-link" onclick="closePatronModal(); openModuleInAi('cek_senet')">Detay Tasarla →</button>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('ai'); loadPreset('cek_senet', 'TAHSILDE', 'islem_bankasi', '2026-11-27', '', 0, 'TUTAR_DESC', 'Bankada tahsilde olan müşteri çeklerim')">
+            <div class="kpi-label">🏦 BANKADA TAHSİLDE</div>
+            <div class="kpi-value" style="color:var(--emerald); font-size:16px; margin-top:4px;">${fmtTL(tahsildeCek)}</div>
+            <div class="kpi-sub"><span>Müşteri Çeki</span><span class="pill pill-emerald">Tahsilde</span></div>
+          </div>
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('ai'); loadPreset('cek_senet', 'PORTFOYDE', 'NONE', '2026-11-27', '', 0, 'VADE_ASC', 'Portföyde kasada bekleyen müşteri çeklerim')">
+            <div class="kpi-label">💼 KASADA (PORTFÖYDE)</div>
+            <div class="kpi-value" style="color:#60a5fa; font-size:16px; margin-top:4px;">${fmtTL(kasadaCek)}</div>
+            <div class="kpi-sub"><span>Müşteri Çeki</span><span class="pill pill-blue">Kasada</span></div>
+          </div>
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('ai'); loadPreset('cek_senet', 'VERILEN', 'NONE', '2026-11-27', '', 0, 'VADE_ASC', 'Kendi verdiğimiz ödenecek firma çeklerimiz')">
+            <div class="kpi-label">📤 FİRMA ÇEKLERİMİZ</div>
+            <div class="kpi-value" style="color:var(--rose); font-size:16px; margin-top:4px;">${fmtTL(firmaCekimiz)}</div>
+            <div class="kpi-sub"><span>Kendi Çekimiz</span><span class="pill pill-rose">Ödenecek</span></div>
+          </div>
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('ai'); loadPreset('cek_senet', 'CIRODA', 'NONE', '2026-11-27', '', 0, 'VADE_ASC', 'Tedarikçiye ciro edilen müşteri çekleri')">
+            <div class="kpi-label">🔄 CİRO EDİLENLER</div>
+            <div class="kpi-value" style="color:var(--amber); font-size:16px; margin-top:4px;">${fmtTL(cirodaCek)}</div>
+            <div class="kpi-sub"><span>Tedarikçide</span><span class="pill pill-amber">Ciroda</span></div>
+          </div>
+        </div>
+
+        <!-- 4. BANKA BAZLI KREDİ BORÇLARIM -->
+        <div class="section-header">
+          <div class="section-title">🏦 3. Banka Bazlı Kredi Borçlarım (Risk: ${fmtTL(toplamKrediRiski)})</div>
+          <button class="section-link" onclick="closePatronModal(); switchTab('ai'); loadPreset('krediler', 'BEKLEYEN', 'banka', '', '', 0, 'TUTAR_DESC', 'Banka bazlı kredi borçlarım')">Pivot Aç →</button>
+        </div>
+        <div class="list-group" style="margin-bottom:12px;">
+          ${Object.entries(krediByBank).map(([bName, info]) => `
+            <div class="list-item" style="padding:9px 12px;">
+              <div class="item-row">
+                <div>
+                  <div class="item-title" style="font-size:12.5px;">🏦 ${bName}</div>
+                  <div class="item-meta"><span>Bu Ay Taksit: <strong style="color:var(--amber);">${fmtTL(info.taksit)}</strong></span><span>• ${info.count} Kredi</span></div>
+                </div>
+                <div class="item-amount">
+                  <div class="amount-val" style="color:var(--rose); font-size:13px;">${fmtTL(info.risk)}</div>
+                  <div style="font-size:9.5px; color:var(--text-muted);">Kalan Kredi Riski</div>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- 5. TÜM ALACAKLARIM & TÜM BORÇLARIM -->
+        <div class="section-header">
+          <div class="section-title">⚖️ 4. Tüm Alacaklarım (120) vs Tüm Borçlarım (320)</div>
+          <button class="section-link" onclick="closePatronModal(); switchTab('ai'); loadPreset('capraz_cari_risk', 'ALL', 'NONE', '', '', 0, 'TUTAR_DESC', 'Çapraz Müşteri Risk Raporu')">Çapraz Risk →</button>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('alacaklar')">
+            <div class="kpi-label">↙️ TÜM ALACAKLARIM (120)</div>
+            <div class="kpi-value" style="color:var(--emerald); font-size:16.5px; margin-top:4px;">${fmtTL(toplamAlacak)}</div>
+            <div class="kpi-sub"><span>${STATE.alacaklar.length} Müşteri</span><span class="pill pill-rose">Geciken: ${fmtTL(STATE.ozet.gecikmis_alacak)}</span></div>
+          </div>
+          <div class="kpi-card" onclick="closePatronModal(); switchTab('borclar')">
+            <div class="kpi-label">↗️ TÜM BORÇLARIM (320)</div>
+            <div class="kpi-value" style="color:var(--rose); font-size:16.5px; margin-top:4px;">${fmtTL(toplamBorc)}</div>
+            <div class="kpi-sub"><span>${STATE.borclar.length} Tedarikçi</span><span class="pill pill-amber">Geciken: ${fmtTL(STATE.ozet.gecikmis_borc)}</span></div>
+          </div>
+        </div>
+
+        <!-- 6. RESMİ MİZAN BİLGİLERİ & KDV DURUMU -->
+        <div class="section-header">
+          <div class="section-title">📊 5. Resmi Mizan Bilgileri & KDV Özeti</div>
+          <button class="section-link" onclick="closePatronModal(); openModuleInAi('kdv_mizan')">Mizan Raporu →</button>
+        </div>
+        <div class="list-group">
+          ${STATE.kdv_mizan.map(m => `
+            <div class="list-item" style="padding:8px 12px;">
+              <div class="item-row">
+                <div>
+                  <div class="item-title" style="font-size:12px;">${m.hesap_kod} — ${m.hesap_adi}</div>
+                  <div class="item-meta"><span>${m.tip}</span></div>
+                </div>
+                <div class="amount-val" style="font-size:12.5px; color:${m.tip.includes('Borç') ? '#60a5fa' : 'var(--amber)'};">${m.tutar_fmt}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("patronModal").classList.add("open");
+    }
+
+    function closePatronModal() {
+      document.getElementById("patronModal").classList.remove("open");
+    }
 
     // Tablodaki Tüm Alanları (Filtre ve Formül İçin) Döndürür
     function getAvailableFieldsForTable(tblId) {
@@ -2312,14 +2580,32 @@
         else if (tblId === "siparisler") rows = rows.filter(r => r.durum_kod === statusVal);
       }
 
-      // 2) Tarih İtibarıyla Filtresi (Çek/Senet için Baz Tarih İtibarıyla Tahsilde/Portföyde Olanlar)
+      // 2) Tarih İtibarıyla & Bitiş Tarihi Aralığı Filtresi
+      const dateEndVal = document.getElementById("wizDateEnd")?.value || "2027-12-31";
       if (dateVal && tblId === "cek_senet") {
-        rows = rows.filter(r => (!r.islem_tarihi_iso || r.islem_tarihi_iso <= dateVal) && (!r.vade_iso || r.vade_iso >= dateVal));
+        rows = rows.filter(r => (!r.islem_tarihi_iso || r.islem_tarihi_iso <= dateVal) && (!r.vade_iso || (r.vade_iso >= dateVal && r.vade_iso <= dateEndVal)));
+      } else if (dateVal && dateEndVal && (tblId === "krediler" || tblId === "siparisler")) {
+        rows = rows.filter(r => {
+          const d = getRowDate(r);
+          return d >= dateVal && d <= dateEndVal;
+        });
       }
 
-      // 3) Minimum Tutar Filtresi
+      // 3) Minimum & Maksimum Tutar Aralığı Filtresi
+      const maxAmount = Number(document.getElementById("wizMaxAmount")?.value || 0);
       if (minAmount > 0) {
         rows = rows.filter(r => getRowAmount(r) >= minAmount);
+      }
+      if (maxAmount > 0) {
+        rows = rows.filter(r => getRowAmount(r) <= maxAmount);
+      }
+
+      // 3.5) Çoklu Banka / Kasa Seçici Kriteri (SELECTED_BANKS)
+      if (!SELECTED_BANKS.includes("ALL")) {
+        rows = rows.filter(r => {
+          const rowStr = JSON.stringify(r).toLowerCase();
+          return SELECTED_BANKS.some(b => rowStr.includes(b.toLowerCase()));
+        });
       }
 
       // 4) Banka / Cari / Metin Arama Filtresi
@@ -2327,24 +2613,28 @@
         rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(keyword));
       }
 
-      // 4.5) Kullanıcının Eklediği Serbest SQL Koşul Kuralları (CUSTOM_RULES)
-      CUSTOM_RULES.forEach(rule => {
-        const rv = String(rule.val ?? "").trim();
-        if (!rv) return;
+      // 4.5) Kullanıcının Eklediği Serbest SQL Koşul Kuralları (VE / VEYA Bağlaçlı)
+      const joinMode = document.getElementById("ruleJoinMode")?.value || "AND";
+      const activeRules = CUSTOM_RULES.filter(rule => String(rule.val ?? "").trim() !== "");
+      if (activeRules.length > 0) {
         rows = rows.filter(r => {
-          const cellVal = r[rule.field];
-          const numCell = Number(String(cellVal ?? "").replace(/[^\d.-]/g, ""));
-          const numTarget = Number(rv.replace(/[^\d.-]/g, ""));
-          if (rule.op === "GTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell >= numTarget;
-          if (rule.op === "LTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell <= numTarget;
-          if (rule.op === "EQ") {
-            if (!isNaN(numCell) && !isNaN(numTarget) && rv !== "") return numCell === numTarget;
-            return String(cellVal ?? "").toLowerCase() === rv.toLowerCase();
-          }
-          if (rule.op === "NEQ") return String(cellVal ?? "").toLowerCase() !== rv.toLowerCase();
-          return String(cellVal ?? "").toLowerCase().includes(rv.toLowerCase());
+          const evalRule = (rule) => {
+            const rv = String(rule.val ?? "").trim();
+            const cellVal = r[rule.field];
+            const numCell = Number(String(cellVal ?? "").replace(/[^\d.-]/g, ""));
+            const numTarget = Number(rv.replace(/[^\d.-]/g, ""));
+            if (rule.op === "GTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell >= numTarget;
+            if (rule.op === "LTE" && !isNaN(numCell) && !isNaN(numTarget)) return numCell <= numTarget;
+            if (rule.op === "EQ") {
+              if (!isNaN(numCell) && !isNaN(numTarget) && rv !== "") return numCell === numTarget;
+              return String(cellVal ?? "").toLowerCase() === rv.toLowerCase();
+            }
+            if (rule.op === "NEQ") return String(cellVal ?? "").toLowerCase() !== rv.toLowerCase();
+            return String(cellVal ?? "").toLowerCase().includes(rv.toLowerCase());
+          };
+          return joinMode === "OR" ? activeRules.some(evalRule) : activeRules.every(evalRule);
         });
-      });
+      }
 
       // 4.8) Kullanıcının Tanımladığı Özel Hesaplama / Formül Sütunu (CUSTOM_FORMULA)
       if (CUSTOM_FORMULA) {

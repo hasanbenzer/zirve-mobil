@@ -1,11 +1,10 @@
 {
-  "version": "3.1.0",
-  "build": 310,
+  "version": "3.5.0",
+  "build": 350,
   "releaseDate": "2026-11-27",
-  "title": "Zirve Finansman Mobil v3.1.0 — Serbest SQL Alan, Sınırsız Koşul (Filtre) ve Özel Formül Rapor Tasarımcısı",
+  "title": "Zirve Finansman Mobil v3.5.0 — Patron Özeti (Tüm Varlıklar vs Borçlar, Bankalar, Çekler, Krediler, Mizan) & Çok Kriterli SQL Rapor Tasarım Stüdyosu",
   "notes": [
-    "🧩 Serbest SQL Değer & Sütun Seçici: Zirve SQL'deki tüm alanlardan (veya Cari + Çek + Sipariş + Fatura birleşik çapraz veri kümesinden) istediğiniz değerleri seçip yan yana kendi tablonuzu oluşturabilme.",
-    "➕ Sınırsız Özel Filtre Kuralı Ekleme (+ Koşul Ekle): SQL'deki herhangi bir alanı seçip (=, İçerir, >=, <=, !=) operatörleriyle istediğiniz kadar alt alta özel koşul ekleyebilme.",
-    "🧮 Özel Hesaplama & Formül Sütunu (+ Formül Sütunu Ekle): SQL'deki iki değeri birbiriyle (+, -, *, /, %) işleme sokarak kendi özel hesaplama sütununuzu (Örn: Toplam Risk = Cari Bakiye + Çek Riski veya Net Kâr = Satış - Maliyet) oluşturabilme."
+    "👔 Patron Özeti (Şirket Sahibi Kokpiti): Tek ekranda Banka Bazlı Mevduatlar, Müşteri Çekleri (Tahsilde/Kasada/Ciroda), Firma Çeklerimiz, Tüm Alacaklar, Tüm Borçlar, Banka Bazlı Kredi Riskleri, Resmi Mizan ve Şirketin Net Varlık Değerini gösterir.",
+    "🎛️ Çok Kriterli SQL Rapor Tasarım Modülü: Başlangıç-Bitiş Tarih Aralığı, Min-Max Tutar Aralığı, Çoklu Banka Seçici, Çoklu Durum/Grup/Şehir Seçici, VE/VEYA Bağlaçlı Sınırsız SQL Kuralı, Pivot Gruplama ve Özel Formül Sütunu ile SQL'deki tüm verilerden sınırsız rapor tasarımı."
   ]
 }
