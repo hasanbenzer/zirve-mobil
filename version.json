@@ -1,10 +1,11 @@
 {
-  "version": "6.0.0",
-  "build": 600,
-  "releaseDate": "2026-11-27",
-  "title": "Zirve Mobil Rapor v6.0.0 — 1. Zirve Programının Verdiği Tüm Orijinal Raporlar (30 Rapor) + 2. SQL Dosyasından Veri Türü Seçip Kendi Rapor Formatını Tasarlama",
-  "notes": [
-    "📚 1. Öncelik: Zirve Programının Verdiği Tüm Raporlar (9 Modül, 30 Orijinal Zirve Raporu): Her rapor Zirve Finansman'daki kendi gerçek sütun formatıyla (Yaşlandırma, Cari Ekstre Yürüyen Bakiye, Tahsildeki Çekler, Kredi Taksit Planı, Envanter, Satış Kârlılık, Mizan, Bilanço, Gelir Tablosu, KDV Tahakkuk, Muavin, Bordro) açılır.",
-    "🧩 2. Aşama: SQL Dosyasından Veri Türü Seçip Kendi Rapor Formatını Tasarlama: SQL tablosunu ve içindeki veri türlerini ([Kod], [Metin], [Tarih], [Para ₺], [Miktar]) seçerek kendi sütun diziliminizi, özel formül sütununuzu, filtrelerinizi ve gruplama formatınızı oluşturup kaydetme."
+  "version": "7.0.0",
+  "build": 700,
+  "release_date": "2026-11-28",
+  "title": "Zirve Mobil Rapor v7.0 — 1. Zirve'deki Tüm Raporlar (12 Modül / 90 Rapor) + 2. Beğendiğim & Kullanacağım Raporlar + 3. Rapor Değiştir & SQL Format Tasarla",
+  "changelog": [
+    "1. Zirve'deki Tüm Raporlar: 12 ana Zirve modülündeki 90 orijinal raporun tamamı kendi gerçek sütun formatlarıyla eklendi (Cari 14, Stok 10, Fatura/KDV 12, Sipariş/İrsaliye 6, Çek/Senet 10, Banka 7, Kredi 5, Kasa 5, Genel Muhasebe/Mizan 8, Mali Tablolar/Bilanço 6, Personel/Bordro 4, Demirbaş/Üretim/Yönetim 3).",
+    "2. Beğendiğim & Kullanacağım Raporlar: Beğendiğiniz hazır Zirve raporlarını ve üzerinde değişiklik yaptığınız veya sıfırdan tasarladığınız raporları ayrı bir ana başlıkta toplama, tek dokunuşla açma, sıralama ve yönetme ekranı eklendi.",
+    "3. Rapor Değiştir & Kendi Raporunu Tasarla: 90 Zirve raporundan herhangi birini baz alıp sütunlarını/hesaplamalarını değiştirme veya SQL dosyasından veri türü ([Kod], [Metin], [Tarih], [Para], [Miktar], [Oran]) seçerek sıfırdan rapor tasarlama."
   ]
 }
