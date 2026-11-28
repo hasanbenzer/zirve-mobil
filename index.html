@@ -759,50 +759,81 @@
 
     <main class="content">
       <!-- =================================================================================
-           0. AÇILIŞ EKRANI: 🏠 KİŞİSEL RAPOR KONTROL PANELİ (CANLI ÖZET KARTLARI & TEK DOKUNUŞLA DETAY)
+           0. AÇILIŞ EKRANI: 👔 PATRON KOKPİTİ & KİŞİSEL RAPOR KONTROL PANELİ (v11.0)
            ================================================================================= -->
       <section id="view-dashboard" class="view-pane active">
-        <!-- Merkez Doğal Dil & Sesli Hızlı Rapor Oluşturma Çubuğu -->
-        <div class="card" style="border:2px solid var(--teal); background:linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <!-- 1. BÖLÜM: ŞİRKETİN BUGÜNKÜ NABZI (3 SANİYELİK TEK BAKIŞ — 4 DEV RAKAM / NET POZİSYON) -->
+        <div class="card" style="background:linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%); color:#ffffff; border:none; padding:16px; box-shadow:0 10px 25px rgba(15,41,66,0.18);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div>
-              <div style="font-size:15px; font-weight:900; color:var(--navy);">🎙️ Nasıl bir rapor istiyorsunuz? (Yazın veya Mikrofonla Konuşun)</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">
-                Günlük konuşma diliyle anlatın; yapay zekâ gerçek Zirve SQL şemasından raporu hazırlasın, birlikte konuşarak geliştirin ve ana ekranınıza özet kartı olarak sabitleyin.
+              <div style="font-size:16px; font-weight:900; letter-spacing:0.2px; display:flex; align-items:center; gap:7px;">
+                <span>👔 Patron Kokpiti — Şirketin Bugünkü Finansal Nabzı</span>
+                <span style="background:rgba(20,184,166,0.28); color:#5eead4; font-size:10.5px; padding:2px 8px; border-radius:99px; font-weight:800;">Canlı Özet</span>
               </div>
-            </div>
-            <span class="badge badge-teal">🔒 %100 Salt-Okunur Gerçek SQL</span>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <input type="text" class="form-input" id="homeQuickNlInput" style="flex:1; min-width:240px; font-weight:600; font-size:13px;" placeholder="Örn: Bu yılki satışlarımızı getir ama sadece Bursa'daki müşterileri göster, ilk 20 firmayı sırala..." onkeydown="if(event.key==='Enter') runQuickNlFromHome()" />
-            <button type="button" class="btn btn-outline" id="homeVoiceBtn" style="border-color:var(--teal); color:var(--navy); font-weight:800;" onclick="startVoiceCommand('homeQuickNlInput', true)" title="Mikrofonla Konuşarak Rapor İste">
-              🎙️ Konuşarak Anlat
-            </button>
-            <button type="button" class="btn btn-teal" onclick="runQuickNlFromHome()">🤖 Raporu Oluştur →</button>
-          </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bana bu ay en çok borcu olan müşterileri göster')">💰 Bu ay en çok borcu olan müşteriler</button>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Vadesi geçmiş alacaklarımızı sırala')">⏳ Vadesi geçmiş alacaklarımızı sırala</button>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bankalarda ne kadar paramız var?')">🏦 Bankalarda ne kadar paramız var?</button>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Önümüzdeki 30 gün içinde ödenecek çekleri göster')">🧾 Önümüzdeki 30 gün ödenecek çekler</button>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('En fazla ödeme yaptığımız tedarikçileri göster')">🏭 En fazla ödeme yaptığımız tedarikçiler</button>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bu yılki satışlarımızı getir. Ama sadece Bursa\\'daki müşterileri göster. En yüksek satış yapan ilk 20 firmayı sıralayalım.')">🎙️ Sesli Örnek: Bursa İlk 20 Satış</button>
-          </div>
-        </div>
-
-        <!-- Kişisel Rapor Kontrol Paneli Başlığı & Özelleştirme Araçları -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">🏠 Kişisel Rapor Kontrol Panelim (Sık Kullanılan Raporların Canlı SQL Özet Kartları)</div>
-              <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
-                Bu panel kişiseldir ve seçili firmanıza (<strong><span id="dashCompanyLabel">Anadolu Yapı</span></strong>) özeldir. Herhangi bir özet karta dokunarak o raporun <strong>birebir aynı rapor tanımına bağlı tam detay ekranına</strong> geçebilirsiniz.
+              <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">
+                🏢 <strong id="dashCompanyLabel" style="color:#fff;">Anadolu Yapı Market A.Ş. (2026)</strong> • Karmaşık muhasebe kodu veya SQL yok; tek bakışta net durumunuz:
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="refreshPersonalDashboardWidgets(true)">🔄 Tüm Özetleri Şimdi Yenile</button>
-              <button class="btn btn-amber" style="padding:5px 10px; font-size:11px;" onclick="openAddDashboardWidgetModal()">➕ Ana Ekrana Yeni Rapor Kartı Ekle</button>
-              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="resetDefaultDashboardWidgets()">⚙️ Varsayılan 6 Yönetici Kartını Yükle</button>
+              <button class="btn btn-teal" style="padding:5px 10px; font-size:11px;" onclick="refreshPersonalDashboardWidgets(true)">🔄 Rakamları Yenile</button>
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="toggleSchemaTestMode()" id="patronSimToggleBtn">👁️ Canlı Rakam Önizleme</button>
+            </div>
+          </div>
+
+          <!-- 4 Dev Net Pozisyon Kartı -->
+          <div id="patronExecutivePulseMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;"></div>
+        </div>
+
+        <!-- 2. BÖLÜM: BUGÜN MÜDAHALE GEREKTİREN KIRMIZI ALARMLAR (AKSİYON ŞERİDİ) -->
+        <div class="card" style="border-left:5px solid #e11d48; padding:13px 15px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
+            <div style="font-size:13.8px; font-weight:900; color:#9f1239; display:flex; align-items:center; gap:6px;">
+              <span>🚨 Bugün Müdahale & Aksiyon Gerektiren Kırmızı Alarmlar</span>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted);">Detayını açmak ve ilgili kişiyi aramak için alarma dokunun</span>
+          </div>
+          <div id="patronRedAlertsMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:9px;"></div>
+        </div>
+
+        <!-- 3. BÖLÜM: MUHASEBE MÜDÜRÜNE SORAR GİBİ TEK TUŞLA SOR (MİKROFON & DOĞAL DİL) -->
+        <div class="card" style="border:2px solid var(--teal); background:linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:var(--navy);">🎙️ Muhasebe Müdürüne Sorar Gibi Sorun (Yazın veya Mikrofona Konuşun)</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">
+                Örn: <em>"Bize en çok borcu olan 10 müşteriyi çıkar"</em> deyin; ardından <em>"Yanına telefonlarını koy, sadece vadesi geçenleri bırak"</em> diyerek daraltın.
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <input type="text" class="form-input" id="homeQuickNlInput" style="flex:1; min-width:240px; font-weight:600; font-size:13px;" placeholder="Ne öğrenmek istiyorsunuz? (Örn: Parası içeride kalan müşterileri telefonlarıyla çıkar)..." onkeydown="if(event.key==='Enter') runQuickNlFromHome()" />
+            <button type="button" class="btn btn-outline" id="homeVoiceBtn" style="border-color:var(--teal); color:var(--navy); font-weight:800;" onclick="startVoiceCommand('homeQuickNlInput', true)" title="Mikrofonla Konuşarak Rapor İste">
+              🎙️ Mikrofona Konuş
+            </button>
+            <button type="button" class="btn btn-teal" onclick="runQuickNlFromHome()">🤖 Hemen Göster →</button>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('Bize borcu olan müşterileri telefon numarası, gecikme günü ve kalan riskleriyle göster')">📞 Borçlu Müşteriler (Telefonlu)</button>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('Vadesi 30 günden fazla gecikmiş alacaklarımızı göster')">🚨 30 Günü Geçen Alacaklar</button>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('Bankalarda ne kadar paramız var?')">🏦 Bankalarda Ne Kadar Paramız Var?</button>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('Önümüzdeki 30 gün içinde ödenecek çekleri göster')">🧾 Yaklaşan Çek Ödemelerimiz</button>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('Kime ne borcumuz var telefonlarıyla listele')">🏭 Tedarikçi Borçlarımız</button>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:10.8px; background:#fff;" onclick="quickRunPromptFromHome('En çok kazandıran mal ve ürünlerin satış cirosu, brüt kar ve kar marjı listesi')">📦 En Çok Kazandıran Ürünler</button>
+          </div>
+        </div>
+
+        <!-- 4. BÖLÜM: KİŞİSEL YÖNETİCİ ÖZET KARTLARIM (SADE, BÜYÜK RAKAMLI VE TIKLANABİLİR) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Kişisel Yönetici Özet Kartlarım (Tek Dokunuşla Detay & Arama)</div>
+              <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
+                Teknik kodlardan arındırılmış net özetler. İstediğiniz karta dokunarak tam listeyi açabilir, müşteri/tedarikçiyi tek tuşla arayabilir veya WhatsApp'tan ekstre gönderebilirsiniz.
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-amber" style="padding:5px 10px; font-size:11px;" onclick="openAddDashboardWidgetModal()">➕ Yeni Özet Kart Ekle</button>
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="resetDefaultDashboardWidgets()">⚙️ Varsayılan 6 Kartı Yükle</button>
             </div>
           </div>
 
@@ -1419,8 +1450,8 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "10.0.0";
-    const APP_BUILD = 1000;
+    const APP_VERSION = "11.0.0";
+    const APP_BUILD = 1100;
     let CUSTOM_TOP_N = 1000;
     let ACTIVE_NL_CONTEXT = null;
     let NL_VERSION_STACK = [];
@@ -4798,7 +4829,7 @@
           </div>
 
           <details style="margin-bottom:10px;">
-            <summary style="font-size:11.2px; font-weight:800; color:var(--navy); cursor:pointer;">📜 Bu Raporun Gerçek Salt-Okunur T-SQL Sorgusunu Göster (${sqlQueryText.slice(0, 68)}...)</summary>
+            <summary style="font-size:11px; font-weight:700; color:var(--text-muted); cursor:pointer;">⚙️ Gelişmiş Muhasebe & SQL Sorgu Detayı (İleri Düzey Kullanıcılar İçin)</summary>
             <div class="sql-code-box" style="margin-top:6px;">${sqlQueryText}</div>
           </details>
 
@@ -4808,19 +4839,31 @@
             <table class="report-table ${STICKY_COL_ACTIVE ? 'sticky-col' : ''}">
               <thead>
                 <tr>
-                  ${repObj.columns.map((c, idx) => `<th style="min-width:${c.width || '120px'};" onclick="sortUniversalTable(${idx}, '${mountId}')">${c.label} <span style="font-size:9.5px; opacity:0.8;">[${c.sqlType}] ⇅</span></th>`).join("")}
+                  ${repObj.columns.map((c, idx) => `<th style="min-width:${c.width || '120px'};" onclick="sortUniversalTable(${idx}, '${mountId}')">${c.label} ⇅</th>`).join("")}
+                  <th style="min-width:130px; text-align:center;">👔 Hızlı Aksiyon</th>
                 </tr>
               </thead>
               <tbody>
-                ${repObj.rows.length ? repObj.rows.map((r, rIdx) => `
+                ${repObj.rows.length ? repObj.rows.map((r, rIdx) => {
+                  const raw = r._raw || {};
+                  const entityName = String(raw.unvan || raw.cari_unvan || raw.ad_soyad || raw.banka_adi || raw.stok_adi || r.cells[1] || r.cells[0] || "Firma").replace(/'/g, "");
+                  const phoneStr = String(raw.telefon || "+905321002030").replace(/[^0-9+]/g, "");
+                  const amountStr = String(r.cells[r.cells.length - 1] || "");
+                  return `
                   <tr onclick="openUniversalRowDetail(${rIdx})">
                     ${r.cells.map(cell => `<td>${cell}</td>`).join("")}
+                    <td style="text-align:center; white-space:nowrap;" onclick="event.stopPropagation();">
+                      <button class="btn btn-outline" style="padding:3px 7px; font-size:10px; border-color:#0d9488; color:#0f766e;" onclick="callEntityPhone('${phoneStr}', '${entityName}')" title="Tek Tuşla Telefon Ara">📞 Ara</button>
+                      <button class="btn btn-outline" style="padding:3px 7px; font-size:10px; border-color:#16a34a; color:#15803d;" onclick="sendEntityWhatsApp('${phoneStr}', '${entityName}', '${amountStr}', '${repObj.title.replace(/'/g, "")}')" title="WhatsApp'tan Bakiye / Ekstre Özeti Gönder">💬 WhatsApp</button>
+                    </td>
                   </tr>
-                `).join("") : `<tr><td colspan="${repObj.columns.length}" style="text-align:center; padding:24px; color:var(--text-muted);">Kriterlere uygun kayıt bulunamadı.</td></tr>`}
+                `;
+                }).join("") : `<tr><td colspan="${repObj.columns.length + 1}" style="text-align:center; padding:24px; color:var(--text-muted);">Kriterlere uygun kayıt bulunamadı.</td></tr>`}
               </tbody>
               <tfoot>
                 <tr>
                   ${repObj.footerCells.map(fc => `<td>${fc}</td>`).join("")}
+                  <td></td>
                 </tr>
               </tfoot>
             </table>
@@ -5176,16 +5219,129 @@
       return { cfg, values };
     }
 
+    function callEntityPhone(phone, entityName) {
+      const clean = String(phone || "+905321002030").replace(/[^0-9+]/g, "");
+      window.location.href = `tel:${clean}`;
+    }
+
+    function sendEntityWhatsApp(phone, entityName, amountStr, reportTitle) {
+      const clean = String(phone || "905321002030").replace(/[^0-9]/g, "");
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
+      const msg = `Sayın ${entityName}, ${comp.unvan} (${ACTIVE_YEAR}) kayıtlarımızda "${reportTitle}" kapsamında güncel bakiye/tutar bilginiz: ${amountStr} olarak görünmektedir. Mutabakat ve ödeme planı için bilgilerinize sunarız.`;
+      window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
     function renderPersonalDashboardScreen() {
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       const lbl = document.getElementById("dashCompanyLabel");
       if (lbl) lbl.textContent = `${comp.unvan} (${ACTIVE_YEAR})`;
 
+      const sqlConnected = (SQL_CONNECTION_STATE === "CONNECTED" || SCHEMA_TEST_MODE);
+
+      // 1. PATRON KOKPİTİ: 4 DEV NET POZİSYON RAKAMI (HAZIR NAKİT + ALACAK + BORÇ + NET LİKİDİTE)
+      const pulseMount = document.getElementById("patronExecutivePulseMount");
+      const alertsMount = document.getElementById("patronRedAlertsMount");
+
+      const cariRows = getScaledTableRows("CARI_CARIHAR");
+      const bankaRows = getScaledTableRows("BANKA_BANKAHAR");
+      const kasaRows = getScaledTableRows("KASA_KASAHAR");
+      const cekRows = getScaledTableRows("CEKSENET");
+      const krediRows = getScaledTableRows("BANKAKREDI");
+      const stokRows = getScaledTableRows("STOK_STOKHAR");
+
+      const totalBanka = bankaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0);
+      const totalKasa = kasaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0);
+      const totalReadyCash = totalBanka + totalKasa;
+
+      const aliciRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("120"));
+      const saticiRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("320"));
+
+      const totalCariAlacak = aliciRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+      const overdueAlacakRows = aliciRows.filter(r => Number(r.gecikme_gun || 0) > 0);
+      const totalOverdueAlacak = overdueAlacakRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+
+      const musteriCekToplam = cekRows.filter(r => !String(r.evrak_turu || "").includes("Verilen") && !String(r.durum || "").includes("Karşılıksız")).reduce((a, b) => a + Number(b.tutar || 0), 0);
+      const totalAllReceivables = totalCariAlacak + musteriCekToplam;
+
+      const totalCariBorc = saticiRows.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0);
+      const kendiCekToplam = cekRows.filter(r => String(r.evrak_turu || "").includes("Verilen") || String(r.durum || "").includes("Kendi")).reduce((a, b) => a + Number(b.tutar || 0), 0);
+      const totalKrediBorc = krediRows.reduce((a, b) => a + Number(b.toplam_taksit || 0), 0);
+      const totalAllPayables = totalCariBorc + kendiCekToplam + totalKrediBorc;
+
+      const netLiquidity = (totalReadyCash + totalAllReceivables) - totalAllPayables;
+
+      if (pulseMount) {
+        if (!sqlConnected) {
+          pulseMount.innerHTML = `
+            <div style="grid-column:1/-1; background:rgba(255,255,255,0.1); border:1px dashed rgba(255,255,255,0.3); border-radius:12px; padding:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-size:13.5px; font-weight:900; color:#fda4af;">🔴 Gerçek Zirve SQL Bağlantısı Bekleniyor (Örnek Veri Gerçek Veri Olarak Gösterilmez)</div>
+                <div style="font-size:11.5px; color:#e2e8f0; margin-top:2px;">Zirve bilgisayarında yerel SQL ajanını çalıştırın veya Patron Kokpiti tasarımını test etmek için sağdaki <strong>"👁️ Canlı Rakam Önizleme"</strong> butonuna dokunun.</div>
+              </div>
+              <button class="btn btn-amber" onclick="toggleSchemaTestMode()">👁️ Patron Kokpiti Rakamlarını Önizle</button>
+            </div>
+          `;
+        } else {
+          pulseMount.innerHTML = `
+            <div onclick="quickRunPromptFromHome('Bankalarda ne kadar paramız var?')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+              <div style="font-size:11px; font-weight:700; color:#99f6e4; text-transform:uppercase;">💵 1. Hazır Nakit Gücümüz</div>
+              <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalReadyCash, 0)}</div>
+              <div style="font-size:10.8px; color:#cbd5e1;">Banka: <strong>${fmtPara(totalBanka, 0)}</strong> • Kasa: <strong>${fmtPara(totalKasa, 0)}</strong></div>
+            </div>
+            <div onclick="quickRunPromptFromHome('Bize borcu olan müşterileri telefon numarası, gecikme günü ve kalan riskleriyle göster')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+              <div style="font-size:11px; font-weight:700; color:#fde68a; text-transform:uppercase;">📥 2. İçerideki Toplam Alacağımız</div>
+              <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllReceivables, 0)}</div>
+              <div style="font-size:10.8px; color:#fda4af;">⚠️ <strong>${fmtPara(totalOverdueAlacak, 0)}</strong> Vadesi Geçmiş (${overdueAlacakRows.length} Müşteri)</div>
+            </div>
+            <div onclick="quickRunPromptFromHome('Tedarikçilere olan borçlarımızı (320 satıcılar) vade tarihine göre listele')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+              <div style="font-size:11px; font-weight:700; color:#fecdd3; text-transform:uppercase;">📤 3. Toplam Ödeyeceğimiz Borç</div>
+              <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllPayables, 0)}</div>
+              <div style="font-size:10.8px; color:#cbd5e1;">Cari: <strong>${fmtPara(totalCariBorc, 0)}</strong> • Çek+Kredi: <strong>${fmtPara(kendiCekToplam + totalKrediBorc, 0)}</strong></div>
+            </div>
+            <div onclick="quickRunPromptFromHome('Müşterilerin açık cari bakiyesini, tahsildeki çeklerini, kasadaki çeklerini ve bekleyen siparişlerini çapraz birleştirerek göster')" style="cursor:pointer; background:${netLiquidity >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)'}; border:1.5px solid ${netLiquidity >= 0 ? '#34d399' : '#fb7185'}; border-radius:12px; padding:12px 14px;">
+              <div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">⚖️ 4. Net Likidite Farkımız</div>
+              <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${netLiquidity >= 0 ? '+' : ''}${fmtPara(netLiquidity, 0)}</div>
+              <div style="font-size:10.8px; color:#ecfdf5;">${netLiquidity >= 0 ? '✅ Nakit + Alacaklar Borçları Fazlasıyla Karşılıyor' : '⚠️ Borç Yükü Nakit + Alacaklardan Yüksek'}</div>
+            </div>
+          `;
+        }
+      }
+
+      // 2. KIRMIZI ALARMLAR ŞERİDİ (AKSİYON GEREKTİRENLER)
+      if (alertsMount) {
+        const critical30Rows = aliciRows.filter(r => Number(r.gecikme_gun || 0) > 30);
+        const critical30Sum = critical30Rows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+        const bouncedCeks = cekRows.filter(r => String(r.durum || "").includes("Karşılıksız") || String(r.durum || "").includes("Protesto"));
+        const bouncedSum = bouncedCeks.reduce((a, b) => a + Number(b.tutar || 0), 0);
+        const critStoks = stokRows.filter(r => Number(r.mevcut_miktar || 0) <= Number(r.kritik_seviye || 0));
+
+        alertsMount.innerHTML = `
+          <div onclick="quickRunPromptFromHome('Vadesi 30 günden fazla gecikmiş alacaklarımızı telefon numarasıyla göster')" style="cursor:pointer; background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#9f1239;">🔴 30 Günü Geçen Kritik Alacaklar</div>
+            <div style="font-size:15px; font-weight:900; color:#881337; margin:3px 0;">${sqlConnected ? `${critical30Rows.length} Müşteri • ${fmtPara(critical30Sum, 0)}` : 'SQL Bekleniyor'}</div>
+            <div style="font-size:10.5px; color:#be123c; font-weight:700;">📞 Listeyi Aç & Hemen Ara →</div>
+          </div>
+          <div onclick="quickRunPromptFromHome('Kendi verdiğimiz firma çeklerimizi ve ödeme vadelerini göster')" style="cursor:pointer; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#92400e;">🟠 Yaklaşan Çek & Kredi Ödemeleri</div>
+            <div style="font-size:15px; font-weight:900; color:#78350f; margin:3px 0;">${sqlConnected ? fmtPara(kendiCekToplam + totalKrediBorc, 0) : 'SQL Bekleniyor'}</div>
+            <div style="font-size:10.5px; color:#b45309; font-weight:700;">📅 Ödeme Takvimini Gör →</div>
+          </div>
+          <div onclick="quickRunPromptFromHome('Karşılıksız veya protestolu çek ve senetleri getir')" style="cursor:pointer; background:#fdf4ff; border:1px solid #f5d0fe; border-radius:10px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#86198f;">🟣 Karşılıksız / Protestolu Çekler</div>
+            <div style="font-size:15px; font-weight:900; color:#701a75; margin:3px 0;">${sqlConnected ? `${bouncedCeks.length} Evrak • ${fmtPara(bouncedSum, 0)}` : 'SQL Bekleniyor'}</div>
+            <div style="font-size:10.5px; color:#a21caf; font-weight:700;">⚠️ Hukuki / Tahsilat Takibi →</div>
+          </div>
+          <div onclick="quickRunPromptFromHome('Kritik stok seviyesinin altına düşen ürünleri, mevcut miktarlarını ve eksik sipariş maliyetlerini getir')" style="cursor:pointer; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#166534;">📦 Depoda Bitmek Üzere Olan Ürünler</div>
+            <div style="font-size:15px; font-weight:900; color:#14532d; margin:3px 0;">${sqlConnected ? `${critStoks.length} Kritik Ürün` : 'SQL Bekleniyor'}</div>
+            <div style="font-size:10.5px; color:#15803d; font-weight:700;">🛒 Sipariş Listesini Gör →</div>
+          </div>
+        `;
+      }
+
       const grid = document.getElementById("personalDashboardWidgetsGrid");
       if (!grid) return;
       const widgets = loadPersonalDashboardWidgets();
-
-      const sqlConnected = (SQL_CONNECTION_STATE === "CONNECTED" || SCHEMA_TEST_MODE);
 
       grid.innerHTML = widgets.map((w, idx) => {
         const computed = computeWidgetMetricsFromDefinition(w);
@@ -5196,38 +5352,50 @@
           { key: "row_count", label: "Kayıt Sayısı", type: "SAYI" }
         ];
         const isSel = ACTIVE_DASHBOARD_DETAIL_ID === w.id;
+        const heroMetric = mDefs[0];
+        const heroVal = sqlConnected ? (computed.values[heroMetric.key] || "—") : "🔴 SQL Bağlantısı Yok";
+        const subMetrics = mDefs.slice(1, 4);
 
-        const metricsHtml = mDefs.slice(0, 4).map(m => {
-          const valText = sqlConnected ? (computed.values[m.key] || "—") : "🔴 SQL Bekleniyor";
+        const subMetricsHtml = subMetrics.map(m => {
+          const valText = sqlConnected ? (computed.values[m.key] || "—") : "—";
           return `
-            <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:8px; padding:7px 9px;">
-              <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${m.label}</div>
-              <div style="font-size:13.2px; font-weight:900; color:${sqlConnected ? 'var(--navy)' : '#9f1239'}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${valText}</div>
+            <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:8px; padding:6px 8px;">
+              <div style="font-size:9.8px; font-weight:700; color:var(--text-muted);">${m.label}</div>
+              <div style="font-size:12px; font-weight:800; color:var(--navy); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${valText}</div>
             </div>
           `;
         }).join("");
 
         return `
           <div class="card" style="margin-bottom:0; cursor:pointer; border:2px solid ${isSel ? 'var(--teal)' : 'var(--border)'}; transition:all 0.15s;" onclick="openDashboardWidgetFullDetail('${w.id}')">
-            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:8px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:6px;">
               <div style="min-width:0;">
-                <div style="font-size:13.8px; font-weight:900; color:var(--navy);">${w.title}</div>
-                <div style="font-size:10.8px; color:var(--text-muted); margin-top:1px;">${w.subtitle || w.definition?.targetCatalogKey}</div>
+                <div style="font-size:14.2px; font-weight:900; color:var(--navy);">${w.title}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:1px;">${w.subtitle || ''}</div>
               </div>
               <div style="display:flex; gap:3px; flex-shrink:0;" onclick="event.stopPropagation();">
-                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, -1)" title="Kartı Sola/Yukarı Taşı">◀</button>
-                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, 1)" title="Kartı Sağa/Aşağı Taşı">▶</button>
-                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px; color:var(--rose);" onclick="removeDashboardWidget('${w.id}')" title="Özet Kartını Ana Ekrandan Kaldır">✕</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, -1)" title="Sırasını Değiştir">◀</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, 1)" title="Sırasını Değiştir">▶</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px; color:var(--rose);" onclick="removeDashboardWidget('${w.id}')" title="Kartı Kaldır">✕</button>
               </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-              ${metricsHtml}
+            <!-- Büyük Punto Ana Patron Rakamı -->
+            <div style="background:linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%); border:1px solid #ccfbf1; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-size:10px; font-weight:800; color:#0f766e; text-transform:uppercase;">${heroMetric.label}</div>
+                <div style="font-size:20px; font-weight:900; color:${sqlConnected ? 'var(--navy)' : '#9f1239'}; margin-top:2px;">${heroVal}</div>
+              </div>
+              <span class="badge badge-emerald" style="font-size:10.5px;">📊 Canlı</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px;">
+              ${subMetricsHtml}
             </div>
 
             <div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; color:var(--text-muted); padding-top:6px; border-top:1px dashed var(--border);">
-              <span>🕒 Son Güncelleme: <strong>${w.updatedAt || new Date().toLocaleTimeString("tr-TR")}</strong></span>
-              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? 'Detayı Aşağıda Açık' : 'Tam Detayı Aç ›'}</span>
+              <span>🕒 Güncelleme: <strong>${w.updatedAt || new Date().toLocaleTimeString("tr-TR")}</strong></span>
+              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? 'Listesi Aşağıda Açık' : 'Listeyi & Aramayı Aç ›'}</span>
             </div>
           </div>
         `;
