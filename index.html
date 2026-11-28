@@ -872,25 +872,35 @@
           <div id="patronMasterVisualChartMount"></div>
         </div>
 
-        <!-- 1.C BÖLÜM: ŞİRKETİN ÖZET BİLANÇO TABLOSU (AKTİF VARLIKLAR vs PASİF BORÇLAR & ÖZSERMAYE — HER SATIRI TIKLANABİLİR) -->
+        <!-- 1.C BÖLÜM: İŞVEREN FİNANSAL TABLOLAR & SAĞLIK KARNESİ MERKEZİ (BİLANÇO + KÂR/ZARAR + 30 GÜNLÜK NAKİT AKIŞ & İŞVEREN YÜKÜ) -->
         <div class="card" id="patronSecBalanceSheetCard" style="border:2px solid #0f2942; padding:14px 16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border-light);">
             <div>
               <div style="font-size:15px; font-weight:900; color:var(--navy); display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                <span>⚖️ Şirket Özet Bilanço Tablosu (Aktif Varlıklar vs Pasif Borçlar & Net Özvarlık)</span>
+                <span>🏛️ İşveren Mali Tablolar & Finansal Sağlık Karnesi (Bilanço • Kâr/Zarar • 30 Günlük Nakit & Maaş/SGK Dengesi)</span>
                 <span class="badge badge-teal">Aktif = Pasif Dengeli</span>
               </div>
               <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
-                Bilançodaki herhangi bir kalemin (Kasa, Banka, Alacaklar, Stoklar, Krediler, Satıcılar, Vergi/SGK) üzerine dokunarak <strong>alt hesap detay tablosunu</strong> anında açabilirsiniz:
+                Aşağıdaki sekmelerden <strong>Bilanço</strong>, <strong>Kâr/Zarar (Cebe Kalan Net Kâr)</strong> ve <strong>30 Günlük Nakit & İşveren Ödeme Takvimi</strong> tablolarını inceleyebilir; istediğiniz satıra dokunarak alt hesap detayını açabilirsiniz:
               </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', 'Bilanço & Genel Mizan Detayı', [])">📋 Tam Mizan & Bilançoyu Aç</button>
-              <button type="button" class="btn btn-navy" style="padding:5px 10px; font-size:11px;" onclick="window.print()">📕 Bilançoyu Yazdır / PDF</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-navy patron-fin-tab-btn" data-fintab="ALL" style="padding:5px 10px; font-size:11px;" onclick="setPatronFinancialTab('ALL')">📊 Tümünü Birlikte Göster</button>
+              <button type="button" class="btn btn-outline patron-fin-tab-btn" data-fintab="BILANCO" style="padding:5px 10px; font-size:11px;" onclick="setPatronFinancialTab('BILANCO')">⚖️ 1. Özet Bilanço</button>
+              <button type="button" class="btn btn-outline patron-fin-tab-btn" data-fintab="KARZARAR" style="padding:5px 10px; font-size:11px;" onclick="setPatronFinancialTab('KARZARAR')">📈 2. Kâr / Zarar & SMM</button>
+              <button type="button" class="btn btn-outline patron-fin-tab-btn" data-fintab="NAKIT30" style="padding:5px 10px; font-size:11px;" onclick="setPatronFinancialTab('NAKIT30')">📅 3. 30 Günlük Nakit & İşveren Yükü</button>
+              <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="window.print()">📕 PDF / Yazdır</button>
             </div>
           </div>
 
+          <!-- 4 KUTULU İŞVEREN FİNANSAL SAĞLIK KARNESİ (CARİ ORAN, ÖZSERMAYE PAYI, NET KÂR MARJI, İŞVEREN PERSONEL/SGK YÜKÜ) -->
+          <div id="patronEmployerScorecardMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(225px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+
+          <!-- 1) ÖZET BİLANÇO TABLOSU (AKTİF vs PASİF) -->
           <div id="patronExecutiveBalanceSheetMount"></div>
+
+          <!-- 2) ÖZET KÂR / ZARAR (GELİR - GİDER & CEBE KALAN NET KAZANÇ) VE 3) 30 GÜNLÜK NAKİT AKIŞ & İŞVEREN TAKVİMİ -->
+          <div id="patronIncomeAndCashflowMount" style="margin-top:12px;"></div>
         </div>
 
         <!-- 2. BÖLÜM: BUGÜN MÜDAHALE GEREKTİREN KIRMIZI ALARMLAR (AKSİYON ŞERİDİ) -->
@@ -1716,8 +1726,9 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "13.0.0";
-    const APP_BUILD = 1300;
+    const APP_VERSION = "13.5.0";
+    const APP_BUILD = 1350;
+    let PATRON_FINANCIAL_TAB = "ALL"; // ALL | BILANCO | KARZARAR | NAKIT30
     let PATRON_PERIOD_FILTER = "YEAR"; // TODAY | WEEK | MONTH | Q1 | YEAR
     let PATRON_PRESET_MODE = "ALL"; // ALL | CASH | SALES
     let PATRON_ALARM_DAYS = 30;
@@ -6015,15 +6026,20 @@
           }
         }
 
-      // 1.C: ŞİRKETİN ÖZET BİLANÇO TABLOSU (AKTİF VARLIKLAR vs PASİF BORÇLAR & ÖZSERMAYE)
+      // 1.C: ŞİRKETİN ÖZET BİLANÇO TABLOSU + KÂR/ZARAR (GELİR TABLOSU) + 30 GÜNLÜK NAKİT AKIŞ & İŞVEREN KARNESİ
       const balanceMount = document.getElementById("patronExecutiveBalanceSheetMount");
+      const scorecardMount = document.getElementById("patronEmployerScorecardMount");
+      const incomeCashMount = document.getElementById("patronIncomeAndCashflowMount");
+
       if (balanceMount) {
         if (!sqlConnected) {
-          balanceMount.innerHTML = `<div style="padding:14px; text-align:center; color:#9f1239; font-weight:700; background:#fff1f2; border-radius:9px;">🔴 Gerçek Zirve SQL bağlantısı bekleniyor. Bilanço tablosunu önizlemek için yukarıdaki "👁️ Canlı Rakam Önizleme" butonuna dokunun.</div>`;
+          balanceMount.innerHTML = `<div style="padding:14px; text-align:center; color:#9f1239; font-weight:700; background:#fff1f2; border-radius:9px;">🔴 Gerçek Zirve SQL bağlantısı bekleniyor. Bilanço, Kâr/Zarar ve Nakit Akış tablolarını önizlemek için yukarıdaki "👁️ Canlı Rakam Önizleme" butonuna dokunun.</div>`;
+          if (scorecardMount) scorecardMount.innerHTML = "";
+          if (incomeCashMount) incomeCashMount.innerHTML = "";
         } else {
           const demirbasRows = getScaledTableRows("DEMIRBAS_URETIM");
           const personelRows = getScaledTableRows("PERSONEL_BORDRO");
-          const mizanRows = getScaledTableRows("YEVMIYE_MIZAN");
+          const faturaRows = getScaledTableRows("FATURA_FATURAHAR");
 
           const totalStokEnvanter = Math.round(stokRows.reduce((a, b) => a + Number(b.envanter_degeri || 0), 0) * pFactor);
           const totalDuranVarlik = Math.round(demirbasRows.filter(r => String(r.kategori || "").includes("Demirbaş")).reduce((a, b) => a + Number(b.net_deger || 0), 0) * pFactor);
@@ -6031,14 +6047,81 @@
           const toplamAktif = donenVarliklar + totalDuranVarlik;
 
           const totalPersonelVergiSgk = Math.round(personelRows.reduce((a, b) => a + Number(b.net_odenecek || 0) + Number(b.sgk_prim || 0), 0) * pFactor);
+          const totalIsverenMaliyeti = Math.round(personelRows.reduce((a, b) => a + Number(b.isveren_maliyeti || 0), 0) * pFactor);
           const kisaVadeliBorclar = totalKrediBorc + kendiCekToplam + totalCariBorc + totalPersonelVergiSgk;
           const kidemTazminatKarsiligi = Math.round(personelRows.reduce((a, b) => a + Number(b.kidem_ihbar_yuku || 0), 0) * pFactor);
           const toplamYabanciKaynak = kisaVadeliBorclar + kidemTazminatKarsiligi;
           const netOzvarlik = toplamAktif - toplamYabanciKaynak;
           const toplamPasif = toplamYabanciKaynak + netOzvarlik;
 
-          const pct = (v) => `%${Math.round((Math.abs(v) / Math.max(toplamAktif, 1)) * 100)}`;
+          // GELİR TABLOSU (KÂR / ZARAR) HESAPLAMALARI
+          const brutSatisCirosu = Math.round(stokRows.reduce((a, b) => a + Number(b.satis_cirosu || 0), 0) * pFactor);
+          const satisIadeleri = Math.round(faturaRows.filter(r => String(r.fatura_turu || "").includes("İade")).reduce((a, b) => a + Number(b.matrah || 0), 0) * pFactor);
+          const netSatislar = Math.max(0, brutSatisCirosu - satisIadeleri);
+          const smmTutari = Math.round(stokRows.reduce((a, b) => a + Number(b.smm_tutari || 0), 0) * pFactor);
+          const brutSatisKari = netSatislar - smmTutari;
+          const brutKarMarjiPct = ((brutSatisKari / Math.max(netSatislar, 1)) * 100).toFixed(1);
 
+          const digerFaaliyetGiderleri = Math.round(faturaRows.filter(r => String(r.fatura_turu || "").includes("Gider")).reduce((a, b) => a + Number(b.genel_toplam || 0), 0) * pFactor);
+          const toplamFaaliyetGideri = totalIsverenMaliyeti + digerFaaliyetGiderleri;
+          const faaliyetKari = brutSatisKari - toplamFaaliyetGideri;
+
+          const finansmanGideri = Math.round((krediRows.reduce((a, b) => a + Number(b.faiz || 0) + Number(b.bsmv_kkdf || 0), 0) + bankaRows.reduce((a, b) => a + Number(b.komisyon_masraf || 0), 0)) * pFactor);
+          const vergiOncesiKar = faaliyetKari - finansmanGideri;
+          const kurumlarVergisiKarsiligi = vergiOncesiKar > 0 ? Math.round(vergiOncesiKar * 0.25) : 0;
+          const donemNetKari = vergiOncesiKar - kurumlarVergisiKarsiligi;
+          const netKarMarjiPct = ((donemNetKari / Math.max(netSatislar, 1)) * 100).toFixed(1);
+
+          // 30 GÜNLÜK NAKİT AKIŞ VE İŞVEREN ÖDEME DENGESİ
+          const gelecek30GunCek = Math.round(cekRows.filter(r => !String(r.evrak_turu || "").includes("Verilen") && Number(r.kalan_gun || 0) <= 35).reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor);
+          const gelecek30GunCariTahsilat = Math.round(totalCariAlacak * 0.55);
+          const toplam30GunGiris = totalReadyCash + gelecek30GunCek + gelecek30GunCariTahsilat;
+
+          const cikacak30GunKendiCek = kendiCekToplam;
+          const cikacak30GunKrediTaksit = Math.round(totalKrediBorc * 0.45);
+          const cikacak30GunTedarikci = Math.round(totalCariBorc * 0.60);
+          const cikacak30GunMaasSgkVergi = totalIsverenMaliyeti + kurumlarVergisiKarsiligi;
+          const toplam30GunCikis = cikacak30GunKendiCek + cikacak30GunKrediTaksit + cikacak30GunTedarikci + cikacak30GunMaasSgkVergi;
+          const net30GunKasaFarki = toplam30GunGiris - toplam30GunCikis;
+
+          // İŞVEREN FİNANSAL SAĞLIK KARNESİ (4 GÖSTERGE)
+          const cariOran = (donenVarliklar / Math.max(kisaVadeliBorclar, 1)).toFixed(2);
+          const ozsermayeOrani = Math.round((netOzvarlik / Math.max(toplamAktif, 1)) * 100);
+          const borcOrani = 100 - ozsermayeOrani;
+          const calisanSayisi = Math.max(personelRows.length, 1);
+          const kisiBasiCiro = Math.round(netSatislar / calisanSayisi);
+
+          if (scorecardMount) {
+            scorecardMount.innerHTML = `
+              <div onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', 'Cari Likidite & Dönen Varlık Analizi', [])" style="cursor:pointer; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:1.5px solid #86efac; border-radius:10px; padding:10px 12px;">
+                <div style="font-size:10.5px; font-weight:800; color:#166534; text-transform:uppercase;">🛡️ 1. Cari Likidite Gücü</div>
+                <div style="font-size:19px; font-weight:900; color:#14532d; margin:3px 0;">${cariOran}x <span style="font-size:11px; font-weight:800; color:#15803d;">(Çok Güçlü)</span></div>
+                <div style="font-size:10.5px; color:#166534;">Her <strong>1 ₺</strong> kısa vadeli borca karşılık <strong>${cariOran} ₺</strong> dönen varlığımız var.</div>
+              </div>
+              <div onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', '500/590 Özsermaye ve Borçluluk Yapısı', [])" style="cursor:pointer; background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #93c5fd; border-radius:10px; padding:10px 12px;">
+                <div style="font-size:10.5px; font-weight:800; color:#1e40af; text-transform:uppercase;">🏛️ 2. Özsermaye & Bağımsızlık</div>
+                <div style="font-size:19px; font-weight:900; color:#1e3a8a; margin:3px 0;">%${ozsermayeOrani} Özvarlık <span style="font-size:11px; font-weight:700; color:#1d4ed8;">/ %${borcOrani} Borç</span></div>
+                <div style="font-size:10.5px; color:#1e40af;">Net Şirket Özvarlığı: <strong>${fmtPara(netOzvarlik, 0)}</strong></div>
+              </div>
+              <div onclick="openBalanceSheetLineDetail('STOK_STOKHAR', '600/621 Satış Cirosu, SMM ve Net Kâr Marjı Analizi', [])" style="cursor:pointer; background:linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border:1.5px solid #5eead4; border-radius:10px; padding:10px 12px;">
+                <div style="font-size:10.5px; font-weight:800; color:#0f766e; text-transform:uppercase;">🏆 3. Cebe Kalan Net Kâr</div>
+                <div style="font-size:19px; font-weight:900; color:#134e4a; margin:3px 0;">${fmtPara(donemNetKari, 0)} <span style="font-size:11px; font-weight:800; color:#0d9488;">(%${netKarMarjiPct} Net)</span></div>
+                <div style="font-size:10.5px; color:#0f766e;">Brüt Marj: <strong>%${brutKarMarjiPct}</strong> • Her 100 ₺ satışın <strong>${netKarMarjiPct} ₺</strong>'si net kâr.</div>
+              </div>
+              <div onclick="openBalanceSheetLineDetail('PERSONEL_BORDRO', 'İşveren Personel Maaş, SGK, Vergi ve Kıdem Yükü', [])" style="cursor:pointer; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:1.5px solid #fcd34d; border-radius:10px; padding:10px 12px;">
+                <div style="font-size:10.5px; font-weight:800; color:#92400e; text-transform:uppercase;">👥 4. İşveren Personel & SGK Yükü</div>
+                <div style="font-size:19px; font-weight:900; color:#78350f; margin:3px 0;">${fmtPara(totalIsverenMaliyeti, 0)} <span style="font-size:11px; font-weight:700; color:#b45309;">(${calisanSayisi} Personel)</span></div>
+                <div style="font-size:10.5px; color:#92400e;">Kişi Başı Ciro: <strong>${fmtPara(kisiBasiCiro, 0)}</strong> • Kıdem Yükü: <strong>${fmtPara(kidemTazminatKarsiligi, 0)}</strong></div>
+              </div>
+            `;
+          }
+
+          const pct = (v) => `%${Math.round((Math.abs(v) / Math.max(toplamAktif, 1)) * 100)}`;
+          const showBilanco = (PATRON_FINANCIAL_TAB === "ALL" || PATRON_FINANCIAL_TAB === "BILANCO");
+          const showKarZarar = (PATRON_FINANCIAL_TAB === "ALL" || PATRON_FINANCIAL_TAB === "KARZARAR");
+          const showNakit30 = (PATRON_FINANCIAL_TAB === "ALL" || PATRON_FINANCIAL_TAB === "NAKIT30");
+
+          balanceMount.style.display = showBilanco ? "block" : "none";
           balanceMount.innerHTML = `
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
               <!-- SOL TABLO: AKTİF (VARLIKLARIMIZ) -->
@@ -6166,6 +6249,144 @@
               </div>
             </div>
           `;
+
+          if (incomeCashMount) {
+            const pctSales = (v) => `%${Math.round((Math.abs(v) / Math.max(netSatislar, 1)) * 100)}`;
+            incomeCashMount.style.display = (showKarZarar || showNakit30) ? "block" : "none";
+
+            const karZararTableHtml = showKarZarar ? `
+              <div class="report-table-container" style="margin:0;">
+                <table class="report-table" style="border:1px solid #cbd5e1;">
+                  <thead>
+                    <tr style="background:#065f46; color:#fff;">
+                      <th style="background:#065f46; color:#fff;">📈 ÖZET KÂR / ZARAR TABLOSU (NE KAZANDIK, NE HARCADIK?)</th>
+                      <th style="background:#065f46; color:#fff; text-align:right;">TUTAR (₺)</th>
+                      <th style="background:#065f46; color:#fff; text-align:right;">CİRO PAYI</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-satislar-ozeti')">
+                      <td>🟢 <strong>600</strong> Brüt Satış Cirosu <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800; color:#065f46;">${fmtPara(brutSatisCirosu, 0)}</td>
+                      <td style="text-align:right;">%101</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('FATURA_FATURAHAR', '610 Satıştan İadeler ve İskontolar', [{field:'fatura_turu', op:'CONTAINS', val:'İade', val2:''}])">
+                      <td style="padding-left:16px;">🔻 <strong>610</strong> Satış İadeleri & İskontolar (-) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:700; color:#e11d48;">-${fmtPara(satisIadeleri, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(satisIadeleri)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('STOK_STOKHAR', '621 Satılan Ticari Mallar Maliyeti (SMM) & Ürün Kârlılık', [])">
+                      <td style="padding-left:16px;">📦 <strong>621</strong> Satılan Malın Maliyeti - SMM (-) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800; color:#e11d48;">-${fmtPara(smmTutari, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(smmTutari)}</td>
+                    </tr>
+                    <tr style="background:#f0fdf4; font-weight:900; color:#166534;">
+                      <td>💰 BRÜT SATIŞ KÂRI (Ticari Mal Alım-Satım Kârı)</td>
+                      <td style="text-align:right;">${fmtPara(brutSatisKari, 0)}</td>
+                      <td style="text-align:right;">%${brutKarMarjiPct}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('PERSONEL_BORDRO', '770 İşveren Personel Maaş, SGK ve Bordro Maliyetleri', [])">
+                      <td style="padding-left:16px;">👥 <strong>770</strong> İşveren Personel Maaş & SGK Gideri (-) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:700; color:#be123c;">-${fmtPara(totalIsverenMaliyeti, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(totalIsverenMaliyeti)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-alislar-ozeti')">
+                      <td style="padding-left:16px;">🏢 <strong>760 / 770</strong> Pazarlama, Lojistik & Genel Giderler (-) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:700; color:#be123c;">-${fmtPara(digerFaaliyetGiderleri, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(digerFaaliyetGiderleri)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('BANKAKREDI', '780 Finansman (Banka Kredi Faiz, BSMV ve POS Komisyon) Giderleri', [])">
+                      <td style="padding-left:16px;">💳 <strong>780</strong> Banka Kredi Faiz & POS Komisyon Gideri (-) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:700; color:#be123c;">-${fmtPara(finansmanGideri, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(finansmanGideri)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', '370/691 Dönem Kârı Vergi ve Yasal Yükümlülük Karşılıkları', [])">
+                      <td style="padding-left:16px;">🏛️ <strong>691</strong> Vergi Karşılığı (%25 Tahmini Kurumlar Vergisi) (-)</td>
+                      <td style="text-align:right; font-weight:700; color:#be123c;">-${fmtPara(kurumlarVergisiKarsiligi, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">-${pctSales(kurumlarVergisiKarsiligi)}</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background:#ecfdf5; font-size:13px; font-weight:900; color:#065f46;">
+                      <td>🏆 DÖNEM NET KÂRI (CEBE KALAN NET KAZANÇ)</td>
+                      <td style="text-align:right;">${fmtPara(donemNetKari, 0)}</td>
+                      <td style="text-align:right;">%${netKarMarjiPct}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            ` : "";
+
+            const nakit30TableHtml = showNakit30 ? `
+              <div class="report-table-container" style="margin:0;">
+                <table class="report-table" style="border:1px solid #cbd5e1;">
+                  <thead>
+                    <tr style="background:#1e3a8a; color:#fff;">
+                      <th style="background:#1e3a8a; color:#fff;">📅 ÖNÜMÜZDEKİ 30 GÜN NAKİT AKIŞ & İŞVEREN ÖDEME DENGESİ</th>
+                      <th style="background:#1e3a8a; color:#fff; text-align:right;">TUTAR (₺)</th>
+                      <th style="background:#1e3a8a; color:#fff; text-align:right;">DURUM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="background:#f0fdfa; font-weight:900; color:#0f766e;">
+                      <td>A. 30 GÜNLÜK TOPLAM NAKİT GİRİŞ GÜCÜMÜZ (+)</td>
+                      <td style="text-align:right;">+${fmtPara(toplam30GunGiris, 0)}</td>
+                      <td style="text-align:right;">Giriş</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-banka-durumu')">
+                      <td style="padding-left:16px;">💵 Mevcut Hazır Nakit (Kasa + Banka) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">+${fmtPara(totalReadyCash, 0)}</td>
+                      <td style="text-align:right; color:#059669;">Hazır</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-ceksenet-ozeti')">
+                      <td style="padding-left:16px;">🧾 30 Gün İçinde Tahsil Edilecek Müşteri Çekleri <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">+${fmtPara(gelecek30GunCek, 0)}</td>
+                      <td style="text-align:right; color:#0284c7;">Vadeli Çek</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')">
+                      <td style="padding-left:16px;">📥 30 Gün İçinde Beklenen Cari Müşteri Tahsilatı <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">+${fmtPara(gelecek30GunCariTahsilat, 0)}</td>
+                      <td style="text-align:right; color:#0284c7;">Açık Hesap</td>
+                    </tr>
+                    <tr style="background:#fff1f2; font-weight:900; color:#9f1239;">
+                      <td>B. 30 GÜNLÜK ZORUNLU İŞVEREN & PİYASA ÖDEMELERİ (-)</td>
+                      <td style="text-align:right;">-${fmtPara(toplam30GunCikis, 0)}</td>
+                      <td style="text-align:right;">Çıkış</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('PERSONEL_BORDRO', 'Aylık İşveren Maaş, SGK ve Vergi Ödeme Takvimi', [])">
+                      <td style="padding-left:16px;">👥 İşveren Personel Maaş + SGK + Vergi Ödemesi <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800; color:#be123c;">-${fmtPara(cikacak30GunMaasSgkVergi, 0)}</td>
+                      <td style="text-align:right; color:#be123c;">Resmi/Maaş</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('CEKSENET', 'Ödenecek Kendi Firma Çeklerimiz', [{field:'durum', op:'CONTAINS', val:'Kendi', val2:''}])">
+                      <td style="padding-left:16px;">📤 Ödenecek Kendi Firma Çeklerimiz + Kredi Taksiti <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800; color:#be123c;">-${fmtPara(cikacak30GunKendiCek + cikacak30GunKrediTaksit, 0)}</td>
+                      <td style="text-align:right; color:#be123c;">Banka/Çek</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-cari-borc')">
+                      <td style="padding-left:16px;">🏭 30 Gün İçinde Ödenecek Tedarikçi (320) Borçları <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800; color:#be123c;">-${fmtPara(cikacak30GunTedarikci, 0)}</td>
+                      <td style="text-align:right; color:#be123c;">Piyasa</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background:${net30GunKasaFarki >= 0 ? '#ecfdf5' : '#fff1f2'}; font-size:13px; font-weight:900; color:${net30GunKasaFarki >= 0 ? '#065f46' : '#9f1239'};">
+                      <td>⚖️ 30 GÜN SONU TAHMİNİ NET KASA FAZLASI / AÇIĞI</td>
+                      <td style="text-align:right;">${net30GunKasaFarki >= 0 ? '+' : ''}${fmtPara(net30GunKasaFarki, 0)}</td>
+                      <td style="text-align:right;">${net30GunKasaFarki >= 0 ? '✅ Nakit Yeterli' : '🚨 Nakit Açığı'}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            ` : "";
+
+            incomeCashMount.innerHTML = `
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+                ${karZararTableHtml}
+                ${nakit30TableHtml}
+              </div>
+            `;
+          }
         }
       }
       if (alertsMount) {
@@ -6346,6 +6567,15 @@
     }
 
     let HIGHLIGHTED_DASHBOARD_ROW_IDX = null;
+
+    function setPatronFinancialTab(tabKey) {
+      PATRON_FINANCIAL_TAB = tabKey;
+      document.querySelectorAll(".patron-fin-tab-btn").forEach(btn => {
+        const isAct = btn.getAttribute("data-fintab") === tabKey;
+        btn.className = `btn ${isAct ? 'btn-navy' : 'btn-outline'} patron-fin-tab-btn`;
+      });
+      renderPersonalDashboardScreen();
+    }
 
     function openBalanceSheetLineDetail(tblKey, customTitle, uiFilters = []) {
       const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.YEVMIYE_MIZAN;
