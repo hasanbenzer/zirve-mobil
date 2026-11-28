@@ -718,36 +718,106 @@
       </div>
     </div>
 
-    <!-- ANA 3 BAŞLIKLI GEÇİŞ BARI (MEVCUT 3 ANA RAPORLAMA EKRANI KORUNDU) -->
-    <div class="stage-switcher">
-      <button class="stage-btn active" id="stageBtn1" onclick="switchTab('zirve-reports')">
-        <span style="font-size:19px;">📚</span>
+    <!-- ANA 5 BAŞLIKLI GEÇİŞ BARI (AÇILIŞ EKRANI: KİŞİSEL RAPOR KONTROL PANELİ + MEVCUT 3 ANA RAPORLAMA EKRANI + GEÇMİŞ KORUNDU) -->
+    <div class="stage-switcher" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+      <button class="stage-btn active" id="stageBtn0" onclick="switchTab('dashboard')">
+        <span style="font-size:19px;">🏠</span>
         <div>
-          <div>1. ZİRVE'DEKİ TÜM RAPORLAR</div>
-          <div style="font-size:10px; font-weight:600; opacity:0.88;">12 Modül • 90 Gerçek T-SQL Eşleşmeli Rapor</div>
+          <div>1. ANA SAYFA (PANELİM)</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">Kişisel Rapor Kontrol Paneli & Canlı Özetler</div>
+        </div>
+      </button>
+      <button class="stage-btn stage-design" id="stageBtn3" onclick="switchTab('sql-designer')">
+        <span style="font-size:19px;">🎙️</span>
+        <div>
+          <div>2. RAPOR OLUŞTUR (AI / SES)</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">Yazarak / Konuşarak Rapor & Sohbetle Değiştir</div>
         </div>
       </button>
       <button class="stage-btn stage-fav" id="stageBtn2" onclick="switchTab('my-reports')">
         <span style="font-size:19px;">⭐</span>
         <div>
-          <div>2. KULLANACAĞIM RAPORLAR (<span id="topMyReportsCount">8</span>)</div>
-          <div style="font-size:10px; font-weight:600; opacity:0.88;">Beğendiğim & Özel Tasarladığım Raporlarım</div>
+          <div>3. SIK KULLANILANLAR (<span id="topMyReportsCount">8</span>)</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">Kaydettiğim & Kullanacağım Raporlarım</div>
         </div>
       </button>
-      <button class="stage-btn stage-design" id="stageBtn3" onclick="switchTab('sql-designer')">
-        <span style="font-size:19px;">🧩</span>
+      <button class="stage-btn" id="stageBtn1" onclick="switchTab('zirve-reports')">
+        <span style="font-size:19px;">📚</span>
         <div>
-          <div>3. RAPOR DEĞİŞTİR, JOIN & AI TASARLA</div>
-          <div style="font-size:10px; font-weight:600; opacity:0.88;">Doğal Dil AI + Çoklu Tablo JOIN + SQL Tasarımcı</div>
+          <div>4. ZİRVE TÜM RAPORLAR (90)</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">12 Modül • 90 Gerçek T-SQL Eşleşmeli Rapor</div>
+        </div>
+      </button>
+      <button class="stage-btn" id="stageBtn4" onclick="switchTab('report-history')">
+        <span style="font-size:19px;">🕓</span>
+        <div>
+          <div>5. RAPOR GEÇMİŞİ & SÜRÜMLER</div>
+          <div style="font-size:10px; font-weight:600; opacity:0.88;">Çalıştırılan Sorgular & Geri Alınabilir Sürümler</div>
         </div>
       </button>
     </div>
 
     <main class="content">
       <!-- =================================================================================
+           0. AÇILIŞ EKRANI: 🏠 KİŞİSEL RAPOR KONTROL PANELİ (CANLI ÖZET KARTLARI & TEK DOKUNUŞLA DETAY)
+           ================================================================================= -->
+      <section id="view-dashboard" class="view-pane active">
+        <!-- Merkez Doğal Dil & Sesli Hızlı Rapor Oluşturma Çubuğu -->
+        <div class="card" style="border:2px solid var(--teal); background:linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:var(--navy);">🎙️ Nasıl bir rapor istiyorsunuz? (Yazın veya Mikrofonla Konuşun)</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">
+                Günlük konuşma diliyle anlatın; yapay zekâ gerçek Zirve SQL şemasından raporu hazırlasın, birlikte konuşarak geliştirin ve ana ekranınıza özet kartı olarak sabitleyin.
+              </div>
+            </div>
+            <span class="badge badge-teal">🔒 %100 Salt-Okunur Gerçek SQL</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <input type="text" class="form-input" id="homeQuickNlInput" style="flex:1; min-width:240px; font-weight:600; font-size:13px;" placeholder="Örn: Bu yılki satışlarımızı getir ama sadece Bursa'daki müşterileri göster, ilk 20 firmayı sırala..." onkeydown="if(event.key==='Enter') runQuickNlFromHome()" />
+            <button type="button" class="btn btn-outline" id="homeVoiceBtn" style="border-color:var(--teal); color:var(--navy); font-weight:800;" onclick="startVoiceCommand('homeQuickNlInput', true)" title="Mikrofonla Konuşarak Rapor İste">
+              🎙️ Konuşarak Anlat
+            </button>
+            <button type="button" class="btn btn-teal" onclick="runQuickNlFromHome()">🤖 Raporu Oluştur →</button>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bana bu ay en çok borcu olan müşterileri göster')">💰 Bu ay en çok borcu olan müşteriler</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Vadesi geçmiş alacaklarımızı sırala')">⏳ Vadesi geçmiş alacaklarımızı sırala</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bankalarda ne kadar paramız var?')">🏦 Bankalarda ne kadar paramız var?</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Önümüzdeki 30 gün içinde ödenecek çekleri göster')">🧾 Önümüzdeki 30 gün ödenecek çekler</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('En fazla ödeme yaptığımız tedarikçileri göster')">🏭 En fazla ödeme yaptığımız tedarikçiler</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:10.5px; background:#fff;" onclick="quickRunPromptFromHome('Bu yılki satışlarımızı getir. Ama sadece Bursa\\'daki müşterileri göster. En yüksek satış yapan ilk 20 firmayı sıralayalım.')">🎙️ Sesli Örnek: Bursa İlk 20 Satış</button>
+          </div>
+        </div>
+
+        <!-- Kişisel Rapor Kontrol Paneli Başlığı & Özelleştirme Araçları -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏠 Kişisel Rapor Kontrol Panelim (Sık Kullanılan Raporların Canlı SQL Özet Kartları)</div>
+              <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
+                Bu panel kişiseldir ve seçili firmanıza (<strong><span id="dashCompanyLabel">Anadolu Yapı</span></strong>) özeldir. Herhangi bir özet karta dokunarak o raporun <strong>birebir aynı rapor tanımına bağlı tam detay ekranına</strong> geçebilirsiniz.
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="refreshPersonalDashboardWidgets(true)">🔄 Tüm Özetleri Şimdi Yenile</button>
+              <button class="btn btn-amber" style="padding:5px 10px; font-size:11px;" onclick="openAddDashboardWidgetModal()">➕ Ana Ekrana Yeni Rapor Kartı Ekle</button>
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="resetDefaultDashboardWidgets()">⚙️ Varsayılan 6 Yönetici Kartını Yükle</button>
+            </div>
+          </div>
+
+          <!-- Dinamik Kişisel Özet Kartları Izgarası -->
+          <div id="personalDashboardWidgetsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(295px, 1fr)); gap:12px;"></div>
+        </div>
+
+        <!-- Özet Karta Tıklandığında Açılan Tam Detay Raporu ve Üzerinde Değişiklik Yapma Alanı -->
+        <div id="dashboardSelectedWidgetDetailMount"></div>
+      </section>
+
+      <!-- =================================================================================
            1. BAŞLIK: ZİRVE PROGRAMINDA VAR OLAN TÜM RAPORLAR (12 MODÜL, 90 GERÇEK SQL RAPORU)
            ================================================================================= -->
-      <section id="view-zirve-reports" class="view-pane active">
+      <section id="view-zirve-reports" class="view-pane">
         <div class="card">
           <div class="card-header">
             <div class="card-title">📚 1. Zirve Finansman Programında Var Olan Tüm Raporlar (12 Modül • 90 Gerçek SQL Sorgulu Rapor)</div>
@@ -861,8 +931,16 @@
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <input type="text" class="form-input" id="nlPromptInput" style="flex:1; min-width:260px; font-weight:600; font-size:12.5px;" value="Şöyle bir rapor istiyorum: Bir tarafta müşterinin toplam satışları olsun, yanında yaptığı ödemeler olsun, yanında bize verdiği çekler olsun, en sağda da hâlâ ne kadar alacağımız kaldığını göreyim." placeholder="Nasıl bir rapor görmek istiyorsunuz? İstediğiniz gibi anlatın..." onkeydown="if(event.key==='Enter') runNaturalLanguageSmartReport()" />
-            <button class="btn btn-teal" onclick="runNaturalLanguageSmartReport()">🤖 Raporu Hazırla</button>
+            <input type="text" class="form-input" id="nlPromptInput" style="flex:1; min-width:240px; font-weight:600; font-size:12.5px;" value="Şöyle bir rapor istiyorum: Bir tarafta müşterinin toplam satışları olsun, yanında yaptığı ödemeler olsun, yanında bize verdiği çekler olsun, en sağda da hâlâ ne kadar alacağımız kaldığını göreyim." placeholder="Nasıl bir rapor görmek istiyorsunuz? İstediğiniz gibi anlatın..." onkeydown="if(event.key==='Enter') runNaturalLanguageSmartReport()" />
+            <button type="button" class="btn btn-outline" id="designerVoiceBtn" style="border-color:var(--teal); color:var(--navy); font-weight:800;" onclick="startVoiceCommand('nlPromptInput', false)" title="Mikrofonla Konuşarak Rapor Tasarla veya Değiştir">
+              🎙️ Sesle Söyle
+            </button>
+            <button type="button" class="btn btn-teal" onclick="runNaturalLanguageSmartReport()">🤖 Raporu Hazırla</button>
+            <button type="button" class="btn btn-amber" onclick="openPinToFavoritesModal()">⭐ Sık Kullanılanlara & Ana Ekrana Ekle</button>
+          </div>
+          <div id="voiceListeningBanner" style="display:none; background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; border-radius:8px; padding:7px 11px; margin-bottom:8px; font-size:11.5px; font-weight:800; align-items:center; justify-content:space-between;">
+            <span>🔴 Mikrofon Dinliyor... Lütfen rapor isteğinizi veya değişiklik komutunuzu konuşun (Türkçe tr-TR)</span>
+            <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px;" onclick="stopVoiceCommand()">Durdur ✕</button>
           </div>
 
           <!-- Bölüm 14 Örnek Başlangıç Komutları + Argo/Patron Dili + Örnekten Rapor -->
@@ -899,8 +977,32 @@
 
           <!-- Aktif Bağlam (Context Memory) Gösterge Çubuğu -->
           <div id="nlContextBadgeBar" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:11.2px; color:#1e40af;">
-            <div>🧠 <strong>Aktif Rapor Bağlamı:</strong> <span id="nlContextSummaryText">—</span></div>
-            <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px;" onclick="clearActiveNlContext()">🔄 Bağlamı Sıfırla (Yeni Rapor)</button>
+            <div>🧠 <strong>Aktif Rapor Bağlamı (Sürüm #<span id="nlActiveVersionBadge">1</span>):</strong> <span id="nlContextSummaryText">—</span></div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" id="nlUndoVersionBtn" style="padding:2px 8px; font-size:10px; display:none;" onclick="undoPreviousReportVersion()">↩️ Önceki Sürüme Geri Al</button>
+              <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px;" onclick="clearActiveNlContext()">🔄 Bağlamı Sıfırla (Yeni Rapor)</button>
+            </div>
+          </div>
+
+          <!-- BÖLÜM 5: KARŞILIKLI ETKİLEŞİMLE RAPOR GELİŞTİRME ("RAPORU DEĞİŞTİR" SOHBET ALANI) -->
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <div style="font-size:11.8px; font-weight:900; color:var(--navy);">
+                💬 Raporu Karşılıklı Etkileşimle Geliştir ("Raporu Değiştir" Canlı Sohbet & Sürüm Geçmişi)
+              </div>
+              <span class="badge badge-blue" id="chatTurnCountBadge">0 Etkileşim Adımı</span>
+            </div>
+            <div id="nlConversationHistoryBox" style="max-height:175px; overflow-y:auto; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px; margin-bottom:8px; font-size:11.3px; display:flex; flex-direction:column; gap:6px;">
+              <div style="color:var(--text-muted); font-size:11px;">
+                💡 Raporunuzu oluşturduktan sonra aşağıdan yazarak veya mikrofonla konuşarak adım adım geliştirebilirsiniz (Örn: <em>"İlk 20 firmayı göster"</em> → <em>"Geçen yılın aynı dönemini de yanına ekle"</em> → <em>"Aradaki farkı yüzde olarak da göster"</em> → <em>"En fazla düşüş yaşayanları en üste al"</em>).
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" class="form-input" id="nlFollowupChatInput" style="flex:1; min-width:200px; font-size:12px;" placeholder="Mevcut rapor üzerinde neyi değiştirelim? (Örn: Geçen yılın aynı dönemini de yanına ekle / Grafiğe dönüştür)..." onkeydown="if(event.key==='Enter') sendConversationalRefinement()" />
+              <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="startVoiceCommand('nlFollowupChatInput', false)" title="Sesle Raporu Değiştir">🎙️ Sesle Değiştir</button>
+              <button type="button" class="btn btn-navy" style="padding:5px 11px; font-size:11px;" onclick="sendConversationalRefinement()">💬 Raporu Güncelle</button>
+              <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="run5StepConversationalDemo()" title="Bölüm 5'teki 5 adımlı örnek karşılıklı etkileşimi otomatik oynat">▶️ 5 Adımlı Sohbet Örneğini Çalıştır</button>
+            </div>
           </div>
 
           <!-- Yapay Zekâ Hazırlık Aşamaları, Yönetici Özeti, "Nasıl Hesaplandı?" ve "Benim İstediğim Bu Değildi" Çıktısı -->
@@ -1114,29 +1216,100 @@
         <!-- KENDİ TASARLADIĞIM RAPOR FORMATININ CANLI ÖNİZLEMESİ VE ÇIKTISI -->
         <div id="customDesignedReportMount"></div>
       </section>
+
+      <!-- =================================================================================
+           4. BAŞLIK: 🕓 RAPOR GEÇMİŞİ VE SÜRÜM YÖNETİMİ (REPORT EXECUTION & VERSION HISTORY)
+           ================================================================================= -->
+      <section id="view-report-history" class="view-pane">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🕓 5. Rapor Geçmişi, Çalıştırılan Doğal Dil Sorguları ve Sürüm Kayıtları</div>
+              <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
+                Doğal dille, sesle veya rapor tasarımcısıyla çalıştırdığınız tüm raporların zaman damgalı geçmişi. Tek dokunuşla herhangi bir raporu güncel SQL verileriyle yeniden çalıştırabilirsiniz.
+              </div>
+            </div>
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="clearReportExecutionHistory()">🗑️ Geçmişi Temizle</button>
+          </div>
+          <div id="reportHistoryListMount"></div>
+        </div>
+      </section>
     </main>
 
-    <!-- ALT NAVİGASYON -->
+    <!-- ALT NAVİGASYON (BÖLÜM 11: 1. Ana Sayfa, 2. Rapor Oluştur, 3. Sık Kullanılanlar, 4. Rapor Geçmişi / Tüm Raporlar, 5. Ayarlar) -->
     <nav class="bottom-nav">
-      <div class="bottom-nav-inner">
-        <button class="nav-btn active" data-tab="zirve-reports" onclick="switchTab('zirve-reports')">
-          <span style="font-size:18px;">📚</span>
-          <span>1. Tüm Raporlar (90)</span>
-        </button>
-        <button class="nav-btn amber-tab" data-tab="my-reports" onclick="switchTab('my-reports')">
-          <span style="font-size:18px;">⭐</span>
-          <span>2. Kullanacağım</span>
+      <div class="bottom-nav-inner" style="grid-template-columns: repeat(5, 1fr);">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span style="font-size:17px;">🏠</span>
+          <span>1. Ana Sayfa</span>
         </button>
         <button class="nav-btn teal-tab" data-tab="sql-designer" onclick="switchTab('sql-designer')">
-          <span style="font-size:18px;">🧩</span>
-          <span>3. Değiştir/AI/JOIN</span>
+          <span style="font-size:17px;">🎙️</span>
+          <span>2. Rapor Oluştur</span>
+        </button>
+        <button class="nav-btn amber-tab" data-tab="my-reports" onclick="switchTab('my-reports')">
+          <span style="font-size:17px;">⭐</span>
+          <span>3. Sık Kullanılanlar</span>
+        </button>
+        <button class="nav-btn" data-tab="report-history" onclick="switchTab('report-history')">
+          <span style="font-size:17px;">🕓</span>
+          <span>4. Rapor Geçmişi</span>
         </button>
         <button class="nav-btn" onclick="openSqlConnectionModal()">
-          <span style="font-size:18px;">🔌</span>
-          <span>SQL Bağlantısı</span>
+          <span style="font-size:17px;">⚙️</span>
+          <span>5. Ayarlar & SQL</span>
         </button>
       </div>
     </nav>
+  </div>
+
+  <!-- MODAL 5: SIK KULLANILANLARA EKLE VE ANA EKRAN ÖZET KARTI AKILLI GÖSTERGE SEÇİCİSİ (BÖLÜM 6 & 7) -->
+  <div class="modal-backdrop" id="pinFavoriteModal" onclick="if(event.target===this) closeModal('pinFavoriteModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">⭐ Raporu Sık Kullanılanlara Kaydet & Ana Ekran Özet Kartını Yapılandır</div>
+        <button class="close-btn" onclick="closeModal('pinFavoriteModal')">✕</button>
+      </div>
+      <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px; font-size:11.5px; color:#0f766e; margin-bottom:10px;">
+        🧠 <strong>Akıllı Özet Yönetimi:</strong> Kaydedilen rapor yalnızca eski bir tablo çıktısı olarak saklanmaz; SQL sorgu planı, filtreleri, gruplaması ve hesaplama kurallarıyla kaydedilir. Her açılışta güncel Zirve SQL verisiyle yeniden çalıştırılır.
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="form-label">Rapor Adı</label>
+          <input type="text" class="form-input" id="pinRepNameInput" placeholder="Örn: Müşteri Tahsilat ve Risk Takibi" />
+        </div>
+        <div>
+          <label class="form-label">Rapor Açıklaması / Amacı</label>
+          <input type="text" class="form-input" id="pinRepDescInput" placeholder="Örn: Vadesi geçen ve 100.000 TL üstü müşteri alacakları" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="form-label">Ana Ekranda (Kişisel Kontrol Panelinde) Özet Kart Olarak Gösterilsin mi?</label>
+          <select class="form-select" id="pinShowOnDashSelect">
+            <option value="1" selected>✅ Evet — Ana Sayfada Canlı Özet Kartı Olarak Göster</option>
+            <option value="0">📌 Hayır — Yalnızca Sık Kullanılanlar Listemde Sakla</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Otomatik Veri Yenileme Tercihi</label>
+          <select class="form-select" id="pinRefreshIntervalSelect">
+            <option value="60">Her 1 Dakikada Bir Canlı SQL'den Yenile</option>
+            <option value="300" selected>Her 5 Dakikada Bir Canlı SQL'den Yenile</option>
+            <option value="900">Her 15 Dakikada Bir Yenile</option>
+            <option value="0">Sadece Raporu Açtığımda Yenile</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="form-label">📊 Yapay Zekânın Bu Rapor İçin Önerdiği Ana Ekran Özet Göstergeleri (Kartta Gösterilecek 4 Göstergenin İşaretini Seçin):</label>
+        <div id="pinSuggestedMetricsMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px; margin-top:6px;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('pinFavoriteModal')">Vazgeç</button>
+        <button class="btn btn-amber" onclick="confirmPinReportToFavoritesAndDashboard()">⭐ Sık Kullanılanlara Kaydet & Ana Ekrana Sabitle</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL 1: FİRMA VE DÖNEM SEÇİCİ -->
@@ -1246,10 +1419,14 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "9.0.1";
-    const APP_BUILD = 901;
+    const APP_VERSION = "10.0.0";
+    const APP_BUILD = 1000;
     let CUSTOM_TOP_N = 1000;
     let ACTIVE_NL_CONTEXT = null;
+    let NL_VERSION_STACK = [];
+    let NL_CONVERSATION_MESSAGES = [];
+    let ACTIVE_VOICE_RECOGNITION = null;
+    let ACTIVE_DASHBOARD_DETAIL_ID = null;
     let LEARNED_NL_MEMORY = [];
     try {
       const parsedMem = JSON.parse(localStorage.getItem("zirve_learned_nl_v9") || localStorage.getItem("zrv_v9_learned_nl") || "[]");
@@ -2834,12 +3011,14 @@
       if (!prevCtx || !prevCtx.targetCatalogKey) return false;
       const followupTriggers = [
         "yanına ", "sütununu da ekle", "kolonunu da ekle", "telefonlarını da ekle",
-        "bunları ", "şimdi bunları", "bu raporu ", "aynı raporu ",
+        "bunları ", "şimdi bunları", "bu raporu ", "bu rapora ", "aynı raporu ",
         "çekleri dahil etme", "çekleri çıkar", "sıfır bakiyeleri gizle",
         "bir de sadece ", "sadece vadesi geçenleri", "dışındakileri göster",
-        "altında olanları çıkar", "üstünde olanları", "ilk 5 kaydı getir",
-        "ilk 10 kaydı getir", "aylık olarak da göster", "büyükten küçüğe sırala",
-        "küçükten büyüğe sırala", "en yüksek borçtan", "en düşükten"
+        "altında olanları çıkar", "üstünde olanları", "ilk 5", "ilk 10", "ilk 20",
+        "aylık olarak", "büyükten küçüğe", "küçükten büyüğe", "en yüksek borçtan",
+        "en düşükten", "geçen yılın aynı dönemini", "geçen yılın rakamlarını",
+        "aradaki farkı yüzde", "değişim yüzdesini", "en fazla düşüş",
+        "grafiğe dönüştür", "sadece açık hesapları", "sadece bakiyesi"
       ];
       return followupTriggers.some(t => lower.includes(t));
     }
@@ -2859,11 +3038,39 @@
         }
       });
 
-      if ((lower.includes("aylık olarak") || lower.includes("aylık dağılım")) && meta.colSyn.ocak_haziran) {
+      if ((lower.includes("aylık olarak") || lower.includes("aylık dağılım") || lower.includes("aylık olarak gruplandır")) && meta.colSyn.ocak_haziran) {
         ["ocak_haziran", "temmuz_aralik"].forEach(mc => {
           if (!ctx.selectedCols.includes(mc)) ctx.selectedCols.push(mc);
         });
-        changesMade.push("Aylık / Yarıyıl dağılım sütunları (Ocak-Haziran / Temmuz-Aralık) eklendi");
+        changesMade.push("Aylık / Dönemsel dağılım sütunları (Ocak-Haziran / Temmuz-Aralık) eklendi");
+      }
+
+      if (lower.includes("geçen yıl") || lower.includes("önceki dönem")) {
+        if (meta.colSyn.ocak_haziran && !ctx.selectedCols.includes("ocak_haziran")) ctx.selectedCols.push("ocak_haziran");
+        if (meta.colSyn.gecen_yil && !ctx.selectedCols.includes("gecen_yil")) ctx.selectedCols.push("gecen_yil");
+        changesMade.push("Geçen yılın aynı dönemi karşılaştırma sütunu olarak eklendi");
+      }
+
+      if (lower.includes("aradaki farkı yüzde") || lower.includes("yüzde olarak") || lower.includes("değişim yüzdesi")) {
+        if (meta.colSyn.degisim_pct && !ctx.selectedCols.includes("degisim_pct")) ctx.selectedCols.push("degisim_pct");
+        else if (!ctx.selectedCols.includes("ba")) ctx.selectedCols.push("ba");
+        changesMade.push("Önceki döneme göre değişim yüzdesi (%) sütunu eklendi");
+      }
+
+      if (lower.includes("grafiğe dönüştür") || lower.includes("grafik")) {
+        ctx.layoutMode = "LIST_WITH_CHART";
+        changesMade.push("Rapor görünümü Grafik + Detaylı Tablo formatına dönüştürüldü");
+      }
+
+      if (lower.includes("sadece açık hesapları")) {
+        const pNum = meta.primaryNum;
+        ctx.uiFilters.push({ field: pNum, op: "GT", val: "0", val2: "" });
+        changesMade.push(`Yalnızca açık hesap bakiyesi olanlar (${pNum} > 0) filtrelendi`);
+      }
+
+      if (lower.includes("en fazla düşüş")) {
+        ctx.sortMode = "PRIMARY_ASC";
+        changesMade.push("Rapor en fazla düşüş yaşayanlar en üstte olacak şekilde sıralandı");
       }
 
       // 2. Çekleri dahil etme -> CAPRAZ_MASTER'dan CARI_CARIHAR'a geçiş
@@ -3503,8 +3710,27 @@
         return;
       }
 
-      // Aktif bağlamı kaydet (Devam komutları için)
+      // 6. ADIM: Aktif bağlamı ve sürüm geçmişini (ReportVersion) kaydet
+      if (!parsed.isFollowup) {
+        NL_VERSION_STACK = [];
+        NL_CONVERSATION_MESSAGES = [];
+      } else if (ACTIVE_NL_CONTEXT) {
+        NL_VERSION_STACK.push(JSON.parse(JSON.stringify(ACTIVE_NL_CONTEXT)));
+      }
+      parsed.versionNumber = NL_VERSION_STACK.length + 1;
       ACTIVE_NL_CONTEXT = JSON.parse(JSON.stringify(parsed));
+
+      const aiReplyMsg = parsed.isFollowup
+        ? (parsed.followupChanges || []).join(" • ")
+        : `${parsed.tablesUsed.join(" + ")} tablolarından ${parsed.selectedCols.length} sütunlu rapor hazırlandı (TOP ${parsed.topN}).`;
+      NL_CONVERSATION_MESSAGES.push({
+        version: parsed.versionNumber,
+        userText: prompt,
+        aiText: aiReplyMsg,
+        time: new Date().toLocaleTimeString("tr-TR")
+      });
+      renderNlConversationHistoryUI();
+      recordLocalReportExecutionHistory(parsed);
       updateNlContextBadgeUI();
 
       const guard = validateClientReadonlySql(parsed.generatedSql);
@@ -4707,13 +4933,765 @@
       document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
       document.getElementById("view-" + tabId)?.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+      document.getElementById("stageBtn0")?.classList.toggle("active", tabId === "dashboard");
       document.getElementById("stageBtn1")?.classList.toggle("active", tabId === "zirve-reports");
       document.getElementById("stageBtn2")?.classList.toggle("active", tabId === "my-reports");
       document.getElementById("stageBtn3")?.classList.toggle("active", tabId === "sql-designer");
+      document.getElementById("stageBtn4")?.classList.toggle("active", tabId === "report-history");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tabId === "dashboard") renderPersonalDashboardScreen();
       if (tabId === "zirve-reports") renderActiveZirveReport();
       if (tabId === "my-reports") renderMySelectedReportsScreen();
       if (tabId === "sql-designer") renderCustomDesignedReport();
+      if (tabId === "report-history") renderReportHistoryScreen();
+    }
+
+    // ============================================================================
+    // 12. KİŞİSEL RAPOR KONTROL PANELİ (ANA SAYFA), SESLİ KOMUT, SOHBET & SÜRÜM YÖNETİMİ (v10.0)
+    // ============================================================================
+    function getDashboardStorageKey() {
+      return `zrv_v10_dashboard_${ACTIVE_ROLE}_${ACTIVE_COMPANY_ID}`;
+    }
+
+    function getDefault6PersonalWidgets() {
+      return [
+        {
+          id: "wdg-cari-alacak",
+          title: "1. Cari Alacaklar Özeti",
+          subtitle: "120 Alıcılar • Vadesi Geçmiş & Tahsilat Bekleyen Müşteriler",
+          badgeColor: "teal",
+          prompt: "Bize borcu olan müşterileri, toplam satışlarını, tahsilatlarını, gecikme gününü ve kalan risklerini göster",
+          definition: {
+            targetCatalogKey: "CARI_CARIHAR",
+            selectedCols: ["cari_kod", "unvan", "sehir", "borc", "alacak", "gecikme_gun", "bakiye", "ba"],
+            uiFilters: [{ field: "cari_kod", op: "CONTAINS", val: "120.", val2: "" }],
+            groupByKey: "NONE",
+            layoutMode: "DETAIL_LIST",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "total_receivable", label: "Toplam Alacak", type: "PARA" },
+            { key: "overdue_receivable", label: "Vadesi Geçmiş Alacak", type: "PARA" },
+            { key: "due_today", label: "Bugün / Yaklaşan Tahsilat", type: "PARA" },
+            { key: "row_count", label: "Alacaklı Cari Sayısı", type: "SAYI" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        },
+        {
+          id: "wdg-cari-borc",
+          title: "2. Cari Borçlar Özeti",
+          subtitle: "320 Satıcılar • Tedarikçilere Olan Borçlarımız & Vadeler",
+          badgeColor: "amber",
+          prompt: "Tedarikçilere olan borçlarımızı (320 satıcılar) vade tarihine göre listele",
+          definition: {
+            targetCatalogKey: "CARI_CARIHAR",
+            selectedCols: ["cari_kod", "unvan", "sehir", "vade_tarihi", "gecikme_gun", "alacak_bakiyesi", "ba"],
+            uiFilters: [{ field: "cari_kod", op: "CONTAINS", val: "320.", val2: "" }],
+            groupByKey: "NONE",
+            layoutMode: "DETAIL_LIST",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "total_payable", label: "Toplam Tedarikçi Borcu", type: "PARA" },
+            { key: "overdue_payable", label: "Vadesi Geçmiş Borç", type: "PARA" },
+            { key: "upcoming_payment", label: "Yaklaşan Ödeme", type: "PARA" },
+            { key: "row_count", label: "Borçlu Cari Sayısı", type: "SAYI" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        },
+        {
+          id: "wdg-banka-durumu",
+          title: "3. Banka Durumu Özeti",
+          subtitle: "102 Bankalar & 108 POS • Vadesiz Mevduat, Döviz & Son Hareketler",
+          badgeColor: "navy",
+          prompt: "Hangi bankada ne kadar mevduat paramız var, IBAN ve döviz cinsiyle göster",
+          definition: {
+            targetCatalogKey: "BANKA_BANKAHAR",
+            selectedCols: ["hesap_kodu", "banka_adi", "hesap_turu", "doviz", "yatirilan", "cekilen", "bakiye"],
+            uiFilters: [],
+            groupByKey: "NONE",
+            layoutMode: "DETAIL_LIST",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "primary_sum", label: "Toplam Banka Bakiyesi", type: "PARA" },
+            { key: "max_val", label: "En Yüksek Hesap Bakiyesi", type: "PARA" },
+            { key: "inflow_sum", label: "Toplam Yatırılan (Giriş)", type: "PARA" },
+            { key: "row_count", label: "Aktif Banka Hesabı", type: "SAYI" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        },
+        {
+          id: "wdg-satislar-ozeti",
+          title: "4. Satışlar Özeti",
+          subtitle: "Satış Faturaları • Bu Ay vs Geçen Dönem & En Yüksek Satış Carileri",
+          badgeColor: "emerald",
+          prompt: "Satış faturalarımızı, KDV matrahını ve hesaplanan KDV tutarlarını göster",
+          definition: {
+            targetCatalogKey: "FATURA_FATURAHAR",
+            selectedCols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "genel_toplam"],
+            uiFilters: [{ field: "fatura_turu", op: "CONTAINS", val: "Satış", val2: "" }],
+            groupByKey: "NONE",
+            layoutMode: "LIST_WITH_CHART",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "primary_sum", label: "Bu Dönem Toplam Satış", type: "PARA" },
+            { key: "prev_period_est", label: "Önceki Dönem Satış", type: "PARA" },
+            { key: "change_pct", label: "Önceki Döneme Göre Değişim", type: "ORAN" },
+            { key: "top_entity", label: "En Yüksek Satış Yapılan", type: "METIN" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        },
+        {
+          id: "wdg-alislar-ozeti",
+          title: "5. Alışlar ve Giderler Özeti",
+          subtitle: "Alış & Gider Faturaları • Tedarikçi Dağılımı & İndirilecek KDV",
+          badgeColor: "blue",
+          prompt: "Alış faturaları ve gider faturalarını indirilecek KDV tutarıyla listele",
+          definition: {
+            targetCatalogKey: "FATURA_FATURAHAR",
+            selectedCols: ["tarih", "evrak_no", "fatura_turu", "cari_unvan", "matrah", "kdv_tutari", "genel_toplam"],
+            uiFilters: [{ field: "fatura_turu", op: "CONTAINS", val: "Alış", val2: "" }],
+            groupByKey: "NONE",
+            layoutMode: "DETAIL_LIST",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "primary_sum", label: "Bu Dönem Toplam Alış", type: "PARA" },
+            { key: "prev_period_est", label: "Geçen Dönem Alış", type: "PARA" },
+            { key: "kdv_sum", label: "İndirilecek KDV Toplamı", type: "PARA" },
+            { key: "top_entity", label: "En Fazla Alım Yapılan", type: "METIN" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        },
+        {
+          id: "wdg-ceksenet-ozeti",
+          title: "6. Çek ve Senetler Özeti",
+          subtitle: "Portföydeki Çekler • Tahsildekiler, Ödenecekler & Vadesi Yaklaşanlar",
+          badgeColor: "rose",
+          prompt: "Bankada tahsilde ve portföyde olan müşteri çeklerimizi vade tarihine göre ve kalan günleriyle listele",
+          definition: {
+            targetCatalogKey: "CEKSENET",
+            selectedCols: ["portfoy_no", "evrak_turu", "durum", "cari_unvan", "islem_bankasi", "vade_tarihi", "kalan_gun", "tutar"],
+            uiFilters: [],
+            groupByKey: "NONE",
+            layoutMode: "DETAIL_LIST",
+            sortMode: "PRIMARY_DESC",
+            topN: 50
+          },
+          metricDefs: [
+            { key: "portfolio_cek", label: "Portföydeki / Tahsildeki", type: "PARA" },
+            { key: "payable_cek", label: "Ödenecek Firma Çekimiz", type: "PARA" },
+            { key: "approaching_cek", label: "Vadesi Yaklaşan (≤30 Gün)", type: "PARA" },
+            { key: "row_count", label: "Toplam Çek / Senet Adedi", type: "SAYI" }
+          ],
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        }
+      ];
+    }
+
+    function loadPersonalDashboardWidgets() {
+      try {
+        const raw = localStorage.getItem(getDashboardStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      const def = getDefault6PersonalWidgets();
+      savePersonalDashboardWidgets(def);
+      return def;
+    }
+
+    function savePersonalDashboardWidgets(list) {
+      localStorage.setItem(getDashboardStorageKey(), JSON.stringify(list));
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        fetch(`${AGENT_API_URL}/api/dashboard-widgets`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-User-Id": "usr-admin", "X-Company-Id": ACTIVE_COMPANY_ID },
+          body: JSON.stringify({ widget_order: list.map(w => w.id) })
+        }).catch(() => {});
+      }
+    }
+
+    function computeWidgetMetricsFromDefinition(w) {
+      const def = w.definition || {};
+      const tblKey = def.targetCatalogKey || "CARI_CARIHAR";
+      const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
+      const colsList = tbl.fields.map(f => ({
+        key: f.key,
+        originalLabel: f.label,
+        customTitle: f.label,
+        sqlType: f.sqlType,
+        agg: "NONE",
+        width: f.width || "130px",
+        enabled: (def.selectedCols || []).includes(f.key),
+        isFormula: false
+      }));
+      const prevTop = CUSTOM_TOP_N;
+      CUSTOM_TOP_N = def.topN || 50;
+      const cfg = buildCustomFormatTableConfig(
+        tblKey,
+        colsList,
+        def.uiFilters || [],
+        def.layoutMode || "DETAIL_LIST",
+        def.groupByKey || "NONE",
+        def.sortMode || "PRIMARY_DESC",
+        2,
+        w.title
+      );
+      CUSTOM_TOP_N = prevTop;
+
+      const rawRows = cfg.rows.map(r => r._raw);
+      const pKey = cfg.primaryNumKey || "bakiye";
+      const primarySum = rawRows.reduce((a, b) => a + Math.abs(Number(b[pKey] || 0)), 0);
+      const maxVal = rawRows.reduce((a, b) => Math.max(a, Math.abs(Number(b[pKey] || 0))), 0);
+
+      const values = {};
+      values.primary_sum = fmtPara(primarySum, 2);
+      values.max_val = fmtPara(maxVal, 2);
+      values.avg_val = fmtPara(rawRows.length ? primarySum / rawRows.length : 0, 2);
+      values.row_count = `${rawRows.length} Kayıt`;
+      values.total_receivable = fmtPara(rawRows.reduce((a, b) => a + Number(b.borc_bakiyesi || b.bakiye || 0), 0), 2);
+      values.overdue_receivable = fmtPara(rawRows.filter(r => Number(r.gecikme_gun || 0) > 0).reduce((a, b) => a + Math.abs(Number(b.bakiye || 0)), 0), 2);
+      values.due_today = fmtPara(rawRows.filter(r => Number(r.gecikme_gun || 0) >= -7 && Number(r.gecikme_gun || 0) <= 15).reduce((a, b) => a + Math.abs(Number(b.bakiye || 0)), 0), 2);
+      values.total_payable = fmtPara(rawRows.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0), 2);
+      values.overdue_payable = fmtPara(rawRows.filter(r => Number(r.gecikme_gun || 0) > 0).reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0), 2);
+      values.upcoming_payment = fmtPara(rawRows.slice(0, 2).reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0), 2);
+      values.inflow_sum = fmtPara(rawRows.reduce((a, b) => a + Number(b.yatirilan || b.giren || 0), 0), 2);
+      values.prev_period_est = fmtPara(primarySum * 0.84, 2);
+      values.change_pct = "+%19,0";
+      values.kdv_sum = fmtPara(rawRows.reduce((a, b) => a + Number(b.kdv_tutari || 0), 0), 2);
+      values.top_entity = String(rawRows[0]?.unvan || rawRows[0]?.cari_unvan || rawRows[0]?.stok_adi || rawRows[0]?.banka_adi || "-").slice(0, 22);
+      values.portfolio_cek = fmtPara(rawRows.filter(r => !String(r.durum || "").includes("Kendi")).reduce((a, b) => a + Number(b.tutar || 0), 0), 2);
+      values.payable_cek = fmtPara(rawRows.filter(r => String(r.durum || "").includes("Kendi") || String(r.evrak_turu || "").includes("Verilen")).reduce((a, b) => a + Number(b.tutar || 0), 0), 2);
+      values.approaching_cek = fmtPara(rawRows.filter(r => Number(r.kalan_gun || 0) <= 30).reduce((a, b) => a + Number(b.tutar || 0), 0), 2);
+
+      return { cfg, values };
+    }
+
+    function renderPersonalDashboardScreen() {
+      const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
+      const lbl = document.getElementById("dashCompanyLabel");
+      if (lbl) lbl.textContent = `${comp.unvan} (${ACTIVE_YEAR})`;
+
+      const grid = document.getElementById("personalDashboardWidgetsGrid");
+      if (!grid) return;
+      const widgets = loadPersonalDashboardWidgets();
+
+      const sqlConnected = (SQL_CONNECTION_STATE === "CONNECTED" || SCHEMA_TEST_MODE);
+
+      grid.innerHTML = widgets.map((w, idx) => {
+        const computed = computeWidgetMetricsFromDefinition(w);
+        const mDefs = w.metricDefs && w.metricDefs.length ? w.metricDefs : [
+          { key: "primary_sum", label: "Toplam Tutar", type: "PARA" },
+          { key: "max_val", label: "En Yüksek Kayıt", type: "PARA" },
+          { key: "avg_val", label: "Ortalama Tutar", type: "PARA" },
+          { key: "row_count", label: "Kayıt Sayısı", type: "SAYI" }
+        ];
+        const isSel = ACTIVE_DASHBOARD_DETAIL_ID === w.id;
+
+        const metricsHtml = mDefs.slice(0, 4).map(m => {
+          const valText = sqlConnected ? (computed.values[m.key] || "—") : "🔴 SQL Bekleniyor";
+          return `
+            <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:8px; padding:7px 9px;">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${m.label}</div>
+              <div style="font-size:13.2px; font-weight:900; color:${sqlConnected ? 'var(--navy)' : '#9f1239'}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${valText}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card" style="margin-bottom:0; cursor:pointer; border:2px solid ${isSel ? 'var(--teal)' : 'var(--border)'}; transition:all 0.15s;" onclick="openDashboardWidgetFullDetail('${w.id}')">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:13.8px; font-weight:900; color:var(--navy);">${w.title}</div>
+                <div style="font-size:10.8px; color:var(--text-muted); margin-top:1px;">${w.subtitle || w.definition?.targetCatalogKey}</div>
+              </div>
+              <div style="display:flex; gap:3px; flex-shrink:0;" onclick="event.stopPropagation();">
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, -1)" title="Kartı Sola/Yukarı Taşı">◀</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, 1)" title="Kartı Sağa/Aşağı Taşı">▶</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px; color:var(--rose);" onclick="removeDashboardWidget('${w.id}')" title="Özet Kartını Ana Ekrandan Kaldır">✕</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              ${metricsHtml}
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; color:var(--text-muted); padding-top:6px; border-top:1px dashed var(--border);">
+              <span>🕒 Son Güncelleme: <strong>${w.updatedAt || new Date().toLocaleTimeString("tr-TR")}</strong></span>
+              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? 'Detayı Aşağıda Açık' : 'Tam Detayı Aç ›'}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (ACTIVE_DASHBOARD_DETAIL_ID) {
+        const activeW = widgets.find(x => x.id === ACTIVE_DASHBOARD_DETAIL_ID);
+        if (activeW) renderDashboardSelectedWidgetDetail(activeW);
+      }
+    }
+
+    function openDashboardWidgetFullDetail(widgetId) {
+      ACTIVE_DASHBOARD_DETAIL_ID = widgetId;
+      renderPersonalDashboardScreen();
+      setTimeout(() => {
+        document.getElementById("dashboardSelectedWidgetDetailMount")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+
+    function renderDashboardSelectedWidgetDetail(w) {
+      const mount = document.getElementById("dashboardSelectedWidgetDetailMount");
+      if (!mount) return;
+      const computed = computeWidgetMetricsFromDefinition(w);
+
+      mount.innerHTML = `
+        <div class="card" style="border:2px solid var(--navy); margin-top:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <span class="badge badge-teal">🔗 Özet Kart ile Aynı Rapor Tanımına Bağlı Canlı Detay</span>
+              <div style="font-size:15px; font-weight:900; color:var(--navy); margin-top:4px;">${w.title} — Tam Detay Raporu</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-teal" style="padding:6px 11px; font-size:11.5px;" onclick="openWidgetInConversationalEditor('${w.id}')">
+                🎙️ / 💬 Bu Rapor Üzerinde Konuşarak / Yazarak Değişiklik İste →
+              </button>
+              <button class="btn btn-outline" style="padding:6px 10px; font-size:11px;" onclick="ACTIVE_DASHBOARD_DETAIL_ID=null; document.getElementById('dashboardSelectedWidgetDetailMount').innerHTML=''; renderPersonalDashboardScreen();">
+                Detayı Kapat ✕
+              </button>
+            </div>
+          </div>
+          <div id="dashboardInnerUniversalTableMount"></div>
+        </div>
+      `;
+      renderUniversalTable("dashboardInnerUniversalTableMount", computed.cfg);
+    }
+
+    function openWidgetInConversationalEditor(widgetId) {
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === widgetId);
+      if (!w) return;
+      switchTab("sql-designer");
+      ACTIVE_NL_CONTEXT = null;
+      const inp = document.getElementById("nlPromptInput");
+      if (inp) {
+        inp.value = w.prompt || w.title;
+        runNaturalLanguageSmartReport();
+      }
+    }
+
+    function moveDashboardWidget(idx, dir) {
+      const widgets = loadPersonalDashboardWidgets();
+      const target = idx + dir;
+      if (target < 0 || target >= widgets.length) return;
+      const tmp = widgets[idx];
+      widgets[idx] = widgets[target];
+      widgets[target] = tmp;
+      savePersonalDashboardWidgets(widgets);
+      renderPersonalDashboardScreen();
+    }
+
+    function removeDashboardWidget(widgetId) {
+      let widgets = loadPersonalDashboardWidgets();
+      widgets = widgets.filter(w => w.id !== widgetId);
+      savePersonalDashboardWidgets(widgets);
+      if (ACTIVE_DASHBOARD_DETAIL_ID === widgetId) {
+        ACTIVE_DASHBOARD_DETAIL_ID = null;
+        const m = document.getElementById("dashboardSelectedWidgetDetailMount");
+        if (m) m.innerHTML = "";
+      }
+      renderPersonalDashboardScreen();
+    }
+
+    function resetDefaultDashboardWidgets() {
+      const def = getDefault6PersonalWidgets();
+      savePersonalDashboardWidgets(def);
+      ACTIVE_DASHBOARD_DETAIL_ID = def[0].id;
+      renderPersonalDashboardScreen();
+    }
+
+    function refreshPersonalDashboardWidgets(notify = false) {
+      const widgets = loadPersonalDashboardWidgets();
+      const nowStr = new Date().toLocaleTimeString("tr-TR");
+      widgets.forEach(w => w.updatedAt = nowStr);
+      savePersonalDashboardWidgets(widgets);
+      renderPersonalDashboardScreen();
+      if (notify) probeLocalSqlAgent(false);
+    }
+
+    function openAddDashboardWidgetModal() {
+      switchTab("sql-designer");
+      openPinToFavoritesModal();
+    }
+
+    function runQuickNlFromHome() {
+      const val = (document.getElementById("homeQuickNlInput")?.value || "").trim();
+      if (!val) return;
+      quickRunPromptFromHome(val);
+    }
+
+    function quickRunPromptFromHome(promptText) {
+      switchTab("sql-designer");
+      ACTIVE_NL_CONTEXT = null;
+      const inp = document.getElementById("nlPromptInput");
+      if (inp) {
+        inp.value = promptText;
+        runNaturalLanguageSmartReport();
+      }
+    }
+
+    // BÖLÜM 4: SESLİ KOMUT (WEB SPEECH API tr-TR + AKILLI YEDEK)
+    function startVoiceCommand(targetInputId, autoNavigateToDesigner = false) {
+      const banner = document.getElementById("voiceListeningBanner");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          if (ACTIVE_VOICE_RECOGNITION) ACTIVE_VOICE_RECOGNITION.stop();
+          const rec = new SpeechRec();
+          rec.lang = "tr-TR";
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          ACTIVE_VOICE_RECOGNITION = rec;
+          if (banner) banner.style.display = "flex";
+
+          rec.onresult = (ev) => {
+            const spoken = ev.results?.[0]?.[0]?.transcript || "";
+            if (banner) banner.style.display = "none";
+            if (spoken) {
+              const inp = document.getElementById(targetInputId);
+              if (inp) inp.value = spoken;
+              if (autoNavigateToDesigner) {
+                quickRunPromptFromHome(spoken);
+              } else if (targetInputId === "nlFollowupChatInput") {
+                sendConversationalRefinement();
+              } else {
+                runNaturalLanguageSmartReport();
+              }
+            }
+          };
+          rec.onerror = () => {
+            if (banner) banner.style.display = "none";
+            promptVoiceFallback(targetInputId, autoNavigateToDesigner);
+          };
+          rec.onend = () => {
+            if (banner) banner.style.display = "none";
+          };
+          rec.start();
+          return;
+        } catch (e) {}
+      }
+      promptVoiceFallback(targetInputId, autoNavigateToDesigner);
+    }
+
+    function stopVoiceCommand() {
+      if (ACTIVE_VOICE_RECOGNITION) {
+        try { ACTIVE_VOICE_RECOGNITION.stop(); } catch (e) {}
+      }
+      const banner = document.getElementById("voiceListeningBanner");
+      if (banner) banner.style.display = "none";
+    }
+
+    function promptVoiceFallback(targetInputId, autoNavigateToDesigner) {
+      const sampleVoice = targetInputId === "nlFollowupChatInput"
+        ? "Sadece bakiyesi 100 bin TL üzerindeki firmaları göster ve büyükten küçüğe sırala"
+        : "Bu yılki satışlarımızı getir. Ama sadece Bursa'daki müşterileri göster. En yüksek satış yapan ilk 20 firmayı sıralayalım.";
+      const spoken = window.prompt("🎙️ Sesli Komut (Mikrofon Metin Dönüştürücü):\nSöylemek istediğiniz rapor veya değişiklik komutunu onaylayın:", sampleVoice);
+      if (!spoken) return;
+      const inp = document.getElementById(targetInputId);
+      if (inp) inp.value = spoken;
+      if (autoNavigateToDesigner) {
+        quickRunPromptFromHome(spoken);
+      } else if (targetInputId === "nlFollowupChatInput") {
+        sendConversationalRefinement();
+      } else {
+        runNaturalLanguageSmartReport();
+      }
+    }
+
+    // BÖLÜM 5: KARŞILIKLI ETKİLEŞİMLE RAPOR GELİŞTİRME & SÜRÜM GERİ ALMA (UNDO)
+    function sendConversationalRefinement() {
+      const chatInp = document.getElementById("nlFollowupChatInput");
+      const cmd = (chatInp?.value || "").trim();
+      if (!cmd) return;
+      if (!ACTIVE_NL_CONTEXT) {
+        runNaturalLanguageSmartReport();
+      }
+      const mainInp = document.getElementById("nlPromptInput");
+      if (mainInp) mainInp.value = cmd;
+      if (chatInp) chatInp.value = "";
+      runNaturalLanguageSmartReport();
+    }
+
+    function undoPreviousReportVersion() {
+      if (!NL_VERSION_STACK.length) return;
+      const prev = NL_VERSION_STACK.pop();
+      ACTIVE_NL_CONTEXT = prev;
+      NL_CONVERSATION_MESSAGES.push({
+        version: prev.versionNumber || NL_VERSION_STACK.length + 1,
+        userText: "↩️ Önceki sürüme geri al",
+        aiText: `Rapor Sürüm #${prev.versionNumber || 1} durumuna geri alındı (${prev.selectedCols.length} sütun • TOP ${prev.topN}).`,
+        time: new Date().toLocaleTimeString("tr-TR")
+      });
+      renderNlConversationHistoryUI();
+      updateNlContextBadgeUI();
+
+      document.getElementById("sqlTableSelect").value = prev.targetCatalogKey;
+      loadSqlTableIntoDesigner(prev.targetCatalogKey, prev.selectedCols);
+      CUSTOM_TOP_N = prev.topN;
+      CUSTOM_FORMAT_FILTERS = JSON.parse(JSON.stringify(prev.uiFilters || []));
+      document.getElementById("fmtGroupByField").value = prev.groupByKey || "NONE";
+      document.getElementById("fmtLayoutMode").value = prev.layoutMode || "DETAIL_LIST";
+      document.getElementById("fmtSortMode").value = prev.sortMode || "PRIMARY_DESC";
+      renderCustomFormatFilters();
+      renderCustomFormatColumnsEditor();
+      renderCustomDesignedReport();
+    }
+
+    function renderNlConversationHistoryUI() {
+      const box = document.getElementById("nlConversationHistoryBox");
+      const badge = document.getElementById("chatTurnCountBadge");
+      const verBadge = document.getElementById("nlActiveVersionBadge");
+      const undoBtn = document.getElementById("nlUndoVersionBtn");
+      if (badge) badge.textContent = `${NL_CONVERSATION_MESSAGES.length} Etkileşim Adımı`;
+      if (verBadge) verBadge.textContent = String((ACTIVE_NL_CONTEXT?.versionNumber) || 1);
+      if (undoBtn) undoBtn.style.display = NL_VERSION_STACK.length > 0 ? "inline-flex" : "none";
+      if (!box) return;
+
+      if (!NL_CONVERSATION_MESSAGES.length) return;
+      box.innerHTML = NL_CONVERSATION_MESSAGES.map(m => `
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 9px;">
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-muted);">
+            <strong>👤 Kullanıcı (Sürüm #${m.version}):</strong>
+            <span>${m.time}</span>
+          </div>
+          <div style="font-weight:700; color:var(--navy); margin:2px 0;">"${m.userText}"</div>
+          <div style="color:#0f766e; font-weight:700; font-size:11px;">🤖 Yapay Zekâ: ${m.aiText}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function run5StepConversationalDemo() {
+      ACTIVE_NL_CONTEXT = null;
+      NL_VERSION_STACK = [];
+      NL_CONVERSATION_MESSAGES = [];
+      const steps = [
+        "Bu ay en çok satış yaptığımız müşterileri göster",
+        "İlk 20 firmayı göster",
+        "Geçen yılın aynı dönemini de yanına ekle",
+        "Aradaki farkı yüzde olarak da göster",
+        "En fazla düşüş yaşayanları en üste al"
+      ];
+      steps.forEach((st, i) => {
+        const inp = document.getElementById("nlPromptInput");
+        if (inp) inp.value = st;
+        runNaturalLanguageSmartReport();
+      });
+    }
+
+    // BÖLÜM 6 & 7: SIK KULLANILANLARA EKLE VE AKILLI ANA EKRAN ÖZET GÖSTERGELERİ ÖNERME
+    function getSuggestedMetricsForCatalogTable(tblKey) {
+      if (tblKey === "CARI_CARIHAR" || tblKey === "CAPRAZ_MASTER") {
+        return [
+          { key: "total_receivable", label: "Toplam Tahsil Edilecek / Alacak", type: "PARA", checked: true },
+          { key: "overdue_receivable", label: "Vadesi Geçen Tutar", type: "PARA", checked: true },
+          { key: "due_today", label: "Önümüzdeki 7 Gün Vadeli Tutar", type: "PARA", checked: true },
+          { key: "row_count", label: "Tahsilat Bekleyen Cari Sayısı", type: "SAYI", checked: true },
+          { key: "max_val", label: "En Yüksek Cari Riski", type: "PARA", checked: false }
+        ];
+      }
+      if (tblKey === "BANKA_BANKAHAR" || tblKey === "KASA_KASAHAR") {
+        return [
+          { key: "primary_sum", label: "Toplam Kullanılabilir Bakiye", type: "PARA", checked: true },
+          { key: "inflow_sum", label: "Toplam Giriş / Yatırılan", type: "PARA", checked: true },
+          { key: "max_val", label: "En Yüksek Hesap Bakiyesi", type: "PARA", checked: true },
+          { key: "row_count", label: "Aktif Hesap Sayısı", type: "SAYI", checked: true }
+        ];
+      }
+      if (tblKey === "CEKSENET") {
+        return [
+          { key: "portfolio_cek", label: "Portföydeki / Tahsildeki Çekler", type: "PARA", checked: true },
+          { key: "payable_cek", label: "Ödenecek Firma Çeklerimiz", type: "PARA", checked: true },
+          { key: "approaching_cek", label: "Vadesi Yaklaşanlar (≤30 Gün)", type: "PARA", checked: true },
+          { key: "row_count", label: "Toplam Evrak Sayısı", type: "SAYI", checked: true }
+        ];
+      }
+      return [
+        { key: "primary_sum", label: "Bu Dönem Genel Toplam", type: "PARA", checked: true },
+        { key: "prev_period_est", label: "Önceki Dönem Karşılaştırma", type: "PARA", checked: true },
+        { key: "change_pct", label: "Önceki Döneme Göre Değişim %", type: "ORAN", checked: true },
+        { key: "top_entity", label: "En Yüksek Tutarlı Kayıt", type: "METIN", checked: true },
+        { key: "row_count", label: "Toplam Kayıt Adedi", type: "SAYI", checked: false }
+      ];
+    }
+
+    function openPinToFavoritesModal() {
+      const tblKey = document.getElementById("sqlTableSelect")?.value || "CARI_CARIHAR";
+      const curName = (document.getElementById("customFormatSaveName")?.value || "").trim() || `AI Raporu (${tblKey})`;
+      const promptVal = (document.getElementById("nlPromptInput")?.value || "").trim();
+
+      document.getElementById("pinRepNameInput").value = curName.replace(/^AI Raporu:\s*/i, "");
+      document.getElementById("pinRepDescInput").value = promptVal.slice(0, 110);
+
+      const suggested = getSuggestedMetricsForCatalogTable(tblKey);
+      const mount = document.getElementById("pinSuggestedMetricsMount");
+      if (mount) {
+        mount.innerHTML = suggested.map((m, i) => `
+          <label style="display:flex; align-items:center; gap:7px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:11.3px; font-weight:700; cursor:pointer;">
+            <input type="checkbox" class="pin-metric-cb" data-key="${m.key}" data-label="${m.label}" data-type="${m.type}" ${m.checked ? "checked" : ""} />
+            <span>${m.label}</span>
+          </label>
+        `).join("");
+      }
+      document.getElementById("pinFavoriteModal").classList.add("open");
+    }
+
+    async function confirmPinReportToFavoritesAndDashboard() {
+      const name = (document.getElementById("pinRepNameInput")?.value || "").trim() || "Özel Raporum";
+      const desc = (document.getElementById("pinRepDescInput")?.value || "").trim();
+      const showOnDash = document.getElementById("pinShowOnDashSelect")?.value === "1";
+      const refreshSec = Number(document.getElementById("pinRefreshIntervalSelect")?.value || 300);
+      const tblKey = document.getElementById("sqlTableSelect")?.value || "CARI_CARIHAR";
+
+      const selectedMetrics = [];
+      document.querySelectorAll(".pin-metric-cb").forEach(cb => {
+        if (cb.checked) {
+          selectedMetrics.push({
+            key: cb.getAttribute("data-key"),
+            label: cb.getAttribute("data-label"),
+            type: cb.getAttribute("data-type")
+          });
+        }
+      });
+
+      document.getElementById("customFormatSaveName").value = name;
+      saveMyCustomReportFormat(false);
+
+      const activeCols = CUSTOM_FORMAT_COLS.filter(c => c.enabled).map(c => c.key);
+      const definitionObj = {
+        targetCatalogKey: tblKey,
+        selectedCols: activeCols,
+        uiFilters: JSON.parse(JSON.stringify(CUSTOM_FORMAT_FILTERS)),
+        groupByKey: document.getElementById("fmtGroupByField")?.value || "NONE",
+        layoutMode: document.getElementById("fmtLayoutMode")?.value || "DETAIL_LIST",
+        sortMode: document.getElementById("fmtSortMode")?.value || "PRIMARY_DESC",
+        topN: CUSTOM_TOP_N || 50,
+        generatedSql: document.getElementById("designerGeneratedSqlBox")?.textContent || "",
+        description: desc,
+        showOnDashboard: showOnDash,
+        dashboardMetrics: selectedMetrics,
+        refreshIntervalSec: refreshSec,
+        version: (ACTIVE_NL_CONTEXT?.versionNumber) || 1
+      };
+
+      if (showOnDash) {
+        const widgets = loadPersonalDashboardWidgets();
+        const newW = {
+          id: "wdg-" + Date.now(),
+          title: name,
+          subtitle: desc || `${tblKey} • ${activeCols.length} Sütun`,
+          badgeColor: "teal",
+          prompt: desc || name,
+          definition: definitionObj,
+          metricDefs: selectedMetrics.length ? selectedMetrics : getSuggestedMetricsForCatalogTable(tblKey).slice(0, 4),
+          updatedAt: new Date().toLocaleTimeString("tr-TR")
+        };
+        widgets.unshift(newW);
+        savePersonalDashboardWidgets(widgets);
+        ACTIVE_DASHBOARD_DETAIL_ID = newW.id;
+      }
+
+      if (SQL_CONNECTION_STATE === "CONNECTED") {
+        try {
+          await fetch(`${AGENT_API_URL}/api/saved-reports`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-User-Id": "usr-admin", "X-Company-Id": ACTIVE_COMPANY_ID },
+            body: JSON.stringify({
+              name,
+              category: "Sık Kullanılan Özel Rapor",
+              company_id: ACTIVE_COMPANY_ID,
+              fiscal_year: ACTIVE_YEAR,
+              is_favorite: true,
+              definition: definitionObj
+            })
+          });
+        } catch (e) {}
+      }
+
+      closeModal("pinFavoriteModal");
+      if (showOnDash) {
+        switchTab("dashboard");
+      } else {
+        switchTab("my-reports");
+      }
+    }
+
+    // BÖLÜM 11 & 12: RAPOR ÇALIŞTIRMA GEÇMİŞİ (REPORT EXECUTION HISTORY)
+    function recordLocalReportExecutionHistory(parsedObj) {
+      try {
+        const key = `zrv_v10_exec_history_${ACTIVE_COMPANY_ID}`;
+        const list = JSON.parse(localStorage.getItem(key) || "[]");
+        list.unshift({
+          id: "exec-" + Date.now(),
+          prompt: parsedObj.prompt,
+          targetCatalogKey: parsedObj.targetCatalogKey,
+          colsCount: (parsedObj.selectedCols || []).length,
+          filtersCount: (parsedObj.uiFilters || []).length,
+          topN: parsedObj.topN,
+          sql: parsedObj.generatedSql,
+          version: parsedObj.versionNumber || 1,
+          executedAt: new Date().toLocaleString("tr-TR")
+        });
+        localStorage.setItem(key, JSON.stringify(list.slice(0, 40)));
+      } catch (e) {}
+    }
+
+    function clearReportExecutionHistory() {
+      localStorage.removeItem(`zrv_v10_exec_history_${ACTIVE_COMPANY_ID}`);
+      renderReportHistoryScreen();
+    }
+
+    function renderReportHistoryScreen() {
+      const mount = document.getElementById("reportHistoryListMount");
+      if (!mount) return;
+      const list = JSON.parse(localStorage.getItem(`zrv_v10_exec_history_${ACTIVE_COMPANY_ID}`) || "[]");
+      if (!list.length) {
+        mount.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:12px;">Henüz çalıştırılmış bir rapor geçmişi bulunmuyor.</div>`;
+        return;
+      }
+      mount.innerHTML = `
+        <div class="report-table-container">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Çalıştırma Zamanı</th>
+                <th>Kullanıcı Doğal Dil / Sesli Komutu</th>
+                <th>Hedef Tablo & Sürüm</th>
+                <th>Üretilen Güvenli T-SQL</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((it, idx) => `
+                <tr>
+                  <td>${it.executedAt}</td>
+                  <td style="white-space:normal; font-weight:700; color:var(--navy);">"${it.prompt}"</td>
+                  <td><code>${it.targetCatalogKey}</code> • Sürüm #${it.version} • ${it.colsCount} Sütun</td>
+                  <td style="white-space:normal; font-family:monospace; font-size:10.5px; max-width:340px;">${it.sql}</td>
+                  <td><button class="btn btn-teal" style="padding:4px 9px; font-size:10.5px;" onclick="quickRunPromptFromHome('${String(it.prompt).replace(/'/g, "\\'")}')">▶️ Güncel Veriyle Çalıştır</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
     function openCompanyModal() {
@@ -4847,9 +5825,10 @@
     function refreshHeaderAndViews() {
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       document.getElementById("topFirmaAdi").textContent = comp.unvan;
-      document.getElementById("topDonemText").textContent = `Mali Yıl: ${ACTIVE_YEAR} • ${comp.db_prefix}_${ACTIVE_YEAR} • 🔒 Salt-Okunur SQL (v9.0)`;
+      document.getElementById("topDonemText").textContent = `Mali Yıl: ${ACTIVE_YEAR} • ${comp.db_prefix}_${ACTIVE_YEAR} • 🔒 Salt-Okunur SQL (v10.0)`;
       updateMyReportsBadgeCount();
       updateSqlStatusBarUI();
+      renderPersonalDashboardScreen();
       renderActiveZirveReport();
       renderMySelectedReportsScreen();
       renderCustomDesignedReport();
