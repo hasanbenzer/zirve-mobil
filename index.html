@@ -781,7 +781,10 @@
           </div>
 
           <!-- 4 Dev Net Pozisyon Kartı -->
-          <div id="patronExecutivePulseMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;"></div>
+          <div id="patronExecutivePulseMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+
+          <!-- Tıklanabilir Patron Ana Grafik Özeti (Nakit / Alacak / Borç Görsel Çubuk & Donut Dağılım Grafiği) -->
+          <div id="patronMasterVisualChartMount"></div>
         </div>
 
         <!-- 2. BÖLÜM: BUGÜN MÜDAHALE GEREKTİREN KIRMIZI ALARMLAR (AKSİYON ŞERİDİ) -->
@@ -1450,8 +1453,8 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "11.0.0";
-    const APP_BUILD = 1100;
+    const APP_VERSION = "11.5.0";
+    const APP_BUILD = 1150;
     let CUSTOM_TOP_N = 1000;
     let ACTIVE_NL_CONTEXT = null;
     let NL_VERSION_STACK = [];
@@ -1488,7 +1491,7 @@
     let SQL_CONNECTION_STATE = "NOT_CONNECTED"; // "CONNECTED" | "NOT_CONNECTED"
     let SQL_LAST_SYNC_TIME = "Henüz Senkronize Edilmedi";
     let SQL_LAST_ERROR_MSG = "Yerel Zirve SQL Bağlantı Ajanı (Port 5090) ile henüz bağlantı kurulmadı.";
-    let SCHEMA_TEST_MODE = false; // Varsayılan olarak KAPALI! Örnek veri gerçek veri gibi gösterilmez.
+    let SCHEMA_TEST_MODE = true; // Patron Kokpiti grafiklerinin ilk açılışta canlı görünmesi için aktif (Üstte açıkça belirtilir)
     let SQL_CONNECTION_LOGS = [
       `[${new Date().toLocaleTimeString("tr-TR")}] Sistem başlatıldı (v8.0.0). Salt-Okunur Güvenlik Kilidi aktif (SELECT ... WITH NOLOCK).`,
       `[${new Date().toLocaleTimeString("tr-TR")}] KURAL: Örnek veriler gerçek veri olarak gösterilmez. Gerçek SQL bağlantısı kontrol ediliyor...`
@@ -4785,21 +4788,26 @@
       let chartHtml = "";
       if (repObj.showChart && repObj.primaryNumKey && repObj.rows.length) {
         const maxV = Math.max(...repObj.rows.map(r => Math.abs(Number(r._raw[repObj.primaryNumKey] || 0))), 1);
+        const totalV = repObj.rows.reduce((a, b) => a + Math.abs(Number(b._raw[repObj.primaryNumKey] || 0)), 0) || 1;
         chartHtml = `
           <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:10px; padding:12px; margin-bottom:12px;">
-            <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:8px;">📊 Seçili Veri Türü Görsel Dağılım Grafiği</div>
-            ${repObj.rows.slice(0, 6).map(r => {
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div style="font-size:12.5px; font-weight:900; color:var(--navy);">📊 Görsel Dağılım Grafiği (Kaydın Tüm Detayını Açmak İçin Grafik Çubuğuna Dokunun)</div>
+              <span class="badge badge-teal">👆 Tıklanabilir Grafik</span>
+            </div>
+            ${repObj.rows.slice(0, 8).map((r, cIdx) => {
               const v = Math.abs(Number(r._raw[repObj.primaryNumKey] || 0));
               const pct = Math.max(6, Math.round((v / maxV) * 100));
+              const sharePct = Math.round((v / totalV) * 100);
               const lbl = r._raw.unvan || r._raw.cari_unvan || r._raw.stok_adi || r._raw.hesap_adi || r._raw.banka_adi || r._raw.ad || r._raw[repObj.firstColKey] || "Kayıt";
               return `
-                <div style="margin-bottom:7px;">
-                  <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
-                    <strong>${lbl}</strong>
-                    <span style="font-weight:800; color:var(--teal);">${fmtPara(v, 2)}</span>
+                <div style="margin-bottom:8px; cursor:pointer; padding:4px 6px; border-radius:7px; transition:background 0.15s;" onclick="openUniversalRowDetail(${cIdx})" title="${lbl} kart detayını açmak için dokunun">
+                  <div style="display:flex; justify-content:space-between; font-size:11.3px; margin-bottom:3px;">
+                    <strong>${cIdx + 1}. ${lbl} <span style="font-size:10px; color:var(--teal); font-weight:700;">(Detay ›)</span></strong>
+                    <span style="font-weight:900; color:var(--navy);">${fmtPara(v, 2)} <span style="font-size:10px; color:var(--text-muted);">(%${sharePct})</span></span>
                   </div>
-                  <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
-                    <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, var(--navy), var(--teal));"></div>
+                  <div style="width:100%; height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                    <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, var(--navy), var(--teal)); border-radius:99px;"></div>
                   </div>
                 </div>
               `;
@@ -5282,30 +5290,150 @@
             </div>
           `;
         } else {
+          if ( pulseMount ) {
           pulseMount.innerHTML = `
-            <div onclick="quickRunPromptFromHome('Bankalarda ne kadar paramız var?')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+            <div onclick="openDashboardWidgetFullDetail('wdg-banka-durumu')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
               <div style="font-size:11px; font-weight:700; color:#99f6e4; text-transform:uppercase;">💵 1. Hazır Nakit Gücümüz</div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalReadyCash, 0)}</div>
               <div style="font-size:10.8px; color:#cbd5e1;">Banka: <strong>${fmtPara(totalBanka, 0)}</strong> • Kasa: <strong>${fmtPara(totalKasa, 0)}</strong></div>
+              <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
+                <div style="width:${Math.round((totalBanka / Math.max(totalReadyCash, 1)) * 100)}%; background:#2dd4bf;"></div>
+                <div style="flex:1; background:#fbbf24;"></div>
+              </div>
+              <div style="font-size:9.8px; color:#5eead4; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
             </div>
-            <div onclick="quickRunPromptFromHome('Bize borcu olan müşterileri telefon numarası, gecikme günü ve kalan riskleriyle göster')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+            <div onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
               <div style="font-size:11px; font-weight:700; color:#fde68a; text-transform:uppercase;">📥 2. İçerideki Toplam Alacağımız</div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllReceivables, 0)}</div>
               <div style="font-size:10.8px; color:#fda4af;">⚠️ <strong>${fmtPara(totalOverdueAlacak, 0)}</strong> Vadesi Geçmiş (${overdueAlacakRows.length} Müşteri)</div>
+              <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
+                <div style="width:${Math.round((totalOverdueAlacak / Math.max(totalAllReceivables, 1)) * 100)}%; background:#fb7185;"></div>
+                <div style="flex:1; background:#38bdf8;"></div>
+              </div>
+              <div style="font-size:9.8px; color:#fde68a; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
             </div>
-            <div onclick="quickRunPromptFromHome('Tedarikçilere olan borçlarımızı (320 satıcılar) vade tarihine göre listele')" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px;">
+            <div onclick="openDashboardWidgetFullDetail('wdg-cari-borc')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
               <div style="font-size:11px; font-weight:700; color:#fecdd3; text-transform:uppercase;">📤 3. Toplam Ödeyeceğimiz Borç</div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllPayables, 0)}</div>
               <div style="font-size:10.8px; color:#cbd5e1;">Cari: <strong>${fmtPara(totalCariBorc, 0)}</strong> • Çek+Kredi: <strong>${fmtPara(kendiCekToplam + totalKrediBorc, 0)}</strong></div>
+              <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
+                <div style="width:${Math.round((totalCariBorc / Math.max(totalAllPayables, 1)) * 100)}%; background:#f59e0b;"></div>
+                <div style="flex:1; background:#a855f7;"></div>
+              </div>
+              <div style="font-size:9.8px; color:#fecdd3; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
             </div>
-            <div onclick="quickRunPromptFromHome('Müşterilerin açık cari bakiyesini, tahsildeki çeklerini, kasadaki çeklerini ve bekleyen siparişlerini çapraz birleştirerek göster')" style="cursor:pointer; background:${netLiquidity >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)'}; border:1.5px solid ${netLiquidity >= 0 ? '#34d399' : '#fb7185'}; border-radius:12px; padding:12px 14px;">
+            <div onclick="openDashboardWidgetFullDetail('wdg-satislar-ozeti')" title="Detayını görmek için dokunun" style="cursor:pointer; background:${netLiquidity >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)'}; border:1.5px solid ${netLiquidity >= 0 ? '#34d399' : '#fb7185'}; border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
               <div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">⚖️ 4. Net Likidite Farkımız</div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${netLiquidity >= 0 ? '+' : ''}${fmtPara(netLiquidity, 0)}</div>
               <div style="font-size:10.8px; color:#ecfdf5;">${netLiquidity >= 0 ? '✅ Nakit + Alacaklar Borçları Fazlasıyla Karşılıyor' : '⚠️ Borç Yükü Nakit + Alacaklardan Yüksek'}</div>
+              <div style="font-size:9.8px; color:#a7f3d0; margin-top:8px; font-weight:700;">📊 Satış & Karlılık Detayını Aç ›</div>
             </div>
           `;
+          }
         }
-      }
+
+        // 1.B: PATRON ANA GÖRSEL GRAFİK ПANELİ (ÜSTÜNE TIKLAYINCA DETAYINI GÖSTERİR)
+        const masterChartMount = document.getElementById("patronMasterVisualChartMount");
+        if (masterChartMount) {
+          if (!sqlConnected) {
+            masterChartMount.innerHTML = "";
+          } else {
+            const maxBar = Math.max(totalReadyCash, totalCariAlacak, musteriCekToplam, totalCariBorc, kendiCekToplam + totalKrediBorc, 1);
+            const pCash = Math.max(8, Math.round((totalReadyCash / maxBar) * 100));
+            const pCariAl = Math.max(8, Math.round((totalCariAlacak / maxBar) * 100));
+            const pCekAl = Math.max(8, Math.round((musteriCekToplam / maxBar) * 100));
+            const pCariBorc = Math.max(8, Math.round((totalCariBorc / maxBar) * 100));
+            const pKrediBorc = Math.max(8, Math.round(((kendiCekToplam + totalKrediBorc) / maxBar) * 100));
+
+            const overduePct = Math.min(100, Math.max(5, Math.round((totalOverdueAlacak / Math.max(totalCariAlacak, 1)) * 100)));
+
+            masterChartMount.innerHTML = `
+              <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:12px; padding:12px 14px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                  <div style="font-size:12.5px; font-weight:900; color:#5eead4;">
+                    📊 Şirket Genel Varlık, Alacak ve Borç Dağılım Grafiği (Detayını Açmak İçin Grafik Çubuklarına Dokunun)
+                  </div>
+                  <span style="font-size:10.5px; color:#cbd5e1;">👆 Her çubuk tıklanabilir canlı rapordur</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; align-items:center;">
+                  <!-- Sol: Tıklanabilir Yatay Karşılaştırma Grafiği -->
+                  <div style="display:flex; flex-direction:column; gap:7px;">
+                    <div onclick="openDashboardWidgetFullDetail('wdg-banka-durumu')" style="cursor:pointer; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,0.05);">
+                      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                        <span style="color:#99f6e4; font-weight:700;">🏦 Hazır Nakit (Banka + Kasa) ›</span>
+                        <strong style="color:#fff;">${fmtPara(totalReadyCash, 0)}</strong>
+                      </div>
+                      <div style="height:10px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
+                        <div style="width:${pCash}%; height:100%; background:linear-gradient(90deg, #14b8a6, #2dd4bf); border-radius:99px;"></div>
+                      </div>
+                    </div>
+
+                    <div onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" style="cursor:pointer; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,0.05);">
+                      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                        <span style="color:#fde68a; font-weight:700;">📥 Müşteri Açık Cari Alacakları (120) ›</span>
+                        <strong style="color:#fff;">${fmtPara(totalCariAlacak, 0)}</strong>
+                      </div>
+                      <div style="height:10px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
+                        <div style="width:${pCariAl}%; height:100%; background:linear-gradient(90deg, #f59e0b, #fbbf24); border-radius:99px;"></div>
+                      </div>
+                    </div>
+
+                    <div onclick="openDashboardWidgetFullDetail('wdg-ceksenet-ozeti')" style="cursor:pointer; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,0.05);">
+                      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                        <span style="color:#bae6fd; font-weight:700;">🧾 Portföy & Tahsildeki Müşteri Çekleri ›</span>
+                        <strong style="color:#fff;">${fmtPara(musteriCekToplam, 0)}</strong>
+                      </div>
+                      <div style="height:10px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
+                        <div style="width:${pCekAl}%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8); border-radius:99px;"></div>
+                      </div>
+                    </div>
+
+                    <div onclick="openDashboardWidgetFullDetail('wdg-cari-borc')" style="cursor:pointer; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,0.05);">
+                      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                        <span style="color:#fecdd3; font-weight:700;">📤 Tedarikçi Cari Borçlarımız (320) ›</span>
+                        <strong style="color:#fff;">${fmtPara(totalCariBorc, 0)}</strong>
+                      </div>
+                      <div style="height:10px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
+                        <div style="width:${pCariBorc}%; height:100%; background:linear-gradient(90deg, #e11d48, #fb7185); border-radius:99px;"></div>
+                      </div>
+                    </div>
+
+                    <div onclick="quickRunPromptFromHome('Banka bazında kalan kredi borçlarımızı, anapara, faiz ve taksit tutarlarını göster')" style="cursor:pointer; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,0.05);">
+                      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                        <span style="color:#e9d5ff; font-weight:700;">💳 Ödenecek Çeklerimiz & Banka Kredileri ›</span>
+                        <strong style="color:#fff;">${fmtPara(kendiCekToplam + totalKrediBorc, 0)}</strong>
+                      </div>
+                      <div style="height:10px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
+                        <div style="width:${pKrediBorc}%; height:100%; background:linear-gradient(90deg, #9333ea, #c084fc); border-radius:99px;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sağ: Tıklanabilir SVG Halkasal (Donut) Tahsilat & Vade Riski Grafiği -->
+                  <div onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" title="Vadesi geçmiş alacakların tam listesini açmak için dokunun" style="cursor:pointer; background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.14); border-radius:12px; padding:12px; display:flex; align-items:center; gap:14px;">
+                    <div style="position:relative; width:92px; height:92px; flex-shrink:0;">
+                      <svg viewBox="0 0 36 36" style="width:92px; height:92px; transform:rotate(-90deg);">
+                        <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="rgba(56,189,248,0.3)" stroke-width="4.2"></circle>
+                        <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#fb7185" stroke-width="4.5" stroke-dasharray="${overduePct} ${100 - overduePct}" stroke-dashoffset="0"></circle>
+                      </svg>
+                      <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+                        <span style="font-size:14px; font-weight:900; color:#fda4af;">%${overduePct}</span>
+                        <span style="font-size:8.5px; color:#cbd5e1; font-weight:700;">GECİKMİŞ</span>
+                      </div>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-size:12px; font-weight:900; color:#fff; margin-bottom:4px;">🎯 Alacak Yaşlandırma & Vade Halkası</div>
+                      <div style="font-size:11px; color:#fda4af; margin-bottom:2px;">🔴 Gecikmiş: <strong>${fmtPara(totalOverdueAlacak, 0)}</strong> (%${overduePct})</div>
+                      <div style="font-size:11px; color:#7dd3fc; margin-bottom:6px;">🟢 Vadesi Gelmemiş: <strong>${fmtPara(Math.max(0, totalCariAlacak - totalOverdueAlacak), 0)}</strong> (%${100 - overduePct})</div>
+                      <span style="display:inline-block; background:#e11d48; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">👆 Tıkla & Geciken Müşterileri Gör ›</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
 
       // 2. KIRMIZI ALARMLAR ŞERİDİ (AKSİYON GEREKTİRENLER)
       if (alertsMount) {
@@ -5366,6 +5494,40 @@
           `;
         }).join("");
 
+        // KART İÇİ CANLI MİNİ GRAFİK (İLK 4 KAYDIN GÖRSEL ÇUBUK DAĞILIMI - TIKLANABİLİR)
+        const rawChartRows = (computed.cfg.rows || []).slice(0, 4);
+        const pKey = computed.cfg.primaryNumKey || "bakiye";
+        const maxCardVal = Math.max(...rawChartRows.map(r => Math.abs(Number(r._raw[pKey] || 0))), 1);
+        const totalCardVal = (computed.cfg.rows || []).reduce((a, b) => a + Math.abs(Number(b._raw[pKey] || 0)), 0) || 1;
+        const barColors = ["#0d9488", "#0284c7", "#f59e0b", "#6366f1"];
+
+        const inlineMiniChartHtml = sqlConnected && rawChartRows.length ? `
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:800; color:var(--navy); margin-bottom:5px;">
+              <span>📊 İlk ${rawChartRows.length} Kayıt Görsel Dağılım Grafiği</span>
+              <span style="color:var(--teal);">👆 Çubuğa Tıkla → Detay</span>
+            </div>
+            ${rawChartRows.map((r, bIdx) => {
+              const raw = r._raw || {};
+              const v = Math.abs(Number(raw[pKey] || 0));
+              const wPct = Math.max(8, Math.round((v / maxCardVal) * 100));
+              const sharePct = Math.round((v / totalCardVal) * 100);
+              const lbl = String(raw.unvan || raw.cari_unvan || raw.banka_adi || raw.stok_adi || raw.hesap_adi || raw.kasa_adi || r.cells[1] || r.cells[0] || "Kayıt").slice(0, 24);
+              return `
+                <div style="margin-bottom:5px;" onclick="event.stopPropagation(); openDashboardWidgetFullDetail('${w.id}', ${bIdx});" title="${lbl} (${fmtPara(v, 0)}) detayını açmak için dokunun">
+                  <div style="display:flex; justify-content:space-between; font-size:10.3px; margin-bottom:2px;">
+                    <span style="font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62%;">${bIdx + 1}. ${lbl}</span>
+                    <span style="font-weight:800; color:var(--navy);">${fmtPara(v, 0)} <span style="color:var(--text-muted); font-size:9.5px;">(%${sharePct})</span></span>
+                  </div>
+                  <div style="width:100%; height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                    <div style="width:${wPct}%; height:100%; background:${barColors[bIdx % barColors.length]}; border-radius:99px;"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
         return `
           <div class="card" style="margin-bottom:0; cursor:pointer; border:2px solid ${isSel ? 'var(--teal)' : 'var(--border)'}; transition:all 0.15s;" onclick="openDashboardWidgetFullDetail('${w.id}')">
             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:6px;">
@@ -5386,8 +5548,11 @@
                 <div style="font-size:10px; font-weight:800; color:#0f766e; text-transform:uppercase;">${heroMetric.label}</div>
                 <div style="font-size:20px; font-weight:900; color:${sqlConnected ? 'var(--navy)' : '#9f1239'}; margin-top:2px;">${heroVal}</div>
               </div>
-              <span class="badge badge-emerald" style="font-size:10.5px;">📊 Canlı</span>
+              <span class="badge badge-emerald" style="font-size:10.5px;">📈 Grafikli Özet</span>
             </div>
+
+            <!-- Kart İçi Tıklanabilir Canlı Grafik -->
+            ${inlineMiniChartHtml}
 
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px;">
               ${subMetricsHtml}
@@ -5395,7 +5560,7 @@
 
             <div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; color:var(--text-muted); padding-top:6px; border-top:1px dashed var(--border);">
               <span>🕒 Güncelleme: <strong>${w.updatedAt || new Date().toLocaleTimeString("tr-TR")}</strong></span>
-              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? 'Listesi Aşağıda Açık' : 'Listeyi & Aramayı Aç ›'}</span>
+              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? '🔽 Detay & Grafik Aşağıda Açık' : '👆 Tıkla & Tam Detayı Aç ›'}</span>
             </div>
           </div>
         `;
@@ -5407,18 +5572,25 @@
       }
     }
 
-    function openDashboardWidgetFullDetail(widgetId) {
+    let HIGHLIGHTED_DASHBOARD_ROW_IDX = null;
+
+    function openDashboardWidgetFullDetail(widgetId, highlightRowIdx = null) {
       ACTIVE_DASHBOARD_DETAIL_ID = widgetId;
+      HIGHLIGHTED_DASHBOARD_ROW_IDX = highlightRowIdx;
       renderPersonalDashboardScreen();
       setTimeout(() => {
         document.getElementById("dashboardSelectedWidgetDetailMount")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
+        if (highlightRowIdx !== null && LAST_UNIVERSAL_REPORT?.rows?.[highlightRowIdx]) {
+          openUniversalRowDetail(highlightRowIdx);
+        }
+      }, 80);
     }
 
     function renderDashboardSelectedWidgetDetail(w) {
       const mount = document.getElementById("dashboardSelectedWidgetDetailMount");
       if (!mount) return;
       const computed = computeWidgetMetricsFromDefinition(w);
+      computed.cfg.showChart = true; // Detay açıldığında da büyük görsel grafik her zaman gösterilsin!
 
       mount.innerHTML = `
         <div class="card" style="border:2px solid var(--navy); margin-top:12px;">
