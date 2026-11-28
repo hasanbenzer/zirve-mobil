@@ -798,9 +798,10 @@
                 <div style="display:flex; flex-direction:column; gap:5px; font-size:11.3px; font-weight:700;">
                   <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecPulse" checked onchange="savePatronSectionConfig()" /> 👔 1. Şirketin Bugünkü Finansal Nabzı (4 Dev Rakam)</label>
                   <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecMasterChart" checked onchange="savePatronSectionConfig()" /> 📊 2. Genel Varlık/Borç & Yaşlandırma Halkası Grafiği</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecAlerts" checked onchange="savePatronSectionConfig()" /> 🚨 3. Müdahale Gerektiren Kırmızı Alarmlar</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecVoice" checked onchange="savePatronSectionConfig()" /> 🎙️ 4. Hızlı Sesli & Doğal Dil Soru Çubuğu</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecWidgets" checked onchange="savePatronSectionConfig()" /> 📈 5. Kişisel Grafikli Özet Kartlarım</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecBalanceSheet" checked onchange="savePatronSectionConfig()" /> ⚖️ 3. Şirket Özet Bilanço Tablosu (Aktif / Pasif)</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecAlerts" checked onchange="savePatronSectionConfig()" /> 🚨 4. Müdahale Gerektiren Kırmızı Alarmlar</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecVoice" checked onchange="savePatronSectionConfig()" /> 🎙️ 5. Hızlı Sesli & Doğal Dil Soru Çubuğu</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecWidgets" checked onchange="savePatronSectionConfig()" /> 📈 6. Kişisel Grafikli Özet Kartlarım</label>
                 </div>
               </div>
 
@@ -869,6 +870,27 @@
 
           <!-- Tıklanabilir Patron Ana Grafik Özeti (Nakit / Alacak / Borç Görsel Çubuk & Donut Dağılım Grafiği) -->
           <div id="patronMasterVisualChartMount"></div>
+        </div>
+
+        <!-- 1.C BÖLÜM: ŞİRKETİN ÖZET BİLANÇO TABLOSU (AKTİF VARLIKLAR vs PASİF BORÇLAR & ÖZSERMAYE — HER SATIRI TIKLANABİLİR) -->
+        <div class="card" id="patronSecBalanceSheetCard" style="border:2px solid #0f2942; padding:14px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border-light);">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:var(--navy); display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span>⚖️ Şirket Özet Bilanço Tablosu (Aktif Varlıklar vs Pasif Borçlar & Net Özvarlık)</span>
+                <span class="badge badge-teal">Aktif = Pasif Dengeli</span>
+              </div>
+              <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
+                Bilançodaki herhangi bir kalemin (Kasa, Banka, Alacaklar, Stoklar, Krediler, Satıcılar, Vergi/SGK) üzerine dokunarak <strong>alt hesap detay tablosunu</strong> anında açabilirsiniz:
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', 'Bilanço & Genel Mizan Detayı', [])">📋 Tam Mizan & Bilançoyu Aç</button>
+              <button type="button" class="btn btn-navy" style="padding:5px 10px; font-size:11px;" onclick="window.print()">📕 Bilançoyu Yazdır / PDF</button>
+            </div>
+          </div>
+
+          <div id="patronExecutiveBalanceSheetMount"></div>
         </div>
 
         <!-- 2. BÖLÜM: BUGÜN MÜDAHALE GEREKTİREN KIRMIZI ALARMLAR (AKSİYON ŞERİDİ) -->
@@ -1694,8 +1716,8 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "12.5.0";
-    const APP_BUILD = 1250;
+    const APP_VERSION = "13.0.0";
+    const APP_BUILD = 1300;
     let PATRON_PERIOD_FILTER = "YEAR"; // TODAY | WEEK | MONTH | Q1 | YEAR
     let PATRON_PRESET_MODE = "ALL"; // ALL | CASH | SALES
     let PATRON_ALARM_DAYS = 30;
@@ -5513,6 +5535,7 @@
     function savePatronSectionConfig() {
       const showPulse = document.getElementById("chkSecPulse")?.checked ?? true;
       const showMasterChart = document.getElementById("chkSecMasterChart")?.checked ?? true;
+      const showBalanceSheet = document.getElementById("chkSecBalanceSheet")?.checked ?? true;
       const showAlerts = document.getElementById("chkSecAlerts")?.checked ?? true;
       const showVoice = document.getElementById("chkSecVoice")?.checked ?? true;
       const showWidgets = document.getElementById("chkSecWidgets")?.checked ?? true;
@@ -5522,6 +5545,7 @@
 
       const pulseCard = document.getElementById("patronSecPulseCard");
       const masterChart = document.getElementById("patronMasterVisualChartMount");
+      const balanceCard = document.getElementById("patronSecBalanceSheetCard");
       const alertsCard = document.getElementById("patronSecAlertsCard");
       const voiceCard = document.getElementById("patronSecVoiceCard");
       const widgetsCard = document.getElementById("patronSecWidgetsCard");
@@ -5530,6 +5554,7 @@
       const pulseGrid = document.getElementById("patronExecutivePulseMount");
       if (pulseGrid) pulseGrid.style.display = showPulse ? "grid" : "none";
       if (masterChart) masterChart.style.display = showMasterChart ? "block" : "none";
+      if (balanceCard) balanceCard.style.display = showBalanceSheet ? "block" : "none";
       if (alertsCard) alertsCard.style.display = showAlerts ? "block" : "none";
       if (voiceCard) voiceCard.style.display = showVoice ? "block" : "none";
       if (widgetsCard) widgetsCard.style.display = showWidgets ? "block" : "none";
@@ -5990,7 +6015,159 @@
           }
         }
 
-      // 2. KIRMIZI ALARMLAR ŞERİDİ (ÖZELLEŞTİRİLEBİLİR EŞİKLİ AKSİYON GEREKTİRENLER)
+      // 1.C: ŞİRKETİN ÖZET BİLANÇO TABLOSU (AKTİF VARLIKLAR vs PASİF BORÇLAR & ÖZSERMAYE)
+      const balanceMount = document.getElementById("patronExecutiveBalanceSheetMount");
+      if (balanceMount) {
+        if (!sqlConnected) {
+          balanceMount.innerHTML = `<div style="padding:14px; text-align:center; color:#9f1239; font-weight:700; background:#fff1f2; border-radius:9px;">🔴 Gerçek Zirve SQL bağlantısı bekleniyor. Bilanço tablosunu önizlemek için yukarıdaki "👁️ Canlı Rakam Önizleme" butonuna dokunun.</div>`;
+        } else {
+          const demirbasRows = getScaledTableRows("DEMIRBAS_URETIM");
+          const personelRows = getScaledTableRows("PERSONEL_BORDRO");
+          const mizanRows = getScaledTableRows("YEVMIYE_MIZAN");
+
+          const totalStokEnvanter = Math.round(stokRows.reduce((a, b) => a + Number(b.envanter_degeri || 0), 0) * pFactor);
+          const totalDuranVarlik = Math.round(demirbasRows.filter(r => String(r.kategori || "").includes("Demirbaş")).reduce((a, b) => a + Number(b.net_deger || 0), 0) * pFactor);
+          const donenVarliklar = totalKasa + totalBanka + musteriCekToplam + totalCariAlacak + totalStokEnvanter;
+          const toplamAktif = donenVarliklar + totalDuranVarlik;
+
+          const totalPersonelVergiSgk = Math.round(personelRows.reduce((a, b) => a + Number(b.net_odenecek || 0) + Number(b.sgk_prim || 0), 0) * pFactor);
+          const kisaVadeliBorclar = totalKrediBorc + kendiCekToplam + totalCariBorc + totalPersonelVergiSgk;
+          const kidemTazminatKarsiligi = Math.round(personelRows.reduce((a, b) => a + Number(b.kidem_ihbar_yuku || 0), 0) * pFactor);
+          const toplamYabanciKaynak = kisaVadeliBorclar + kidemTazminatKarsiligi;
+          const netOzvarlik = toplamAktif - toplamYabanciKaynak;
+          const toplamPasif = toplamYabanciKaynak + netOzvarlik;
+
+          const pct = (v) => `%${Math.round((Math.abs(v) / Math.max(toplamAktif, 1)) * 100)}`;
+
+          balanceMount.innerHTML = `
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+              <!-- SOL TABLO: AKTİF (VARLIKLARIMIZ) -->
+              <div class="report-table-container" style="margin:0;">
+                <table class="report-table" style="border:1px solid #cbd5e1;">
+                  <thead>
+                    <tr style="background:#0f2942; color:#fff;">
+                      <th style="background:#0f2942; color:#fff;">🟢 AKTİF (VARLIKLARIMIZ / MEVCUTLAR)</th>
+                      <th style="background:#0f2942; color:#fff; text-align:right;">TUTAR (₺)</th>
+                      <th style="background:#0f2942; color:#fff; text-align:right;">PAY</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="background:#f0fdfa; font-weight:900; color:#0f766e;">
+                      <td>I. DÖNEN VARLIKLAR (Nakit + Alacak + Stok)</td>
+                      <td style="text-align:right;">${fmtPara(donenVarliklar, 0)}</td>
+                      <td style="text-align:right;">${pct(donenVarliklar)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('KASA_KASAHAR', '100 Kasa Hesabı & Nakit Mevcudu', [])" title="100 Kasa detayını açmak için dokunun">
+                      <td style="padding-left:16px;">💵 <strong>100</strong> Nakit Kasa Mevcudu <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalKasa, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalKasa)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-banka-durumu')" title="102/108 Banka ve POS detayını açmak için dokunun">
+                      <td style="padding-left:16px;">🏦 <strong>102 / 108</strong> Banka Mevduat & POS <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalBanka, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalBanka)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-ceksenet-ozeti')" title="101 Alınan Müşteri Çekleri detayını açmak için dokunun">
+                      <td style="padding-left:16px;">🧾 <strong>101</strong> Alınan Müşteri Çekleri <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(musteriCekToplam, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(musteriCekToplam)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" title="120 Alıcılar (Müşteri Alacakları) detayını açmak için dokunun">
+                      <td style="padding-left:16px;">📥 <strong>120</strong> Müşteri Cari Alacakları <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalCariAlacak, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalCariAlacak)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('STOK_STOKHAR', '153 Ticari Mallar & Depo Stok Envanteri', [])" title="153 Stok Envanteri detayını açmak için dokunun">
+                      <td style="padding-left:16px;">📦 <strong>153</strong> Depo Stok & Mal Envanteri <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalStokEnvanter, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalStokEnvanter)}</td>
+                    </tr>
+                    <tr style="background:#f0fdfa; font-weight:900; color:#0f766e;">
+                      <td>II. DURAN VARLIKLAR (Demirbaş, Araç, Makine)</td>
+                      <td style="text-align:right;">${fmtPara(totalDuranVarlik, 0)}</td>
+                      <td style="text-align:right;">${pct(totalDuranVarlik)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('DEMIRBAS_URETIM', '253/254/255 Sabit Kıymetler & Amortisman Tablosu', [])" title="253/254/255 Demirbaş detayını açmak için dokunun">
+                      <td style="padding-left:16px;">🏭 <strong>253 / 254 / 255</strong> Maddi Duran Varlıklar (Net) <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalDuranVarlik, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalDuranVarlik)}</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background:#ecfdf5; font-size:13px; font-weight:900; color:#065f46;">
+                      <td>TOPLAM AKTİF (VARLIKLAR TOPLAMI)</td>
+                      <td style="text-align:right;">${fmtPara(toplamAktif, 0)}</td>
+                      <td style="text-align:right;">%100</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- SAĞ TABLO: PASİF (BORÇLARIMIZ VE ÖZSERMAYE) -->
+              <div class="report-table-container" style="margin:0;">
+                <table class="report-table" style="border:1px solid #cbd5e1;">
+                  <thead>
+                    <tr style="background:#0f2942; color:#fff;">
+                      <th style="background:#0f2942; color:#fff;">🔵 PASİF (BORÇLARIMIZ & ÖZSERMAYE)</th>
+                      <th style="background:#0f2942; color:#fff; text-align:right;">TUTAR (₺)</th>
+                      <th style="background:#0f2942; color:#fff; text-align:right;">PAY</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="background:#fff1f2; font-weight:900; color:#9f1239;">
+                      <td>I. KISA VADELİ YABANCI KAYNAKLAR (Borçlar)</td>
+                      <td style="text-align:right;">${fmtPara(kisaVadeliBorclar, 0)}</td>
+                      <td style="text-align:right;">${pct(kisaVadeliBorclar)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('BANKAKREDI', '300 Banka Kredileri & Taksit Ödeme Planı', [])" title="300 Banka Kredileri detayını açmak için dokunun">
+                      <td style="padding-left:16px;">💳 <strong>300</strong> Banka Kredi Borçlarımız <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalKrediBorc, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalKrediBorc)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('CEKSENET', '103 Verilen Çekler ve Ödeme Emirleri (Kendi Çekimiz)', [{field:'durum', op:'CONTAINS', val:'Kendi', val2:''}])" title="103 Verilen Firma Çeklerimiz detayını açmak için dokunun">
+                      <td style="padding-left:16px;">📤 <strong>103</strong> Ödenecek Firma Çeklerimiz <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(kendiCekToplam, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(kendiCekToplam)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openDashboardWidgetFullDetail('wdg-cari-borc')" title="320 Satıcılar (Tedarikçi Borçlarımız) detayını açmak için dokunun">
+                      <td style="padding-left:16px;">🏭 <strong>320</strong> Tedarikçi Cari Borçlarımız <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalCariBorc, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalCariBorc)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('PERSONEL_BORDRO', '335/360/361 Ödenecek Maaş, Vergi ve SGK Primleri', [])" title="Personel, Vergi ve SGK detayını açmak için dokunun">
+                      <td style="padding-left:16px;">👥 <strong>335 / 360 / 361</strong> Personel, Vergi & SGK <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(totalPersonelVergiSgk, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(totalPersonelVergiSgk)}</td>
+                    </tr>
+                    <tr style="background:#fffbeb; font-weight:900; color:#92400e;">
+                      <td>II. UZUN VADELİ BORÇ & KARŞILIKLAR</td>
+                      <td style="text-align:right;">${fmtPara(kidemTazminatKarsiligi, 0)}</td>
+                      <td style="text-align:right;">${pct(kidemTazminatKarsiligi)}</td>
+                    </tr>
+                    <tr style="cursor:pointer;" onclick="openBalanceSheetLineDetail('PERSONEL_BORDRO', '472 Kıdem ve İhbar Tazminatı Karşılıkları', [])">
+                      <td style="padding-left:16px;">🛡️ <strong>472</strong> Kıdem & İhbar Tazminat Yükü <span style="color:var(--teal); font-size:10px; font-weight:700;">(Detay ›)</span></td>
+                      <td style="text-align:right; font-weight:800;">${fmtPara(kidemTazminatKarsiligi, 0)}</td>
+                      <td style="text-align:right; color:var(--text-muted);">${pct(kidemTazminatKarsiligi)}</td>
+                    </tr>
+                    <tr style="background:#eff6ff; font-weight:900; color:#1e40af; cursor:pointer;" onclick="openBalanceSheetLineDetail('YEVMIYE_MIZAN', '500/590 Özkaynaklar, Sermaye ve Dönem Net Kârı', [])">
+                      <td>III. ÖZKAYNAKLAR (Net Özvarlık & Dönem Kârı) <span style="font-size:10px;">(Detay ›)</span></td>
+                      <td style="text-align:right;">${fmtPara(netOzvarlik, 0)}</td>
+                      <td style="text-align:right;">${pct(netOzvarlik)}</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background:#ecfdf5; font-size:13px; font-weight:900; color:#065f46;">
+                      <td>TOPLAM PASİF (BORÇ + ÖZKAYNAK)</td>
+                      <td style="text-align:right;">${fmtPara(toplamPasif, 0)}</td>
+                      <td style="text-align:right;">%100</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
       if (alertsMount) {
         const criticalRows = aliciRows.filter(r => Number(r.gecikme_gun || 0) >= PATRON_ALARM_DAYS && Math.abs(Number(r.bakiye || 0)) >= PATRON_ALARM_MIN_AMOUNT);
         const criticalSum = Math.round(criticalRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor);
@@ -6169,6 +6346,26 @@
     }
 
     let HIGHLIGHTED_DASHBOARD_ROW_IDX = null;
+
+    function openBalanceSheetLineDetail(tblKey, customTitle, uiFilters = []) {
+      const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.YEVMIYE_MIZAN;
+      const colsList = tbl.fields.map(f => ({
+        key: f.key,
+        originalLabel: f.label,
+        customTitle: f.label,
+        sqlType: f.sqlType,
+        agg: "NONE",
+        width: f.width || "130px",
+        enabled: !!f.def,
+        isFormula: false
+      }));
+      const cfg = buildCustomFormatTableConfig(tblKey, colsList, uiFilters, "LIST_WITH_CHART", "NONE", "PRIMARY_DESC", 2, `⚖️ Bilanço Kalemi Detayı: ${customTitle}`);
+      cfg.showChart = true;
+      const titleEl = document.getElementById("patronDrawerTitle");
+      if (titleEl) titleEl.textContent = `⚖️ ${customTitle} — Alt Hesap Detayı & Grafik`;
+      renderUniversalTable("patronDrawerTableMount", cfg);
+      document.getElementById("patronQuickDetailDrawerModal")?.classList.add("open");
+    }
 
     function openDashboardWidgetFullDetail(widgetId, highlightRowIdx = null) {
       ACTIVE_DASHBOARD_DETAIL_ID = widgetId;
