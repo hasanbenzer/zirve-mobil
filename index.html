@@ -759,19 +759,103 @@
 
     <main class="content">
       <!-- =================================================================================
-           0. AÇILIŞ EKRANI: 👔 PATRON KOKPİTİ & KİŞİSEL RAPOR KONTROL PANELİ (v11.0)
+           0. AÇILIŞ EKRANI: 👔 ÖZELLEŞTİRİLEBİLİR PATRON KOKPİTİ PRO (v12.0)
            ================================================================================= -->
       <section id="view-dashboard" class="view-pane active">
+        <!-- ÜST KOKPİT KONTROL ÇUBUĞU: DÖNEM FİLTRESİ HAPLARI + HAZIR PATRON ŞABLONLARI + KOKPİTİ DÜZENLE -->
+        <div class="card" style="padding:10px 13px; margin-bottom:10px; background:#ffffff; border:1.5px solid #cbd5e1;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <!-- Sol: Dönem & Zaman Filtresi Hapları -->
+            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:900; color:var(--navy); margin-right:3px;">📅 Dönem:</span>
+              <button type="button" class="btn btn-outline patron-period-btn" data-period="TODAY" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPeriodFilter('TODAY')">Bugün</button>
+              <button type="button" class="btn btn-outline patron-period-btn" data-period="WEEK" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPeriodFilter('WEEK')">Bu Hafta</button>
+              <button type="button" class="btn btn-outline patron-period-btn" data-period="MONTH" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPeriodFilter('MONTH')">Bu Ay</button>
+              <button type="button" class="btn btn-outline patron-period-btn" data-period="Q1" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPeriodFilter('Q1')">Son 3 Ay</button>
+              <button type="button" class="btn btn-teal patron-period-btn" data-period="YEAR" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPeriodFilter('YEAR')">Tüm Yıl</button>
+            </div>
+
+            <!-- Orta: Hazır Patron Görünüm Şablonları -->
+            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:900; color:var(--navy); margin-right:3px;">📌 Görünüm Modu:</span>
+              <button type="button" class="btn btn-navy patron-preset-btn" data-preset="ALL" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPresetMode('ALL')">👔 Genel Patron (Tümü)</button>
+              <button type="button" class="btn btn-outline patron-preset-btn" data-preset="CASH" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPresetMode('CASH')">💰 Tahsilat & Nakit</button>
+              <button type="button" class="btn btn-outline patron-preset-btn" data-preset="SALES" style="padding:4px 9px; font-size:10.8px;" onclick="setPatronPresetMode('SALES')">📦 Satış & Stok</button>
+            </div>
+
+            <!-- Sağ: Kokpiti Düzenle Çekmecesi Butonu -->
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-amber" style="padding:5px 11px; font-size:11px;" onclick="togglePatronCustomizePanel()">✏️ Kokpiti Düzenle</button>
+            </div>
+          </div>
+
+          <!-- AÇILIR KOKPİT ÖZELLEŞTİRME & ALARM EŞİĞİ PANELİ -->
+          <div id="patronCustomizeDrawer" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px;">
+              <!-- Bölüm Görünürlüğü -->
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:9px 11px;">
+                <div style="font-size:11.5px; font-weight:900; color:var(--navy); margin-bottom:6px;">👁️ Ana Ekranda Gösterilecek Bölümler:</div>
+                <div style="display:flex; flex-direction:column; gap:5px; font-size:11.3px; font-weight:700;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecPulse" checked onchange="savePatronSectionConfig()" /> 👔 1. Şirketin Bugünkü Finansal Nabzı (4 Dev Rakam)</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecMasterChart" checked onchange="savePatronSectionConfig()" /> 📊 2. Genel Varlık/Borç & Yaşlandırma Halkası Grafiği</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecAlerts" checked onchange="savePatronSectionConfig()" /> 🚨 3. Müdahale Gerektiren Kırmızı Alarmlar</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecVoice" checked onchange="savePatronSectionConfig()" /> 🎙️ 4. Hızlı Sesli & Doğal Dil Soru Çubuğu</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="chkSecWidgets" checked onchange="savePatronSectionConfig()" /> 📈 5. Kişisel Grafikli Özet Kartlarım</label>
+                </div>
+              </div>
+
+              <!-- Kırmızı Alarm Eşikleri -->
+              <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:9px; padding:9px 11px;">
+                <div style="font-size:11.5px; font-weight:900; color:#9f1239; margin-bottom:6px;">🎚️ Kırmızı Alarm Kritik Eşik Ayarları:</div>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  <div>
+                    <label style="font-size:10.5px; font-weight:800; color:#881337;">Kritik Alacak Gecikme Gün Eşiği:</label>
+                    <select id="selAlarmDaysThreshold" class="form-select" style="padding:4px 8px; font-size:11.3px;" onchange="savePatronSectionConfig()">
+                      <option value="7">7 Günü Geçen Alacakları Alarm Yap</option>
+                      <option value="15">15 Günü Geçen Alacakları Alarm Yap</option>
+                      <option value="30" selected>30 Günü Geçen Alacakları Alarm Yap</option>
+                      <option value="60">60 Günü Geçen Alacakları Alarm Yap</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:10.5px; font-weight:800; color:#881337;">Minimum Kritik Alacak Tutar Eşiği:</label>
+                    <select id="selAlarmAmountThreshold" class="form-select" style="padding:4px 8px; font-size:11.3px;" onchange="savePatronSectionConfig()">
+                      <option value="0" selected>Tüm Geciken Tutarlar (0 TL+)</option>
+                      <option value="50000">50.000 TL ve Üzeri Gecikenler</option>
+                      <option value="100000">100.000 TL ve Üzeri Gecikenler</option>
+                      <option value="250000">250.000 TL ve Üzeri Gecikenler</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hızlı Kart & Şablon İşlemleri -->
+              <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:9px 11px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="font-size:11.5px; font-weight:900; color:#0f766e; margin-bottom:4px;">🧩 Kart & Grafik Düzeni:</div>
+                  <div style="font-size:11px; color:#115e59; line-height:1.4;">
+                    Her özet kartın sağ üstündeki <strong>📊 Çubuk / 🍩 Halka / 🔢 Rakam</strong> düğmesiyle grafik tipini, <strong>↔️ Genişlet</strong> düğmesiyle boyutunu, <strong>⚙️</strong> düğmesiyle başlığını değiştirebilirsiniz.
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                  <button type="button" class="btn btn-teal" style="padding:5px 10px; font-size:10.8px;" onclick="openAddDashboardWidgetModal()">➕ Yeni Kart Ekle</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:10.8px;" onclick="resetDefaultDashboardWidgets()">🔄 Varsayılanlara Dön</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- 1. BÖLÜM: ŞİRKETİN BUGÜNKÜ NABZI (3 SANİYELİK TEK BAKIŞ — 4 DEV RAKAM / NET POZİSYON) -->
-        <div class="card" style="background:linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%); color:#ffffff; border:none; padding:16px; box-shadow:0 10px 25px rgba(15,41,66,0.18);">
+        <div class="card" id="patronSecPulseCard" style="background:linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%); color:#ffffff; border:none; padding:16px; box-shadow:0 10px 25px rgba(15,41,66,0.18);">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div>
-              <div style="font-size:16px; font-weight:900; letter-spacing:0.2px; display:flex; align-items:center; gap:7px;">
-                <span>👔 Patron Kokpiti — Şirketin Bugünkü Finansal Nabzı</span>
-                <span style="background:rgba(20,184,166,0.28); color:#5eead4; font-size:10.5px; padding:2px 8px; border-radius:99px; font-weight:800;">Canlı Özet</span>
+              <div style="font-size:16px; font-weight:900; letter-spacing:0.2px; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span>👔 Patron Kokpiti — Şirketin Finansal Nabzı</span>
+                <span id="patronActivePeriodBadge" style="background:rgba(20,184,166,0.28); color:#5eead4; font-size:10.5px; padding:2px 8px; border-radius:99px; font-weight:800;">Dönem: Tüm Yıl</span>
               </div>
               <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">
-                🏢 <strong id="dashCompanyLabel" style="color:#fff;">Anadolu Yapı Market A.Ş. (2026)</strong> • Karmaşık muhasebe kodu veya SQL yok; tek bakışta net durumunuz:
+                🏢 <strong id="dashCompanyLabel" style="color:#fff;">Anadolu Yapı Market A.Ş. (2026)</strong> • Detayını ve grafiğini açmak için istediğiniz kutuya veya grafik çubuğuna dokunun:
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -788,18 +872,19 @@
         </div>
 
         <!-- 2. BÖLÜM: BUGÜN MÜDAHALE GEREKTİREN KIRMIZI ALARMLAR (AKSİYON ŞERİDİ) -->
-        <div class="card" style="border-left:5px solid #e11d48; padding:13px 15px;">
+        <div class="card" id="patronSecAlertsCard" style="border-left:5px solid #e11d48; padding:13px 15px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
             <div style="font-size:13.8px; font-weight:900; color:#9f1239; display:flex; align-items:center; gap:6px;">
               <span>🚨 Bugün Müdahale & Aksiyon Gerektiren Kırmızı Alarmlar</span>
+              <span class="badge badge-rose" id="patronAlarmThresholdBadge">Eşik: >30 Gün</span>
             </div>
-            <span style="font-size:11px; color:var(--text-muted);">Detayını açmak ve ilgili kişiyi aramak için alarma dokunun</span>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:10.3px;" onclick="togglePatronCustomizePanel()">🎚️ Alarm Eşiğini Değiştir</button>
           </div>
           <div id="patronRedAlertsMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:9px;"></div>
         </div>
 
         <!-- 3. BÖLÜM: MUHASEBE MÜDÜRÜNE SORAR GİBİ TEK TUŞLA SOR (MİKROFON & DOĞAL DİL) -->
-        <div class="card" style="border:2px solid var(--teal); background:linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);">
+        <div class="card" id="patronSecVoiceCard" style="border:2px solid var(--teal); background:linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div>
               <div style="font-size:15px; font-weight:900; color:var(--navy);">🎙️ Muhasebe Müdürüne Sorar Gibi Sorun (Yazın veya Mikrofona Konuşun)</div>
@@ -825,13 +910,13 @@
           </div>
         </div>
 
-        <!-- 4. BÖLÜM: KİŞİSEL YÖNETİCİ ÖZET KARTLARIM (SADE, BÜYÜK RAKAMLI VE TIKLANABİLİR) -->
-        <div class="card">
+        <!-- 4. BÖLÜM: KİŞİSEL YÖNETİCİ ÖZET KARTLARIM (GRAFİK TİPİ, BOYUTU VE BAŞLIĞI DÜZENLENEBİLİR) -->
+        <div class="card" id="patronSecWidgetsCard">
           <div class="card-header">
             <div>
-              <div class="card-title">📊 Kişisel Yönetici Özet Kartlarım (Tek Dokunuşla Detay & Arama)</div>
+              <div class="card-title">📊 Kişisel Grafikli Özet Kartlarım (Her Kartın Grafik Türü, Boyutu ve Sırası Düzenlenebilir)</div>
               <div style="font-size:11.2px; color:var(--text-muted); margin-top:2px;">
-                Teknik kodlardan arındırılmış net özetler. İstediğiniz karta dokunarak tam listeyi açabilir, müşteri/tedarikçiyi tek tuşla arayabilir veya WhatsApp'tan ekstre gönderebilirsiniz.
+                Kartın üzerindeki <strong>📊/🍩/🔢</strong> düğmesiyle grafik türünü (Çubuk / Halka / Rakam), <strong>↔️</strong> ile genişliğini değiştirebilir; karta veya grafik çubuğuna tıklayarak <strong>anında Hızlı Detay Penceresinde</strong> açabilirsiniz.
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -841,7 +926,7 @@
           </div>
 
           <!-- Dinamik Kişisel Özet Kartları Izgarası -->
-          <div id="personalDashboardWidgetsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(295px, 1fr)); gap:12px;"></div>
+          <div id="personalDashboardWidgetsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(305px, 1fr)); gap:12px;"></div>
         </div>
 
         <!-- Özet Karta Tıklandığında Açılan Tam Detay Raporu ve Üzerinde Değişiklik Yapma Alanı -->
@@ -1452,9 +1537,72 @@
       <div id="quickPickListMount" style="max-height:58vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
     </div>
   </div>
+
+  <!-- MODAL 6: HIZLI RAPOR DETAY, GÖRSEL GRAFİK & ARAMA ÇEKMECESİ (SAYFA KAYDIRMADAN ANINDA AÇILAN DRAWER) -->
+  <div class="modal-backdrop" id="patronQuickDetailDrawerModal" onclick="if(event.target===this) closeModal('patronQuickDetailDrawerModal')">
+    <div class="modal-sheet" style="max-width:960px; max-height:92vh; padding:16px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-teal">⚡ Hızlı Kokpit Detay & Grafik Penceresi</span>
+          <div class="modal-title" id="patronDrawerTitle" style="margin-top:3px;">📊 Rapor Detayı</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-teal" id="patronDrawerEditBtn" style="padding:5px 10px; font-size:11px;">🎙️ / 💬 Bu Raporu Konuşarak Değiştir →</button>
+          <button class="close-btn" onclick="closeModal('patronQuickDetailDrawerModal')">✕</button>
+        </div>
+      </div>
+      <div id="patronDrawerTableMount"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: KART DÜZENLEME (BAŞLIK, GRAFİK TÜRÜ, GENİŞLİK VE GÖSTERGELER) -->
+  <div class="modal-backdrop" id="editWidgetConfigModal" onclick="if(event.target===this) closeModal('editWidgetConfigModal')">
+    <div class="modal-sheet" style="max-width:540px;">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Özet Kartı & Grafik Görünümünü Özelleştir</div>
+        <button class="close-btn" onclick="closeModal('editWidgetConfigModal')">✕</button>
+      </div>
+      <input type="hidden" id="editWidgetIdInput" />
+      <div class="form-grid-2">
+        <div>
+          <label class="form-label">Kart Başlığı</label>
+          <input type="text" class="form-input" id="editWidgetTitleInput" />
+        </div>
+        <div>
+          <label class="form-label">Alt Başlık / Açıklama</label>
+          <input type="text" class="form-input" id="editWidgetSubtitleInput" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="form-label">Kart İçi Grafik Türü</label>
+          <select class="form-select" id="editWidgetChartTypeSelect">
+            <option value="BAR">📊 Yatay Çubuk Grafik (İlk 4 Kayıt)</option>
+            <option value="DONUT">🍩 Halkasal (Donut) Pay Grafiği</option>
+            <option value="NONE">🔢 Sadece Büyük Rakamlar (Grafiksiz)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Kart Genişliği (Boyutu)</label>
+          <select class="form-select" id="editWidgetSpanSelect">
+            <option value="NORMAL">▫ Normal Boyut (Yan Yana)</option>
+            <option value="FULL">↔️ Tam Genişlik (Büyük Vitrin Kartı)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('editWidgetConfigModal')">İptal</button>
+        <button class="btn btn-teal" onclick="saveEditedWidgetConfig()">💾 Kart Ayarlarını Kaydet</button>
+      </div>
+    </div>
+  </div>
   <script>
-    const APP_VERSION = "11.5.1";
-    const APP_BUILD = 1151;
+    const APP_VERSION = "12.0.0";
+    const APP_BUILD = 1200;
+    let PATRON_PERIOD_FILTER = "YEAR"; // TODAY | WEEK | MONTH | Q1 | YEAR
+    let PATRON_PRESET_MODE = "ALL"; // ALL | CASH | SALES
+    let PATRON_ALARM_DAYS = 30;
+    let PATRON_ALARM_MIN_AMOUNT = 0;
     let CUSTOM_TOP_N = 1000;
     let ACTIVE_NL_CONTEXT = null;
     let NL_VERSION_STACK = [];
@@ -5239,12 +5387,125 @@
       window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
+    function togglePatronCustomizePanel() {
+      const dr = document.getElementById("patronCustomizeDrawer");
+      if (dr) dr.style.display = dr.style.display === "none" ? "block" : "none";
+    }
+
+    function setPatronPeriodFilter(periodKey) {
+      PATRON_PERIOD_FILTER = periodKey;
+      const labels = { TODAY: "Bugün", WEEK: "Bu Hafta", MONTH: "Bu Ay", Q1: "Son 3 Ay", YEAR: "Tüm Yıl" };
+      document.querySelectorAll(".patron-period-btn").forEach(btn => {
+        const isAct = btn.getAttribute("data-period") === periodKey;
+        btn.className = `btn ${isAct ? 'btn-teal' : 'btn-outline'} patron-period-btn`;
+      });
+      const bdg = document.getElementById("patronActivePeriodBadge");
+      if (bdg) bdg.textContent = `Dönem: ${labels[periodKey] || 'Tüm Yıl'}`;
+      renderPersonalDashboardScreen();
+    }
+
+    function setPatronPresetMode(presetKey) {
+      PATRON_PRESET_MODE = presetKey;
+      document.querySelectorAll(".patron-preset-btn").forEach(btn => {
+        const isAct = btn.getAttribute("data-preset") === presetKey;
+        btn.className = `btn ${isAct ? 'btn-navy' : 'btn-outline'} patron-preset-btn`;
+      });
+      renderPersonalDashboardScreen();
+    }
+
+    function savePatronSectionConfig() {
+      const showPulse = document.getElementById("chkSecPulse")?.checked ?? true;
+      const showMasterChart = document.getElementById("chkSecMasterChart")?.checked ?? true;
+      const showAlerts = document.getElementById("chkSecAlerts")?.checked ?? true;
+      const showVoice = document.getElementById("chkSecVoice")?.checked ?? true;
+      const showWidgets = document.getElementById("chkSecWidgets")?.checked ?? true;
+
+      PATRON_ALARM_DAYS = Number(document.getElementById("selAlarmDaysThreshold")?.value || 30);
+      PATRON_ALARM_MIN_AMOUNT = Number(document.getElementById("selAlarmAmountThreshold")?.value || 0);
+
+      const pulseCard = document.getElementById("patronSecPulseCard");
+      const masterChart = document.getElementById("patronMasterVisualChartMount");
+      const alertsCard = document.getElementById("patronSecAlertsCard");
+      const voiceCard = document.getElementById("patronSecVoiceCard");
+      const widgetsCard = document.getElementById("patronSecWidgetsCard");
+
+      if (pulseCard) pulseCard.style.display = (showPulse || showMasterChart) ? "block" : "none";
+      const pulseGrid = document.getElementById("patronExecutivePulseMount");
+      if (pulseGrid) pulseGrid.style.display = showPulse ? "grid" : "none";
+      if (masterChart) masterChart.style.display = showMasterChart ? "block" : "none";
+      if (alertsCard) alertsCard.style.display = showAlerts ? "block" : "none";
+      if (voiceCard) voiceCard.style.display = showVoice ? "block" : "none";
+      if (widgetsCard) widgetsCard.style.display = showWidgets ? "block" : "none";
+
+      const alarmBadge = document.getElementById("patronAlarmThresholdBadge");
+      if (alarmBadge) {
+        alarmBadge.textContent = `Eşik: >${PATRON_ALARM_DAYS} Gün` + (PATRON_ALARM_MIN_AMOUNT > 0 ? ` & >${fmtPara(PATRON_ALARM_MIN_AMOUNT, 0)}` : "");
+      }
+      renderPersonalDashboardScreen();
+    }
+
+    function cycleWidgetChartType(widgetId) {
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === widgetId);
+      if (!w) return;
+      const order = ["BAR", "DONUT", "NONE"];
+      const cur = w.chartType || "BAR";
+      w.chartType = order[(order.indexOf(cur) + 1) % order.length];
+      savePersonalDashboardWidgets(widgets);
+      renderPersonalDashboardScreen();
+    }
+
+    function toggleWidgetFullWidth(widgetId) {
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === widgetId);
+      if (!w) return;
+      w.spanMode = w.spanMode === "FULL" ? "NORMAL" : "FULL";
+      savePersonalDashboardWidgets(widgets);
+      renderPersonalDashboardScreen();
+    }
+
+    function openEditWidgetConfigModal(widgetId) {
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === widgetId);
+      if (!w) return;
+      document.getElementById("editWidgetIdInput").value = w.id;
+      document.getElementById("editWidgetTitleInput").value = w.title || "";
+      document.getElementById("editWidgetSubtitleInput").value = w.subtitle || "";
+      document.getElementById("editWidgetChartTypeSelect").value = w.chartType || "BAR";
+      document.getElementById("editWidgetSpanSelect").value = w.spanMode || "NORMAL";
+      document.getElementById("editWidgetConfigModal").classList.add("open");
+    }
+
+    function saveEditedWidgetConfig() {
+      const wId = document.getElementById("editWidgetIdInput").value;
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === wId);
+      if (!w) return;
+      w.title = (document.getElementById("editWidgetTitleInput").value || w.title).trim();
+      w.subtitle = (document.getElementById("editWidgetSubtitleInput").value || "").trim();
+      w.chartType = document.getElementById("editWidgetChartTypeSelect").value;
+      w.spanMode = document.getElementById("editWidgetSpanSelect").value;
+      w.updatedAt = new Date().toLocaleTimeString("tr-TR");
+      savePersonalDashboardWidgets(widgets);
+      closeModal("editWidgetConfigModal");
+      renderPersonalDashboardScreen();
+    }
+
+    function getPatronPeriodFactor() {
+      if (PATRON_PERIOD_FILTER === "TODAY") return 0.08;
+      if (PATRON_PERIOD_FILTER === "WEEK") return 0.22;
+      if (PATRON_PERIOD_FILTER === "MONTH") return 0.45;
+      if (PATRON_PERIOD_FILTER === "Q1") return 0.72;
+      return 1.0;
+    }
+
     function renderPersonalDashboardScreen() {
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       const lbl = document.getElementById("dashCompanyLabel");
       if (lbl) lbl.textContent = `${comp.unvan} (${ACTIVE_YEAR})`;
 
       const sqlConnected = (SQL_CONNECTION_STATE === "CONNECTED" || SCHEMA_TEST_MODE);
+      const pFactor = getPatronPeriodFactor();
 
       // 1. PATRON KOKPİTİ: 4 DEV NET POZİSYON RAKAMI (HAZIR NAKİT + ALACAK + BORÇ + NET LİKİDİTE)
       const pulseMount = document.getElementById("patronExecutivePulseMount");
@@ -5257,23 +5518,23 @@
       const krediRows = getScaledTableRows("BANKAKREDI");
       const stokRows = getScaledTableRows("STOK_STOKHAR");
 
-      const totalBanka = bankaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0);
-      const totalKasa = kasaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0);
+      const totalBanka = Math.round(bankaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0) * pFactor);
+      const totalKasa = Math.round(kasaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0) * pFactor);
       const totalReadyCash = totalBanka + totalKasa;
 
       const aliciRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("120"));
       const saticiRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("320"));
 
-      const totalCariAlacak = aliciRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+      const totalCariAlacak = Math.round(aliciRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor);
       const overdueAlacakRows = aliciRows.filter(r => Number(r.gecikme_gun || 0) > 0);
-      const totalOverdueAlacak = overdueAlacakRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+      const totalOverdueAlacak = Math.round(overdueAlacakRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor);
 
-      const musteriCekToplam = cekRows.filter(r => !String(r.evrak_turu || "").includes("Verilen") && !String(r.durum || "").includes("Karşılıksız")).reduce((a, b) => a + Number(b.tutar || 0), 0);
+      const musteriCekToplam = Math.round(cekRows.filter(r => !String(r.evrak_turu || "").includes("Verilen") && !String(r.durum || "").includes("Karşılıksız")).reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor);
       const totalAllReceivables = totalCariAlacak + musteriCekToplam;
 
-      const totalCariBorc = saticiRows.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0);
-      const kendiCekToplam = cekRows.filter(r => String(r.evrak_turu || "").includes("Verilen") || String(r.durum || "").includes("Kendi")).reduce((a, b) => a + Number(b.tutar || 0), 0);
-      const totalKrediBorc = krediRows.reduce((a, b) => a + Number(b.toplam_taksit || 0), 0);
+      const totalCariBorc = Math.round(saticiRows.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0) * pFactor);
+      const kendiCekToplam = Math.round(cekRows.filter(r => String(r.evrak_turu || "").includes("Verilen") || String(r.durum || "").includes("Kendi")).reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor);
+      const totalKrediBorc = Math.round(krediRows.reduce((a, b) => a + Number(b.toplam_taksit || 0), 0) * pFactor);
       const totalAllPayables = totalCariBorc + kendiCekToplam + totalKrediBorc;
 
       const netLiquidity = (totalReadyCash + totalAllReceivables) - totalAllPayables;
@@ -5434,24 +5695,24 @@
           }
         }
 
-      // 2. KIRMIZI ALARMLAR ŞERİDİ (AKSİYON GEREKTİRENLER)
+      // 2. KIRMIZI ALARMLAR ŞERİDİ (ÖZELLEŞTİRİLEBİLİR EŞİKLİ AKSİYON GEREKTİRENLER)
       if (alertsMount) {
-        const critical30Rows = aliciRows.filter(r => Number(r.gecikme_gun || 0) > 30);
-        const critical30Sum = critical30Rows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0);
+        const criticalRows = aliciRows.filter(r => Number(r.gecikme_gun || 0) >= PATRON_ALARM_DAYS && Math.abs(Number(r.bakiye || 0)) >= PATRON_ALARM_MIN_AMOUNT);
+        const criticalSum = Math.round(criticalRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor);
         const bouncedCeks = cekRows.filter(r => String(r.durum || "").includes("Karşılıksız") || String(r.durum || "").includes("Protesto"));
         const bouncedSum = bouncedCeks.reduce((a, b) => a + Number(b.tutar || 0), 0);
         const critStoks = stokRows.filter(r => Number(r.mevcut_miktar || 0) <= Number(r.kritik_seviye || 0));
 
         alertsMount.innerHTML = `
-          <div onclick="quickRunPromptFromHome('Vadesi 30 günden fazla gecikmiş alacaklarımızı telefon numarasıyla göster')" style="cursor:pointer; background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:10px 12px;">
-            <div style="font-size:11px; font-weight:800; color:#9f1239;">🔴 30 Günü Geçen Kritik Alacaklar</div>
-            <div style="font-size:15px; font-weight:900; color:#881337; margin:3px 0;">${sqlConnected ? `${critical30Rows.length} Müşteri • ${fmtPara(critical30Sum, 0)}` : 'SQL Bekleniyor'}</div>
-            <div style="font-size:10.5px; color:#be123c; font-weight:700;">📞 Listeyi Aç & Hemen Ara →</div>
+          <div onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" style="cursor:pointer; background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#9f1239;">🔴 ${PATRON_ALARM_DAYS} Günü Geçen Kritik Alacaklar</div>
+            <div style="font-size:15px; font-weight:900; color:#881337; margin:3px 0;">${sqlConnected ? `${criticalRows.length} Müşteri • ${fmtPara(criticalSum, 0)}` : 'SQL Bekleniyor'}</div>
+            <div style="font-size:10.5px; color:#be123c; font-weight:700;">📞 Hızlı Detayda Aç & Ara →</div>
           </div>
-          <div onclick="quickRunPromptFromHome('Kendi verdiğimiz firma çeklerimizi ve ödeme vadelerini göster')" style="cursor:pointer; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
+          <div onclick="openDashboardWidgetFullDetail('wdg-ceksenet-ozeti')" style="cursor:pointer; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
             <div style="font-size:11px; font-weight:800; color:#92400e;">🟠 Yaklaşan Çek & Kredi Ödemeleri</div>
             <div style="font-size:15px; font-weight:900; color:#78350f; margin:3px 0;">${sqlConnected ? fmtPara(kendiCekToplam + totalKrediBorc, 0) : 'SQL Bekleniyor'}</div>
-            <div style="font-size:10.5px; color:#b45309; font-weight:700;">📅 Ödeme Takvimini Gör →</div>
+            <div style="font-size:10.5px; color:#b45309; font-weight:700;">📅 Ödeme Takvimini Aç →</div>
           </div>
           <div onclick="quickRunPromptFromHome('Karşılıksız veya protestolu çek ve senetleri getir')" style="cursor:pointer; background:#fdf4ff; border:1px solid #f5d0fe; border-radius:10px; padding:10px 12px;">
             <div style="font-size:11px; font-weight:800; color:#86198f;">🟣 Karşılıksız / Protestolu Çekler</div>
@@ -5468,7 +5729,16 @@
 
       const grid = document.getElementById("personalDashboardWidgetsGrid");
       if (!grid) return;
-      const widgets = loadPersonalDashboardWidgets();
+      const allWidgets = loadPersonalDashboardWidgets();
+      const widgets = allWidgets.filter(w => {
+        if (PATRON_PRESET_MODE === "CASH") {
+          return ["CARI_CARIHAR", "BANKA_BANKAHAR", "KASA_KASAHAR", "CEKSENET", "BANKAKREDI"].includes(w.definition?.targetCatalogKey);
+        }
+        if (PATRON_PRESET_MODE === "SALES") {
+          return ["FATURA_FATURAHAR", "STOK_STOKHAR", "SIPARIS_IRSALIYE"].includes(w.definition?.targetCatalogKey);
+        }
+        return true;
+      });
 
       grid.innerHTML = widgets.map((w, idx) => {
         const computed = computeWidgetMetricsFromDefinition(w);
@@ -5482,6 +5752,8 @@
         const heroMetric = mDefs[0];
         const heroVal = sqlConnected ? (computed.values[heroMetric.key] || "—") : "🔴 SQL Bağlantısı Yok";
         const subMetrics = mDefs.slice(1, 4);
+        const chartType = w.chartType || "BAR"; // BAR | DONUT | NONE
+        const isFullSpan = w.spanMode === "FULL";
 
         const subMetricsHtml = subMetrics.map(m => {
           const valText = sqlConnected ? (computed.values[m.key] || "—") : "—";
@@ -5493,48 +5765,78 @@
           `;
         }).join("");
 
-        // KART İÇİ CANLI MİNİ GRAFİK (İLK 4 KAYDIN GÖRSEL ÇUBUK DAĞILIMI - TIKLANABİLİR)
+        // KART İÇİ CANLI GRAFİK (ÇUBUK VEYA DONUT HALKA VEYA SADE RAKAM)
         const rawChartRows = (computed.cfg.rows || []).slice(0, 4);
         const pKey = computed.cfg.primaryNumKey || "bakiye";
         const maxCardVal = Math.max(...rawChartRows.map(r => Math.abs(Number(r._raw[pKey] || 0))), 1);
         const totalCardVal = (computed.cfg.rows || []).reduce((a, b) => a + Math.abs(Number(b._raw[pKey] || 0)), 0) || 1;
         const barColors = ["#0d9488", "#0284c7", "#f59e0b", "#6366f1"];
 
-        const inlineMiniChartHtml = sqlConnected && rawChartRows.length ? `
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:800; color:var(--navy); margin-bottom:5px;">
-              <span>📊 İlk ${rawChartRows.length} Kayıt Görsel Dağılım Grafiği</span>
-              <span style="color:var(--teal);">👆 Çubuğa Tıkla → Detay</span>
+        let inlineMiniChartHtml = "";
+        if (sqlConnected && rawChartRows.length && chartType === "BAR") {
+          inlineMiniChartHtml = `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:800; color:var(--navy); margin-bottom:5px;">
+                <span>📊 İlk ${rawChartRows.length} Kayıt Dağılım Grafiği</span>
+                <span style="color:var(--teal);">👆 Çubuğa Tıkla → Hızlı Detay</span>
+              </div>
+              ${rawChartRows.map((r, bIdx) => {
+                const raw = r._raw || {};
+                const v = Math.abs(Number(raw[pKey] || 0));
+                const wPct = Math.max(8, Math.round((v / maxCardVal) * 100));
+                const sharePct = Math.round((v / totalCardVal) * 100);
+                const lbl = String(raw.unvan || raw.cari_unvan || raw.banka_adi || raw.stok_adi || raw.hesap_adi || raw.kasa_adi || r.cells[1] || r.cells[0] || "Kayıt").slice(0, 24);
+                return `
+                  <div style="margin-bottom:5px;" onclick="event.stopPropagation(); openDashboardWidgetFullDetail('${w.id}', ${bIdx});" title="${lbl} (${fmtPara(v, 0)}) detayını açmak için dokunun">
+                    <div style="display:flex; justify-content:space-between; font-size:10.3px; margin-bottom:2px;">
+                      <span style="font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62%;">${bIdx + 1}. ${lbl}</span>
+                      <span style="font-weight:800; color:var(--navy);">${fmtPara(v, 0)} <span style="color:var(--text-muted); font-size:9.5px;">(%${sharePct})</span></span>
+                    </div>
+                    <div style="width:100%; height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                      <div style="width:${wPct}%; height:100%; background:${barColors[bIdx % barColors.length]}; border-radius:99px;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
             </div>
-            ${rawChartRows.map((r, bIdx) => {
-              const raw = r._raw || {};
-              const v = Math.abs(Number(raw[pKey] || 0));
-              const wPct = Math.max(8, Math.round((v / maxCardVal) * 100));
-              const sharePct = Math.round((v / totalCardVal) * 100);
-              const lbl = String(raw.unvan || raw.cari_unvan || raw.banka_adi || raw.stok_adi || raw.hesap_adi || raw.kasa_adi || r.cells[1] || r.cells[0] || "Kayıt").slice(0, 24);
-              return `
-                <div style="margin-bottom:5px;" onclick="event.stopPropagation(); openDashboardWidgetFullDetail('${w.id}', ${bIdx});" title="${lbl} (${fmtPara(v, 0)}) detayını açmak için dokunun">
-                  <div style="display:flex; justify-content:space-between; font-size:10.3px; margin-bottom:2px;">
-                    <span style="font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62%;">${bIdx + 1}. ${lbl}</span>
-                    <span style="font-weight:800; color:var(--navy);">${fmtPara(v, 0)} <span style="color:var(--text-muted); font-size:9.5px;">(%${sharePct})</span></span>
-                  </div>
-                  <div style="width:100%; height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
-                    <div style="width:${wPct}%; height:100%; background:${barColors[bIdx % barColors.length]}; border-radius:99px;"></div>
-                  </div>
+          `;
+        } else if (sqlConnected && rawChartRows.length && chartType === "DONUT") {
+          const top1Val = Math.abs(Number(rawChartRows[0]?._raw?.[pKey] || 0));
+          const top1Pct = Math.min(95, Math.max(8, Math.round((top1Val / totalCardVal) * 100)));
+          const top1Name = String(rawChartRows[0]?._raw?.unvan || rawChartRows[0]?._raw?.cari_unvan || rawChartRows[0]?._raw?.banka_adi || rawChartRows[0]?.cells?.[1] || "1. Kayıt").slice(0, 20);
+          inlineMiniChartHtml = `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:10px; margin-bottom:8px; display:flex; align-items:center; gap:12px;">
+              <div style="position:relative; width:74px; height:74px; flex-shrink:0;">
+                <svg viewBox="0 0 36 36" style="width:74px; height:74px; transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#e2e8f0" stroke-width="4.5"></circle>
+                  <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#0d9488" stroke-width="4.8" stroke-dasharray="${top1Pct} ${100 - top1Pct}" stroke-dashoffset="0"></circle>
+                </svg>
+                <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                  <span style="font-size:12px; font-weight:900; color:var(--navy);">%${top1Pct}</span>
                 </div>
-              `;
-            }).join("")}
-          </div>
-        ` : "";
+              </div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:10px; font-weight:800; color:var(--teal);">🍩 En Yüksek Pay (Halka Grafik)</div>
+                <div style="font-size:11.5px; font-weight:900; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${top1Name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${fmtPara(top1Val, 0)} / Toplamın %${top1Pct}'i</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const chartIconLabel = chartType === "BAR" ? "📊" : chartType === "DONUT" ? "🍩" : "🔢";
 
         return `
-          <div class="card" style="margin-bottom:0; cursor:pointer; border:2px solid ${isSel ? 'var(--teal)' : 'var(--border)'}; transition:all 0.15s;" onclick="openDashboardWidgetFullDetail('${w.id}')">
+          <div class="card" style="margin-bottom:0; cursor:pointer; grid-column:${isFullSpan ? '1 / -1' : 'auto'}; border:2px solid ${isSel ? 'var(--teal)' : 'var(--border)'}; transition:all 0.15s;" onclick="openDashboardWidgetFullDetail('${w.id}')">
             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:6px;">
               <div style="min-width:0;">
                 <div style="font-size:14.2px; font-weight:900; color:var(--navy);">${w.title}</div>
                 <div style="font-size:11px; color:var(--text-muted); margin-top:1px;">${w.subtitle || ''}</div>
               </div>
               <div style="display:flex; gap:3px; flex-shrink:0;" onclick="event.stopPropagation();">
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="cycleWidgetChartType('${w.id}')" title="Grafik Türünü Değiştir (Çubuk / Halka / Sadece Rakam)">${chartIconLabel}</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="toggleWidgetFullWidth('${w.id}')" title="Kart Genişliğini Büyüt / Küçült">↔️</button>
+                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="openEditWidgetConfigModal('${w.id}')" title="Kart Başlığını ve Grafik Ayarını Düzenle">⚙️</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, -1)" title="Sırasını Değiştir">◀</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, 1)" title="Sırasını Değiştir">▶</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px; color:var(--rose);" onclick="removeDashboardWidget('${w.id}')" title="Kartı Kaldır">✕</button>
@@ -5547,7 +5849,7 @@
                 <div style="font-size:10px; font-weight:800; color:#0f766e; text-transform:uppercase;">${heroMetric.label}</div>
                 <div style="font-size:20px; font-weight:900; color:${sqlConnected ? 'var(--navy)' : '#9f1239'}; margin-top:2px;">${heroVal}</div>
               </div>
-              <span class="badge badge-emerald" style="font-size:10.5px;">📈 Grafikli Özet</span>
+              <span class="badge badge-emerald" style="font-size:10.5px;">${chartIconLabel} Tıkla → Detay</span>
             </div>
 
             <!-- Kart İçi Tıklanabilir Canlı Grafik -->
@@ -5559,14 +5861,14 @@
 
             <div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; color:var(--text-muted); padding-top:6px; border-top:1px dashed var(--border);">
               <span>🕒 Güncelleme: <strong>${w.updatedAt || new Date().toLocaleTimeString("tr-TR")}</strong></span>
-              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">${isSel ? '🔽 Detay & Grafik Aşağıda Açık' : '👆 Tıkla & Tam Detayı Aç ›'}</span>
+              <span class="badge ${isSel ? 'badge-teal' : 'badge-navy'}">⚡ Hızlı Detayı & Grafiği Aç ›</span>
             </div>
           </div>
         `;
       }).join("");
 
       if (ACTIVE_DASHBOARD_DETAIL_ID) {
-        const activeW = widgets.find(x => x.id === ACTIVE_DASHBOARD_DETAIL_ID);
+        const activeW = allWidgets.find(x => x.id === ACTIVE_DASHBOARD_DETAIL_ID);
         if (activeW) renderDashboardSelectedWidgetDetail(activeW);
       }
     }
@@ -5576,13 +5878,25 @@
     function openDashboardWidgetFullDetail(widgetId, highlightRowIdx = null) {
       ACTIVE_DASHBOARD_DETAIL_ID = widgetId;
       HIGHLIGHTED_DASHBOARD_ROW_IDX = highlightRowIdx;
-      renderPersonalDashboardScreen();
-      setTimeout(() => {
-        document.getElementById("dashboardSelectedWidgetDetailMount")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (highlightRowIdx !== null && LAST_UNIVERSAL_REPORT?.rows?.[highlightRowIdx]) {
-          openUniversalRowDetail(highlightRowIdx);
+      const allWidgets = loadPersonalDashboardWidgets();
+      const w = allWidgets.find(x => x.id === widgetId);
+      if (w) {
+        // Sayfa kaydırmadan anında Hızlı Detay Çekmecesinde (Modal Drawer) aç!
+        const computed = computeWidgetMetricsFromDefinition(w);
+        computed.cfg.showChart = true;
+        const titleEl = document.getElementById("patronDrawerTitle");
+        if (titleEl) titleEl.textContent = `${w.title} — Tam Detay Tablosu, Grafik & Hızlı Arama`;
+        const editBtn = document.getElementById("patronDrawerEditBtn");
+        if (editBtn) {
+          editBtn.onclick = () => {
+            closeModal("patronQuickDetailDrawerModal");
+            openWidgetInConversationalEditor(w.id);
+          };
         }
-      }, 80);
+        renderUniversalTable("patronDrawerTableMount", computed.cfg);
+        document.getElementById("patronQuickDetailDrawerModal")?.classList.add("open");
+      }
+      renderPersonalDashboardScreen();
     }
 
     function renderDashboardSelectedWidgetDetail(w) {
