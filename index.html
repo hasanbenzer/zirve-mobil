@@ -1725,9 +1725,107 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL 8: 4 ANA PATRON KUTUSU (HAZIR NAKİT / ALACAK / BORÇ / NET LİKİDİTE) İÇİN MİZAN VEYA TİCARİ MODÜL RAPORU / HESAP SEÇME PENCERESİ -->
+  <div class="modal-backdrop" id="pulseAccountSelectorModal" onclick="if(event.target===this) closeModal('pulseAccountSelectorModal')">
+    <div class="modal-sheet" style="max-width:920px; max-height:93vh;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-teal">👔 Patron Esnek Veri Kaynağı Seçicisi (Ticari Modül Raporu • Genel Muhasebe Mizan • Tekil Hesap)</span>
+          <div class="modal-title" id="pulseSelectorModalTitle" style="margin-top:3px;">⚙️ Hazır Nakit Gücümüz İçine Girecek Raporları / Hesapları Seçin</div>
+        </div>
+        <button class="close-btn" onclick="closeModal('pulseAccountSelectorModal')">✕</button>
+      </div>
+
+      <!-- 3 ANA KAYNAK SEKMESİ: 1) TİCARİ MODÜL RAPORU (Portföydeki Çekler vb.) | 2) MİZANDAN ÇEK (100-799) | 3) TEKİL HESAP/EVRAK | 4) TÜMÜ -->
+      <div style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius:11px; padding:10px 12px; margin-bottom:10px; color:#fff;">
+        <div style="font-size:11.5px; color:#5eead4; font-weight:800; margin-bottom:7px;">
+          🎯 Veriyi Nereden Çekmek İstiyorsunuz? (İster Ticari Modül Raporlarından — örn. <em>"Portföydeki Çekler"</em> — ister Genel Muhasebe Mizanından seçin, isterseniz ikisini birden harmanlayın):
+        </div>
+        <div id="pulseSourceTabBar" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:6px;">
+          <button type="button" id="pulseTabBtn_TICARI_RAPOR" onclick="setPulseSelectorSourceTab('TICARI_RAPOR')" style="text-align:left; padding:8px 10px; border-radius:8px; border:2px solid #2dd4bf; background:rgba(45,212,191,0.2); color:#fff; cursor:pointer; font-size:11px;">
+            <div style="font-weight:900; color:#5eead4;">📊 1. Ticari Modül Raporu Seç</div>
+            <div style="font-size:9.8px; color:#cbd5e1; margin-top:2px;">Portföydeki Çekler, Tahsildeki Çekler, POS, Vadesiz Banka, Nakit Kasa...</div>
+          </button>
+          <button type="button" id="pulseTabBtn_MIZAN" onclick="setPulseSelectorSourceTab('MIZAN')" style="text-align:left; padding:8px 10px; border-radius:8px; border:1.5px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; font-size:11px;">
+            <div style="font-weight:900; color:#fde68a;">🏛️ 2. Mizandan Hesap Çek (100-799)</div>
+            <div style="font-size:9.8px; color:#cbd5e1; margin-top:2px;">100 Kasa, 101 Alınan Çekler, 102 Bankalar, 108 POS, 120 Alıcılar, 320...</div>
+          </button>
+          <button type="button" id="pulseTabBtn_TEKIL" onclick="setPulseSelectorSourceTab('TEKIL')" style="text-align:left; padding:8px 10px; border-radius:8px; border:1.5px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; font-size:11px;">
+            <div style="font-weight:900; color:#bfdbfe;">🔍 3. Tek Tek Hesap / Çek / Cari Seç</div>
+            <div style="font-size:9.8px; color:#cbd5e1; margin-top:2px;">Tekil banka hesabı, tekil müşteri çeki, tekil müşteri veya stok kartı</div>
+          </button>
+          <button type="button" id="pulseTabBtn_ALL" onclick="setPulseSelectorSourceTab('ALL')" style="text-align:left; padding:8px 10px; border-radius:8px; border:1.5px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; font-size:11px;">
+            <div style="font-weight:900; color:#e2e8f0;">📋 4. Tüm Kaynakları Birlikte Gör</div>
+            <div style="font-size:9.8px; color:#cbd5e1; margin-top:2px;">Ticari Modül Raporları + Mizan Hesapları + Tekil Kartlar tek listede</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- TEK TIKLA PATRON HAZIR KOMBİNASYONLARI (ÖR: SADECE BANKA+KASA / +PORTFÖYDEKİ ÇEKLER / MİZAN 100+101+102) -->
+      <div id="pulseQuickPresetStrip" style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:8px 11px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span style="font-size:11px; font-weight:800; color:#92400e;">⚡ Tek Tıkla Hazır Şablonlar:</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:10.3px; background:#fff; border-color:#f59e0b; color:#b45309; font-weight:800;" onclick="applyPulseQuickRecipe('CASH_PLUS_PORTFOY_CEK')">🧾 Banka + Kasa + Portföydeki Çekler</button>
+          <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:10.3px; background:#fff; border-color:#0d9488; color:#0f766e; font-weight:800;" onclick="applyPulseQuickRecipe('CASH_PLUS_ALL_CEK')">💎 Banka + Kasa + Portföy & Tahsildeki Tüm Çekler</button>
+          <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:10.3px; background:#fff; border-color:#4f46e5; color:#4338ca; font-weight:800;" onclick="applyPulseQuickRecipe('MIZAN_HAZIR_DEGERLER')">🏛️ Mizandan Çek (100 Kasa + 101 Çek + 102 Banka + 108 POS)</button>
+          <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:10.3px; background:#fff;" onclick="resetCurrentPulseBoxToDefault()">🔄 Varsayılan Seçime Dön</button>
+        </div>
+      </div>
+
+      <div style="background:#f0fdfa; border:1.5px solid #5eead4; border-radius:10px; padding:9px 12px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:11.5px; color:#0f766e; font-weight:800;">
+            Seçili Kalem Sayısı: <strong id="pulseSelCountLabel" style="color:var(--navy);">0</strong> • Seçili Rapor / Hesapların Canlı Toplamı: <strong id="pulseSelTotalLabel" style="color:#0f766e; font-size:15px;">₺0</strong>
+          </div>
+          <div id="pulseSelSummaryBadges" style="font-size:10.3px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:10.5px; background:#fff;" onclick="toggleAllVisiblePulseAccounts(true)">☑️ Ekrandakilerin Tümünü Seç</button>
+          <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:10.5px; background:#fff;" onclick="toggleAllVisiblePulseAccounts(false)">⬜ Ekrandakileri Temizle</button>
+        </div>
+      </div>
+
+      <!-- Arama ve Alt Grup Filtresi -->
+      <div class="form-grid-2" style="margin-bottom:8px;">
+        <div>
+          <input type="text" class="form-input" id="pulseAccSearchInput" placeholder="🔎 'Portföydeki Çekler', 'Tahsildeki', '100', '101', '102', 'POS', 'Kasa', 'Stok' veya cari adı yazın..." oninput="renderPulseAccountCheckboxes()" />
+        </div>
+        <div>
+          <select class="form-select" id="pulseAccGroupFilter" onchange="renderPulseAccountCheckboxes()">
+            <option value="ALL">📋 Seçili Sekmedeki Tüm Alt Grupları Göster</option>
+            <option value="RAPOR_CEK">🧾 [Ticari Modül Raporu] Çek & Senet Raporları (Portföydeki Çekler, Tahsildeki, Teminattaki...)</option>
+            <option value="RAPOR_NAKIT">💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Bloke Raporları</option>
+            <option value="RAPOR_CARI">📥 [Ticari Modül Raporu] Müşteri Alacak (120) & Tedarikçi Borç (320) Raporları</option>
+            <option value="RAPOR_STOK_KREDI">📦 [Ticari Modül Raporu] Stok Envanteri, Sipariş, Kredi & Vergi Raporları</option>
+            <option value="MIZAN_10_12">🏛️ [Genel Muhasebe Mizan] 100 - 199 Dönen Varlık Mizan Hesapları (100, 101, 102, 103, 108, 120, 153...)</option>
+            <option value="MIZAN_25_50">🏛️ [Genel Muhasebe Mizan] 250 - 699 Duran Varlık, Kredi, Borç, Vergi & Gelir Mizan Hesapları</option>
+            <option value="KASA">💵 [Tekil Kart] 100 — Tek Tek Nakit & Döviz Kasa Hesapları</option>
+            <option value="BANKA">🏦 [Tekil Kart] 102 / 108 / 309 — Tek Tek Banka Şube, POS & Kredi Kartı Hesapları</option>
+            <option value="CEK">🧾 [Tekil Evrak] 101 / 103 — Tek Tek Müşteri Çekleri, Senetler & Firma Çeklerimiz</option>
+            <option value="ALICI">📥 [Tekil Cari] 120 — Tek Tek Müşteri (Alıcılar) Cari Hesapları</option>
+            <option value="SATICI">📤 [Tekil Cari] 320 — Tek Tek Tedarikçi (Satıcılar) Cari Hesapları</option>
+            <option value="KREDI">💳 [Tekil Sözleşme] 300 — Tek Tek Banka Kredileri</option>
+            <option value="STOK_VARLIK">📦 [Tekil Stok/Sipariş] 153 / 254 — Tek Tek Stok, Sipariş & Demirbaş Kartları</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tüm Hesapların Kategorili Seçim Listesi -->
+      <div id="pulseAccountsListMount" style="max-height:46vh; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:10px; background:var(--bg-subtle); display:flex; flex-direction:column; gap:10px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <span style="font-size:11px; color:var(--text-muted);">🔒 Seçtiğiniz Ticari Modül Raporları ve/veya Mizan Hesapları kaydedilir ve kokpit anında güncellenir.</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('pulseAccountSelectorModal')">Vazgeç</button>
+          <button type="button" class="btn btn-teal" onclick="savePulseAccountSelection()">💾 Seçimi Uygula & Kokpiti Güncelle</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script>
-    const APP_VERSION = "13.5.0";
-    const APP_BUILD = 1350;
+    const APP_VERSION = "14.2.0";
+    const APP_BUILD = 1420;
     let PATRON_FINANCIAL_TAB = "ALL"; // ALL | BILANCO | KARZARAR | NAKIT30
     let PATRON_PERIOD_FILTER = "YEAR"; // TODAY | WEEK | MONTH | Q1 | YEAR
     let PATRON_PRESET_MODE = "ALL"; // ALL | CASH | SALES
@@ -5830,6 +5928,808 @@
       return 1.0;
     }
 
+    // ============================================================================
+    // 13. 4 ANA PATRON KUTUSU İÇİN EVRENSEL HESAP & RAPOR SEÇİCİSİ
+    //     1) TİCARİ MODÜL RAPORLARI (Örn: Portföydeki Çekler, Tahsildeki Çekler, POS, Vadesiz Banka...)
+    //     2) GENEL MUHASEBE MİZAN HESAPLARI (100 Kasa, 101 Alınan Çekler, 102 Bankalar, 108 POS, 120, 320...)
+    //     3) TEKİL KARTLAR / EVRAKLAR (Tek tek banka şubesi, tek tek çek, tek tek müşteri/tedarikçi)
+    // ============================================================================
+    let ACTIVE_EDITING_PULSE_BOX = "CASH"; // CASH | RECEIVABLE | PAYABLE
+    let ACTIVE_PULSE_SOURCE_TAB = "TICARI_RAPOR"; // TICARI_RAPOR | MIZAN | TEKIL | ALL
+    let TEMP_SELECTED_PULSE_ACCOUNT_IDS = new Set();
+
+    function buildUniversalSelectableAccountsCatalog() {
+      const pFactor = getPatronPeriodFactor();
+      const kasaRows = getScaledTableRows("KASA_KASAHAR");
+      const bankaRows = getScaledTableRows("BANKA_BANKAHAR");
+      const cekRows = getScaledTableRows("CEKSENET");
+      const cariRows = getScaledTableRows("CARI_CARIHAR");
+      const krediRows = getScaledTableRows("BANKAKREDI");
+      const stokRows = getScaledTableRows("STOK_STOKHAR");
+      const sipRows = getScaledTableRows("SIPARIS_IRSALIYE");
+      const demirbasRows = getScaledTableRows("DEMIRBAS_URETIM");
+      const personelRows = getScaledTableRows("PERSONEL_BORDRO");
+      const mizanRows = getScaledTableRows("YEVMIYE_MIZAN");
+
+      const items = [];
+
+      // --------------------------------------------------------------------------
+      // A) TİCARİ MODÜL HAZIR RAPORLARI & ALT PORTFÖYLER (sourceTab: "TICARI_RAPOR")
+      //    Patron "Ticari modülde rapor olarak seçeyim, mesela Portföydeki Çekler" dediğinde tek tıkla seçilir!
+      // --------------------------------------------------------------------------
+      const portfoyCekRows = cekRows.filter(r => String(r.durum || "").includes("Portföyde"));
+      const tahsilCekRows = cekRows.filter(r => String(r.durum || "").includes("Tahsilde"));
+      const teminatCekRows = cekRows.filter(r => String(r.durum || "").includes("Teminatta"));
+      const ciroCekRows = cekRows.filter(r => String(r.durum || "").includes("Cirolandı"));
+      const karsiliksizCekRows = cekRows.filter(r => String(r.durum || "").includes("Karşılıksız") || String(r.durum || "").includes("Protesto"));
+      const kendiFirmaCekRows = cekRows.filter(r => String(r.evrak_turu || "").includes("Verilen") || String(r.durum || "").includes("Kendi"));
+
+      const sumCek = (arr) => Math.round(arr.reduce((a, b) => a + Math.abs(Number(b.tutar || 0)), 0) * pFactor);
+
+      // 1. Çek / Senet Ticari Modül Raporları
+      items.push({
+        id: "RAPOR:CEK_PORTFOY",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-101.01",
+        name: `📊 Portföydeki Çekler Raporu (Kasada Bekleyen ${portfoyCekRows.length} Müşteri Çeki)`,
+        amount: sumCek(portfoyCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Portföydeki (Kasada Bekleyen) Müşteri Çekleri",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CEK_TAHSIL",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-101.02",
+        name: `📊 Bankada Tahsildeki Müşteri Çekleri Raporu (${tahsilCekRows.length} Evrak)`,
+        amount: sumCek(tahsilCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Bankada Tahsildeki Müşteri Çekleri",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CEK_TEMINAT",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-101.03",
+        name: `📊 Bankada Teminattaki Çek & Senetler Raporu (${teminatCekRows.length} Evrak)`,
+        amount: sumCek(teminatCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Bankada Teminattaki Çek & Senetler",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CEK_CIRO",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-101.04",
+        name: `📊 Tedarikçilere Cirolanan Müşteri Çekleri Raporu (${ciroCekRows.length} Evrak)`,
+        amount: sumCek(ciroCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Tedarikçilere Cirolanan Müşteri Çekleri",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CEK_KARSILIKSIZ",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-101.99",
+        name: `📊 Karşılıksız / Protestolu Çekler Raporu (${karsiliksizCekRows.length} Evrak)`,
+        amount: sumCek(karsiliksizCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Karşılıksız / Protestolu Çekler",
+        defaultFor: []
+      });
+      items.push({
+        id: "RAPOR:CEK_FIRMA_ODENECEK",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CEK",
+        groupTitle: "🧾 [Ticari Modül Raporu] Çek & Senet Modülü Hazır Raporları",
+        code: "RAPOR-103.01",
+        name: `📊 Kendi Verdiğimiz Firma Çeklerimiz Raporu (Ödenecek ${kendiFirmaCekRows.length} Çek)`,
+        amount: sumCek(kendiFirmaCekRows),
+        tableKey: "CEKSENET",
+        detailTitle: "📊 Ticari Modül Raporu: Kendi Verdiğimiz Firma Çeklerimiz (103)",
+        defaultFor: ["PAYABLE"]
+      });
+
+      // 2. Kasa, Banka & POS Ticari Modül Raporları
+      const tlKasaRows = kasaRows.filter(r => (r.doviz || "TRY") === "TRY");
+      const dovizKasaRows = kasaRows.filter(r => (r.doviz || "TRY") !== "TRY");
+      const vadesizTlBankaRows = bankaRows.filter(r => String(r.hesap_kodu || "").startsWith("102") && (r.doviz || "TRY") === "TRY" && Number(r.bakiye || 0) >= 0);
+      const dovizBankaRows = bankaRows.filter(r => String(r.hesap_kodu || "").startsWith("102") && (r.doviz || "TRY") !== "TRY" && Number(r.bakiye || 0) >= 0);
+      const posBlokeRows = bankaRows.filter(r => String(r.hesap_kodu || "").startsWith("108") || String(r.hesap_turu || "").includes("POS"));
+      const krediKartiBorcRows = bankaRows.filter(r => String(r.hesap_kodu || "").startsWith("309") || Number(r.bakiye || 0) < 0);
+
+      const sumBakiye = (arr) => Math.round(arr.reduce((a, b) => a + Math.abs(Number(b.bakiye || 0)), 0) * pFactor);
+
+      items.push({
+        id: "RAPOR:KASA_TL_TOPLAM",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-100.TL",
+        name: `📊 TL Nakit Kasalar Durum Raporu (${tlKasaRows.length} Kasa)`,
+        amount: sumBakiye(tlKasaRows),
+        tableKey: "KASA_KASAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: TL Nakit Kasalar Durum Raporu",
+        defaultFor: ["CASH"]
+      });
+      items.push({
+        id: "RAPOR:KASA_DOVIZ_TOPLAM",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-100.FX",
+        name: `📊 Döviz Kasaları (USD/EUR) TL Karşılığı Raporu (${dovizKasaRows.length} Kasa)`,
+        amount: sumBakiye(dovizKasaRows),
+        tableKey: "KASA_KASAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: Döviz Kasaları Raporu",
+        defaultFor: ["CASH"]
+      });
+      items.push({
+        id: "RAPOR:BANKA_VADESIZ_TL",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-102.TL",
+        name: `📊 Vadesiz TL Banka Mevduatları Raporu (${vadesizTlBankaRows.length} Banka Hesabı)`,
+        amount: sumBakiye(vadesizTlBankaRows),
+        tableKey: "BANKA_BANKAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: Vadesiz TL Banka Mevduatları",
+        defaultFor: ["CASH"]
+      });
+      items.push({
+        id: "RAPOR:BANKA_DOVIZ_MEVDUAT",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-102.FX",
+        name: `📊 Dövizli Banka Mevduatları (USD/EUR) Raporu (${dovizBankaRows.length} Banka Hesabı)`,
+        amount: sumBakiye(dovizBankaRows),
+        tableKey: "BANKA_BANKAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: Dövizli Banka Mevduatları (USD/EUR)",
+        defaultFor: ["CASH"]
+      });
+      items.push({
+        id: "RAPOR:BANKA_POS_BLOKE",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-108.POS",
+        name: `📊 Banka POS Bloke & Ertesi Gün Geçecek Tahsilatlar Raporu (${posBlokeRows.length} POS)`,
+        amount: sumBakiye(posBlokeRows),
+        tableKey: "BANKA_BANKAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: 108 Banka POS Bloke Hesapları",
+        defaultFor: ["CASH"]
+      });
+      items.push({
+        id: "RAPOR:BANKA_KREDI_KARTI_BORC",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_NAKIT",
+        groupTitle: "💵 [Ticari Modül Raporu] Kasa, Banka Mevduat & POS Raporları",
+        code: "RAPOR-309.KK",
+        name: `📊 Şirket Kredi Kartları Dönem Borcu Raporu (${krediKartiBorcRows.length} Kart)`,
+        amount: sumBakiye(krediKartiBorcRows),
+        tableKey: "BANKA_BANKAHAR",
+        detailTitle: "📊 Ticari Modül Raporu: 309 Şirket Kredi Kartı Borçları",
+        defaultFor: ["PAYABLE"]
+      });
+
+      // 3. Cari Hesaplar (120 Alıcılar & 320 Satıcılar) Ticari Modül Raporları
+      const cari120Vadesinde = cariRows.filter(r => String(r.cari_kod || "").startsWith("120") && Number(r.gecikme_gun || 0) <= 0);
+      const cari120Gecikmis = cariRows.filter(r => String(r.cari_kod || "").startsWith("120") && Number(r.gecikme_gun || 0) > 0);
+      const cari320Saticilar = cariRows.filter(r => String(r.cari_kod || "").startsWith("320"));
+
+      items.push({
+        id: "RAPOR:CARI_120_VADESINDE",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CARI",
+        groupTitle: "📥 [Ticari Modül Raporu] Cari Müşteri Alacak & Tedarikçi Borç Raporları",
+        code: "RAPOR-120.01",
+        name: `📊 Vadesi Gelmemiş Müşteri Alacakları Raporu (${cari120Vadesinde.length} Müşteri)`,
+        amount: Math.round(cari120Vadesinde.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor),
+        tableKey: "CARI_CARIHAR",
+        detailTitle: "📊 Ticari Modül Raporu: Vadesi Gelmemiş Müşteri Alacakları (120)",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CARI_120_GECIKMIS",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CARI",
+        groupTitle: "📥 [Ticari Modül Raporu] Cari Müşteri Alacak & Tedarikçi Borç Raporları",
+        code: "RAPOR-120.02",
+        name: `📊 Vadesi Geçmiş (Geciken) Müşteri Alacakları Yaşlandırma Raporu (${cari120Gecikmis.length} Müşteri)`,
+        amount: Math.round(cari120Gecikmis.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor),
+        tableKey: "CARI_CARIHAR",
+        detailTitle: "📊 Ticari Modül Raporu: Vadesi Geçmiş Müşteri Alacakları (120)",
+        defaultFor: ["RECEIVABLE"]
+      });
+      items.push({
+        id: "RAPOR:CARI_320_BORC",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_CARI",
+        groupTitle: "📥 [Ticari Modül Raporu] Cari Müşteri Alacak & Tedarikçi Borç Raporları",
+        code: "RAPOR-320.01",
+        name: `📊 Tedarikçilere (320 Satıcılar) Açık Hesap Borçlar Raporu (${cari320Saticilar.length} Tedarikçi)`,
+        amount: Math.round(cari320Saticilar.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0) * pFactor),
+        tableKey: "CARI_CARIHAR",
+        detailTitle: "📊 Ticari Modül Raporu: 320 Tedarikçi Açık Hesap Borçları",
+        defaultFor: ["PAYABLE"]
+      });
+
+      // 4. Stok, Sipariş, Kredi & Bordro Ticari Modül Raporları
+      const totalStokEnvanter = Math.round(stokRows.reduce((a, b) => a + Number(b.envanter_degeri || 0), 0) * pFactor);
+      const alinanSipRows = sipRows.filter(r => String(r.belge_tipi || "").includes("Alınan"));
+      const verilenSipRows = sipRows.filter(r => String(r.belge_tipi || "").includes("Verilen"));
+      const totalKrediTaksit = Math.round(krediRows.reduce((a, b) => a + Number(b.toplam_taksit || 0), 0) * pFactor);
+      const totalNetMaas = Math.round(personelRows.reduce((a, b) => a + Number(b.net_odenecek || 0), 0) * pFactor);
+      const totalSgkVergi = Math.round(personelRows.reduce((a, b) => a + Number(b.sgk_prim || 0), 0) * pFactor);
+
+      items.push({
+        id: "RAPOR:KREDI_TAKSIT_BORC",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-300.KR",
+        name: `📊 Banka Kredi Taksitleri Ödeme Planı Raporu (${krediRows.length} Kredi Sözleşmesi)`,
+        amount: totalKrediTaksit,
+        tableKey: "BANKAKREDI",
+        detailTitle: "📊 Ticari Modül Raporu: 300 Banka Kredi Taksitleri",
+        defaultFor: ["PAYABLE"]
+      });
+      items.push({
+        id: "RAPOR:STOK_DEPO_ENVANTER",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-153.ST",
+        name: `📊 Depo Stok Envanteri Maliyet Değerleme Raporu (${stokRows.length} Ürün Grubu)`,
+        amount: totalStokEnvanter,
+        tableKey: "STOK_STOKHAR",
+        detailTitle: "📊 Ticari Modül Raporu: 153 Depo Stok Envanteri",
+        defaultFor: []
+      });
+      items.push({
+        id: "RAPOR:SIPARIS_ALINAN_BEKLEYEN",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-SIP.AL",
+        name: `📊 Bekleyen Alınan Müşteri Siparişleri Raporu (${alinanSipRows.length} Sipariş)`,
+        amount: Math.round(alinanSipRows.reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor),
+        tableKey: "SIPARIS_IRSALIYE",
+        detailTitle: "📊 Ticari Modül Raporu: Bekleyen Alınan Müşteri Siparişleri",
+        defaultFor: []
+      });
+      items.push({
+        id: "RAPOR:SIPARIS_VERILEN_TEDARIKCI",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-SIP.VR",
+        name: `📊 Tedarikçiye Verilen Bekleyen Siparişler Raporu (${verilenSipRows.length} Sipariş)`,
+        amount: Math.round(verilenSipRows.reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor),
+        tableKey: "SIPARIS_IRSALIYE",
+        detailTitle: "📊 Ticari Modül Raporu: Tedarikçiye Verilen Siparişler",
+        defaultFor: []
+      });
+      items.push({
+        id: "RAPOR:BORDRO_NET_MAAS",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-335.BR",
+        name: `📊 Personel Bordro Ödenecek Net Maaşlar Raporu`,
+        amount: totalNetMaas,
+        tableKey: "PERSONEL_BORDRO",
+        detailTitle: "📊 Ticari Modül Raporu: 335 Ödenecek Net Personel Maaşları",
+        defaultFor: []
+      });
+      items.push({
+        id: "RAPOR:BORDRO_SGK_VERGI",
+        sourceTab: "TICARI_RAPOR",
+        group: "RAPOR_STOK_KREDI",
+        groupTitle: "📦 [Ticari Modül Raporu] Kredi, Stok Envanteri, Sipariş & Bordro Raporları",
+        code: "RAPOR-360.361",
+        name: `📊 Muhtasar Stopaj & SGK Prim Tahakkuk Raporu`,
+        amount: totalSgkVergi,
+        tableKey: "PERSONEL_BORDRO",
+        detailTitle: "📊 Ticari Modül Raporu: 360/361 Vergi ve SGK Primleri",
+        defaultFor: []
+      });
+
+      // --------------------------------------------------------------------------
+      // B) GENEL MUHASEBE MİZAN HESAPLARI (100 - 799) (sourceTab: "MIZAN")
+      //    Patron "Ya mizandan çekeyim" dediğinde doğrudan Tekdüzen Hesap Planı Mizan bakiyesini çeker!
+      // --------------------------------------------------------------------------
+      const totalPosAmt = sumBakiye(posBlokeRows);
+      const totalCek101Amt = sumCek(portfoyCekRows) + sumCek(tahsilCekRows) + sumCek(teminatCekRows);
+      const totalCek103Amt = sumCek(kendiFirmaCekRows);
+
+      // Mizanda doğrudan 101, 103, 108, 335, 360, 361 alt hesapları da tam bulunsun
+      const syntheticMizanExtras = [
+        { hesap_kodu: "101", hesap_adi: "ALINAN ÇEKLER (Portföy + Tahsil + Teminat Mizan Bakiyesi)", hesap_grubu: "Dönen Varlıklar", borc_bakiyesi: totalCek101Amt / Math.max(pFactor, 0.01), alacak_bakiyesi: 0 },
+        { hesap_kodu: "101.01", hesap_adi: "101.01 Portföydeki Müşteri Çekleri (Mizan Alt Hesabı)", hesap_grubu: "Dönen Varlıklar", borc_bakiyesi: sumCek(portfoyCekRows) / Math.max(pFactor, 0.01), alacak_bakiyesi: 0 },
+        { hesap_kodu: "101.02", hesap_adi: "101.02 Tahsildeki Müşteri Çekleri (Mizan Alt Hesabı)", hesap_grubu: "Dönen Varlıklar", borc_bakiyesi: sumCek(tahsilCekRows) / Math.max(pFactor, 0.01), alacak_bakiyesi: 0 },
+        { hesap_kodu: "103", hesap_adi: "VERİLEN ÇEKLER VE ÖDEME EMİRLERİ (-) (Mizan Bakiyesi)", hesap_grubu: "Dönen Varlıklar / Borç", borc_bakiyesi: 0, alacak_bakiyesi: totalCek103Amt / Math.max(pFactor, 0.01) },
+        { hesap_kodu: "108", hesap_adi: "DİĞER HAZIR DEĞERLER (Banka POS Bloke & Kredi Kartı Slipleri)", hesap_grubu: "Dönen Varlıklar", borc_bakiyesi: totalPosAmt / Math.max(pFactor, 0.01), alacak_bakiyesi: 0 },
+        { hesap_kodu: "335", hesap_adi: "PERSONELE BORÇLAR (Tahakkuk Eden Net Maaşlar Mizan Hesabı)", hesap_grubu: "Kısa Vadeli Yabancı Kaynaklar", borc_bakiyesi: 0, alacak_bakiyesi: totalNetMaas / Math.max(pFactor, 0.01) }
+      ];
+
+      const existingMizanCodes = new Set(mizanRows.map(m => String(m.hesap_kodu)));
+      const fullMizanList = [...mizanRows];
+      syntheticMizanExtras.forEach(sm => {
+        if (!existingMizanCodes.has(sm.hesap_kodu)) fullMizanList.push(sm);
+      });
+      fullMizanList.sort((a, b) => String(a.hesap_kodu).localeCompare(String(b.hesap_kodu)));
+
+      fullMizanList.forEach(r => {
+        const codeStr = String(r.hesap_kodu || "");
+        const amt = Math.round(Math.max(Number(r.borc_bakiyesi || 0), Number(r.alacak_bakiyesi || 0)) * pFactor);
+        const isDonen = codeStr.startsWith("1");
+        items.push({
+          id: `MIZAN:${codeStr}`,
+          sourceTab: "MIZAN",
+          group: isDonen ? "MIZAN_10_12" : "MIZAN_25_50",
+          groupTitle: isDonen
+            ? "🏛️ [Genel Muhasebe Mizan] 100 - 199 Dönen Varlık Mizan Hesapları (Hazır Değer, Çek, Alacak, Stok)"
+            : "🏛️ [Genel Muhasebe Mizan] 250 - 699 Duran Varlık, Kredi, Satıcılar, Vergi & Gelir Mizan Hesapları",
+          code: `MİZAN ${codeStr}`,
+          name: `🏛️ [${codeStr}] ${r.hesap_adi} (${r.hesap_grubu || 'Mizan'})`,
+          amount: amt,
+          tableKey: "YEVMIYE_MIZAN",
+          detailTitle: `🏛️ Mizan Hesap Detayı: ${codeStr} ${r.hesap_adi}`,
+          defaultFor: []
+        });
+      });
+
+      // --------------------------------------------------------------------------
+      // C) TEKİL HESAP / BANKA ŞUBESİ / TEKİL ÇEK / TEKİL CARİ KARTLAR (sourceTab: "TEKIL")
+      // --------------------------------------------------------------------------
+      // 1. KASA HESAPLARI (100)
+      kasaRows.forEach(r => {
+        const amt = Math.round(Math.abs(Number(r.bakiye || 0)) * pFactor);
+        items.push({
+          id: `KASA:${r.kasa_kodu}`,
+          sourceTab: "TEKIL",
+          group: "KASA",
+          groupTitle: "💵 [Tekil Kasa Kartı] 100 — Tek Tek Nakit & Döviz Kasa Hesapları",
+          code: r.kasa_kodu,
+          name: `${r.kasa_adi} (${r.doviz || 'TRY'})`,
+          amount: amt,
+          tableKey: "KASA_KASAHAR",
+          defaultFor: []
+        });
+      });
+
+      // 2. BANKA, POS VE KREDİ KARTI HESAPLARI (102 / 108 / 309)
+      bankaRows.forEach(r => {
+        const rawBal = Number(r.bakiye || 0);
+        const amt = Math.round(Math.abs(rawBal) * pFactor);
+        items.push({
+          id: `BANKA:${r.hesap_kodu}`,
+          sourceTab: "TEKIL",
+          group: "BANKA",
+          groupTitle: "🏦 [Tekil Banka Hesabı] 102 / 108 / 309 — Tek Tek Banka Şube, POS & Kredi Kartları",
+          code: r.hesap_kodu,
+          name: `${r.banka_adi} — ${r.hesap_turu} (${r.doviz || 'TRY'})`,
+          amount: amt,
+          tableKey: "BANKA_BANKAHAR",
+          defaultFor: []
+        });
+      });
+
+      // 3. TEKİL ÇEK VE SENETLER (101 / 103)
+      cekRows.forEach(r => {
+        const amt = Math.round(Math.abs(Number(r.tutar || 0)) * pFactor);
+        items.push({
+          id: `CEK:${r.portfoy_no}`,
+          sourceTab: "TEKIL",
+          group: "CEK",
+          groupTitle: "🧾 [Tekil Çek/Senet Evrakı] 101 / 103 — Tek Tek Müşteri Çekleri, Senetler & Firma Çeklerimiz",
+          code: r.portfoy_no,
+          name: `${r.cari_unvan} — ${r.durum} (Vade: ${r.vade_tarihi})`,
+          amount: amt,
+          tableKey: "CEKSENET",
+          defaultFor: []
+        });
+      });
+
+      // 4. TEKİL MÜŞTERİ CARİ ALACAK HESAPLARI (120)
+      cariRows.filter(r => String(r.cari_kod || "").startsWith("120")).forEach(r => {
+        const amt = Math.round(Math.max(0, Number(r.bakiye || 0)) * pFactor);
+        const isOverdue = Number(r.gecikme_gun || 0) > 0;
+        items.push({
+          id: `CARI120:${r.cari_kod}`,
+          sourceTab: "TEKIL",
+          group: "ALICI",
+          groupTitle: "📥 [Tekil Müşteri Cari Kartı] 120 — Tek Tek Müşteri (Alıcılar) Cari Hesapları",
+          code: r.cari_kod,
+          name: `${r.unvan} (${r.sehir}) ${isOverdue ? `⚠️ ${r.gecikme_gun} Gün Gecikmiş` : '✅ Vadesinde'}`,
+          amount: amt,
+          isOverdue,
+          tableKey: "CARI_CARIHAR",
+          defaultFor: []
+        });
+      });
+
+      // 5. TEKİL TEDARİKÇİ CARİ BORÇ HESAPLARI (320)
+      cariRows.filter(r => String(r.cari_kod || "").startsWith("320")).forEach(r => {
+        const amt = Math.round(Number(r.alacak_bakiyesi || Math.abs(r.bakiye || 0)) * pFactor);
+        items.push({
+          id: `CARI320:${r.cari_kod}`,
+          sourceTab: "TEKIL",
+          group: "SATICI",
+          groupTitle: "📤 [Tekil Tedarikçi Cari Kartı] 320 — Tek Tek Tedarikçi (Satıcılar) Cari Hesapları",
+          code: r.cari_kod,
+          name: `${r.unvan} (${r.sehir} • Vade: ${r.vade_tarihi})`,
+          amount: amt,
+          tableKey: "CARI_CARIHAR",
+          defaultFor: []
+        });
+      });
+
+      // 6. TEKİL BANKA KREDİLERİ (300)
+      krediRows.forEach((r, idx) => {
+        const amt = Math.round(Number(r.toplam_taksit || 0) * pFactor);
+        items.push({
+          id: `KREDI:${idx}_${r.banka_adi}`,
+          sourceTab: "TEKIL",
+          group: "KREDI",
+          groupTitle: "💳 [Tekil Kredi Sözleşmesi] 300 — Tek Tek Banka Kredileri",
+          code: `300.0${idx + 1}`,
+          name: `${r.banka_adi} — ${r.kredi_adi} (Taksit: ${r.taksit_no})`,
+          amount: amt,
+          tableKey: "BANKAKREDI",
+          defaultFor: []
+        });
+      });
+
+      // 7. TEKİL STOK, SİPARİŞ VE DURAN VARLIK KARTLARI (153 / 254)
+      stokRows.forEach(r => {
+        const amt = Math.round(Number(r.envanter_degeri || 0) * pFactor);
+        items.push({
+          id: `STOK:${r.stok_kod}`,
+          sourceTab: "TEKIL",
+          group: "STOK_VARLIK",
+          groupTitle: "📦 [Tekil Stok/Sipariş Kartı] 153 / 254 — Tek Tek Depo Ürünleri, Siparişler & Demirbaşlar",
+          code: r.stok_kod,
+          name: `[153 Stok] ${r.stok_adi} (${r.mevcut_miktar} ${r.birim})`,
+          amount: amt,
+          tableKey: "STOK_STOKHAR",
+          defaultFor: []
+        });
+      });
+
+      sipRows.forEach(r => {
+        const amt = Math.round(Number(r.tutar || 0) * pFactor);
+        items.push({
+          id: `SIP:${r.evrak_no}`,
+          sourceTab: "TEKIL",
+          group: "STOK_VARLIK",
+          groupTitle: "📦 [Tekil Stok/Sipariş Kartı] 153 / 254 — Tek Tek Depo Ürünleri, Siparişler & Demirbaşlar",
+          code: r.evrak_no,
+          name: `[${r.belge_tipi}] ${r.cari_unvan} — ${r.urun_ozeti}`,
+          amount: amt,
+          tableKey: "SIPARIS_IRSALIYE",
+          defaultFor: []
+        });
+      });
+
+      demirbasRows.filter(r => String(r.kategori || "").includes("Demirbaş")).forEach(r => {
+        const amt = Math.round(Number(r.net_deger || 0) * pFactor);
+        items.push({
+          id: `DMB:${r.kod}`,
+          sourceTab: "TEKIL",
+          group: "STOK_VARLIK",
+          groupTitle: "📦 [Tekil Stok/Sipariş Kartı] 153 / 254 — Tek Tek Depo Ürünleri, Siparişler & Demirbaşlar",
+          code: r.kod,
+          name: `[254 Duran Varlık] ${r.ad}`,
+          amount: amt,
+          tableKey: "DEMIRBAS_URETIM",
+          defaultFor: []
+        });
+      });
+
+      return items;
+    }
+
+    function getPulseBoxStorageKey(boxKey) {
+      return `zrv_v142_pulse_acc_${ACTIVE_COMPANY_ID}_${boxKey}`;
+    }
+
+    function getSelectedAccountIdsForPulseBox(boxKey, catalogItems = null) {
+      const cat = catalogItems || buildUniversalSelectableAccountsCatalog();
+      try {
+        const raw = localStorage.getItem(getPulseBoxStorageKey(boxKey));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return new Set(parsed);
+        }
+      } catch (e) {}
+      const defIds = cat.filter(it => (it.defaultFor || []).includes(boxKey)).map(it => it.id);
+      return new Set(defIds);
+    }
+
+    function setPulseSelectorSourceTab(tabKey) {
+      ACTIVE_PULSE_SOURCE_TAB = tabKey;
+      const tabs = ["TICARI_RAPOR", "MIZAN", "TEKIL", "ALL"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`pulseTabBtn_${t}`);
+        if (!btn) return;
+        const isActive = (t === tabKey);
+        btn.style.border = isActive ? "2px solid #2dd4bf" : "1.5px solid rgba(255,255,255,0.2)";
+        btn.style.background = isActive ? "rgba(45,212,191,0.22)" : "rgba(255,255,255,0.06)";
+      });
+      const grpEl = document.getElementById("pulseAccGroupFilter");
+      if (grpEl) grpEl.value = "ALL";
+      renderPulseAccountCheckboxes();
+    }
+
+    function applyPulseQuickRecipe(recipeKey) {
+      if (recipeKey === "CASH_PLUS_PORTFOY_CEK") {
+        // Banka + Kasa + POS + Portföydeki Müşteri Çekleri (Ticari Modül Raporu)
+        TEMP_SELECTED_PULSE_ACCOUNT_IDS = new Set([
+          "RAPOR:KASA_TL_TOPLAM",
+          "RAPOR:KASA_DOVIZ_TOPLAM",
+          "RAPOR:BANKA_VADESIZ_TL",
+          "RAPOR:BANKA_DOVIZ_MEVDUAT",
+          "RAPOR:BANKA_POS_BLOKE",
+          "RAPOR:CEK_PORTFOY"
+        ]);
+        setPulseSelectorSourceTab("TICARI_RAPOR");
+      } else if (recipeKey === "CASH_PLUS_ALL_CEK") {
+        // Banka + Kasa + POS + Portföydeki & Tahsildeki Tüm Çekler
+        TEMP_SELECTED_PULSE_ACCOUNT_IDS = new Set([
+          "RAPOR:KASA_TL_TOPLAM",
+          "RAPOR:KASA_DOVIZ_TOPLAM",
+          "RAPOR:BANKA_VADESIZ_TL",
+          "RAPOR:BANKA_DOVIZ_MEVDUAT",
+          "RAPOR:BANKA_POS_BLOKE",
+          "RAPOR:CEK_PORTFOY",
+          "RAPOR:CEK_TAHSIL"
+        ]);
+        setPulseSelectorSourceTab("TICARI_RAPOR");
+      } else if (recipeKey === "MIZAN_HAZIR_DEGERLER") {
+        // Mizandan 100 Kasa + 101 Alınan Çekler + 102 Bankalar + 108 Diğer Hazır Değerler
+        TEMP_SELECTED_PULSE_ACCOUNT_IDS = new Set([
+          "MIZAN:100",
+          "MIZAN:101",
+          "MIZAN:102",
+          "MIZAN:108"
+        ]);
+        setPulseSelectorSourceTab("MIZAN");
+      }
+      renderPulseAccountCheckboxes();
+    }
+
+    function openPulseAccountSelectorModal(boxKey, ev) {
+      if (ev) ev.stopPropagation();
+      ACTIVE_EDITING_PULSE_BOX = boxKey;
+      const titles = {
+        CASH: "💵 1. Hazır Nakit Gücümüz İçine Girecek Raporları / Mizan Hesaplarını Seçin",
+        RECEIVABLE: "📥 2. İçerideki Toplam Alacağımız İçine Girecek Raporları / Mizan Hesaplarını Seçin",
+        PAYABLE: "📤 3. Toplam Ödeyeceğimiz Borç İçine Girecek Raporları / Mizan Hesaplarını Seçin"
+      };
+      const titleEl = document.getElementById("pulseSelectorModalTitle");
+      if (titleEl) titleEl.textContent = titles[boxKey] || titles.CASH;
+
+      const cat = buildUniversalSelectableAccountsCatalog();
+      TEMP_SELECTED_PULSE_ACCOUNT_IDS = getSelectedAccountIdsForPulseBox(boxKey, cat);
+
+      document.getElementById("pulseAccSearchInput").value = "";
+      document.getElementById("pulseAccGroupFilter").value = "ALL";
+      setPulseSelectorSourceTab("TICARI_RAPOR");
+      document.getElementById("pulseAccountSelectorModal")?.classList.add("open");
+    }
+
+    function renderPulseAccountCheckboxes() {
+      const cat = buildUniversalSelectableAccountsCatalog();
+      const q = (document.getElementById("pulseAccSearchInput")?.value || "").trim().toLowerCase();
+      const grp = document.getElementById("pulseAccGroupFilter")?.value || "ALL";
+      const mount = document.getElementById("pulseAccountsListMount");
+      if (!mount) return;
+
+      // Toplam ve adet etiketini + seçili kalem rozetlerini güncelle
+      let selCount = 0;
+      let selTotal = 0;
+      const selectedItems = [];
+      cat.forEach(it => {
+        if (TEMP_SELECTED_PULSE_ACCOUNT_IDS.has(it.id)) {
+          selCount++;
+          selTotal += it.amount;
+          selectedItems.push(it);
+        }
+      });
+      const cntEl = document.getElementById("pulseSelCountLabel");
+      const totEl = document.getElementById("pulseSelTotalLabel");
+      const badgeEl = document.getElementById("pulseSelSummaryBadges");
+      if (cntEl) cntEl.textContent = `${selCount} Rapor/Hesap`;
+      if (totEl) totEl.textContent = fmtPara(selTotal, 0);
+      if (badgeEl) {
+        badgeEl.innerHTML = selectedItems.length
+          ? `<strong>Seçili Kalemler:</strong> ${selectedItems.map(s => `<span style="display:inline-block; background:#ccfbf1; color:#115e59; border-radius:5px; padding:1px 6px; margin:1px 2px; font-weight:700;">${s.name.replace('📊 ', '').replace('🏛️ ', '').split(' (')[0]} (${fmtPara(s.amount, 0)})</span>`).join("")}`
+          : `<span style="color:#e11d48; font-weight:700;">⚠️ Henüz hiçbir rapor veya mizan hesabı seçilmedi.</span>`;
+      }
+
+      const filtered = cat.filter(it => {
+        // Arama yazılıysa tüm sekmelerde ara; arama yoksa aktif kaynak sekmesine göre filtrele
+        if (!q && grp === "ALL" && ACTIVE_PULSE_SOURCE_TAB !== "ALL" && it.sourceTab !== ACTIVE_PULSE_SOURCE_TAB) {
+          return false;
+        }
+        if (grp !== "ALL" && it.group !== grp) return false;
+        if (q && !`${it.code} ${it.name} ${it.groupTitle}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grouped = {};
+      filtered.forEach(it => {
+        if (!grouped[it.groupTitle]) grouped[it.groupTitle] = [];
+        grouped[it.groupTitle].push(it);
+      });
+
+      const groupEntries = Object.entries(grouped);
+      if (!groupEntries.length) {
+        mount.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted);">Bu sekmede arama kriterine uygun rapor/hesap bulunamadı. Üstteki <strong>"📋 4. Tüm Kaynakları Birlikte Gör"</strong> sekmesine dokunabilirsiniz.</div>`;
+        return;
+      }
+
+      mount.innerHTML = groupEntries.map(([gTitle, gItems]) => {
+        const gSum = gItems.filter(i => TEMP_SELECTED_PULSE_ACCOUNT_IDS.has(i.id)).reduce((a, b) => a + b.amount, 0);
+        return `
+          <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:9px 11px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px; padding-bottom:5px; border-bottom:1px solid #f1f5f9;">
+              <strong style="font-size:11.8px; color:var(--navy);">${gTitle} (${gItems.length} Kalem)</strong>
+              <span style="font-size:11px; font-weight:800; color:var(--teal);">Bu Gruptan Seçili: ${fmtPara(gSum, 0)}</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(265px, 1fr)); gap:6px;">
+              ${gItems.map(it => {
+                const checked = TEMP_SELECTED_PULSE_ACCOUNT_IDS.has(it.id);
+                const srcBadge = it.sourceTab === "TICARI_RAPOR"
+                  ? `<span style="background:#dbeafe; color:#1e40af; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:800;">📊 Ticari Modül Raporu</span>`
+                  : (it.sourceTab === "MIZAN"
+                    ? `<span style="background:#fef3c7; color:#92400e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:800;">🏛️ Mizan Hesabı</span>`
+                    : `<span style="background:#f1f5f9; color:#475569; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:800;">🔍 Tekil Kart</span>`);
+                return `
+                  <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:${checked ? '#f0fdfa' : '#f8fafc'}; border:1.5px solid ${checked ? '#14b8a6' : '#e2e8f0'}; border-radius:8px; padding:7px 9px; font-size:11px; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                      <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleSinglePulseAccount('${it.id}', this.checked)" />
+                      <div style="min-width:0;">
+                        <div style="font-weight:800; color:var(--navy); line-height:1.3;">${it.name}</div>
+                        <div style="font-size:9.8px; color:var(--text-muted); margin-top:2px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                          ${srcBadge}
+                          <span>Kod: <code>${it.code}</code></span>
+                        </div>
+                      </div>
+                    </div>
+                    <strong style="color:${checked ? '#0f766e' : 'var(--navy)'}; white-space:nowrap; font-size:12px;">${fmtPara(it.amount, 0)}</strong>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSinglePulseAccount(accId, isChecked) {
+      if (isChecked) TEMP_SELECTED_PULSE_ACCOUNT_IDS.add(accId);
+      else TEMP_SELECTED_PULSE_ACCOUNT_IDS.delete(accId);
+      renderPulseAccountCheckboxes();
+    }
+
+    function toggleAllVisiblePulseAccounts(selectAll) {
+      const cat = buildUniversalSelectableAccountsCatalog();
+      const q = (document.getElementById("pulseAccSearchInput")?.value || "").trim().toLowerCase();
+      const grp = document.getElementById("pulseAccGroupFilter")?.value || "ALL";
+      cat.forEach(it => {
+        if (!q && grp === "ALL" && ACTIVE_PULSE_SOURCE_TAB !== "ALL" && it.sourceTab !== ACTIVE_PULSE_SOURCE_TAB) return;
+        if (grp !== "ALL" && it.group !== grp) return;
+        if (q && !`${it.code} ${it.name} ${it.groupTitle}`.toLowerCase().includes(q)) return;
+        if (selectAll) TEMP_SELECTED_PULSE_ACCOUNT_IDS.add(it.id);
+        else TEMP_SELECTED_PULSE_ACCOUNT_IDS.delete(it.id);
+      });
+      renderPulseAccountCheckboxes();
+    }
+
+    function resetCurrentPulseBoxToDefault() {
+      const cat = buildUniversalSelectableAccountsCatalog();
+      TEMP_SELECTED_PULSE_ACCOUNT_IDS = new Set(
+        cat.filter(it => (it.defaultFor || []).includes(ACTIVE_EDITING_PULSE_BOX)).map(it => it.id)
+      );
+      renderPulseAccountCheckboxes();
+    }
+
+    function savePulseAccountSelection() {
+      localStorage.setItem(
+        getPulseBoxStorageKey(ACTIVE_EDITING_PULSE_BOX),
+        JSON.stringify(Array.from(TEMP_SELECTED_PULSE_ACCOUNT_IDS))
+      );
+      closeModal("pulseAccountSelectorModal");
+      renderPersonalDashboardScreen();
+    }
+
+    function openPulseBoxBreakdownDrawer(boxKey) {
+      const universalAccounts = buildUniversalSelectableAccountsCatalog();
+      const selIds = getSelectedAccountIdsForPulseBox(boxKey, universalAccounts);
+      const selItems = universalAccounts.filter(it => selIds.has(it.id));
+      const totalAmt = selItems.reduce((a, b) => a + b.amount, 0);
+
+      const boxTitles = {
+        CASH: "💵 1. Hazır Nakit Gücümüz — Seçili Raporlar & Mizan Hesapları Dökümü",
+        RECEIVABLE: "📥 2. İçerideki Toplam Alacağımız — Seçili Raporlar & Mizan Hesapları Dökümü",
+        PAYABLE: "📤 3. Toplam Ödeyeceğimiz Borç — Seçili Raporlar & Mizan Hesapları Dökümü"
+      };
+
+      const titleEl = document.getElementById("quickDetailDrawerTitle");
+      const subEl = document.getElementById("quickDetailDrawerSubtitle");
+      const kpiMount = document.getElementById("quickDetailDrawerKpiMount");
+      const bodyMount = document.getElementById("quickDetailDrawerTableMount");
+      if (!bodyMount) return;
+
+      if (titleEl) titleEl.textContent = boxTitles[boxKey] || boxTitles.CASH;
+      if (subEl) subEl.textContent = `Seçtiğiniz ${selItems.length} Ticari Modül Raporu / Mizan Hesabının Canlı Toplamı: ${fmtPara(totalAmt, 0)}`;
+
+      if (kpiMount) {
+        kpiMount.innerHTML = `
+          <div style="background:#f0fdfa; border:1px solid #5eead4; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; grid-column:1/-1;">
+            <div>
+              <div style="font-size:11px; color:#0f766e; font-weight:800;">BU KUTUNUN İÇERİĞİNİ İSTEDİĞİNİZ ZAMAN DEĞİŞTİREBİLİRSİNİZ</div>
+              <div style="font-size:18px; font-weight:900; color:var(--navy);">Toplam: ${fmtPara(totalAmt, 0)} (${selItems.length} Seçili Rapor / Mizan Hesabı)</div>
+            </div>
+            <button type="button" class="btn btn-teal" onclick="closeModal('quickDetailDrawerModal'); openPulseAccountSelectorModal('${boxKey}')">⚙️ Ticari Modül Raporu veya Mizan Hesabı Ekle / Çıkar</button>
+          </div>
+        `;
+      }
+
+      bodyMount.innerHTML = `
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>KAYNAK TÜRÜ</th>
+              <th>KODU</th>
+              <th>RAPOR / MİZAN HESABI ADI</th>
+              <th style="text-align:right;">TUTAR (₺)</th>
+              <th style="text-align:right;">PAY (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${selItems.map(it => {
+              const pct = Math.round((it.amount / Math.max(totalAmt, 1)) * 100);
+              const badge = it.sourceTab === "TICARI_RAPOR"
+                ? `<span class="badge badge-teal">📊 Ticari Modül Raporu</span>`
+                : (it.sourceTab === "MIZAN" ? `<span class="badge badge-amber">🏛️ Mizan Hesabı</span>` : `<span class="badge badge-navy">🔍 Tekil Kart</span>`);
+              return `
+                <tr>
+                  <td>${badge}</td>
+                  <td><code>${it.code}</code></td>
+                  <td><strong>${it.name}</strong></td>
+                  <td style="text-align:right; font-weight:900; color:var(--navy);">${fmtPara(it.amount, 0)}</td>
+                  <td style="text-align:right; font-weight:700; color:var(--teal);">%${pct}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+          <tfoot>
+            <tr style="background:#f0fdfa; font-weight:900;">
+              <td colspan="3">SEÇİLİ RAPOR VE MİZAN HESAPLARI GENEL TOPLAMI</td>
+              <td style="text-align:right; color:#0f766e; font-size:14px;">${fmtPara(totalAmt, 0)}</td>
+              <td style="text-align:right;">%100</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      document.getElementById("quickDetailDrawerModal")?.classList.add("open");
+    }
+
     function renderPersonalDashboardScreen() {
       const comp = ZIRVE_COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || ZIRVE_COMPANIES[0];
       const lbl = document.getElementById("dashCompanyLabel");
@@ -5851,7 +6751,6 @@
 
       const totalBanka = Math.round(bankaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0) * pFactor);
       const totalKasa = Math.round(kasaRows.reduce((a, b) => a + Number(b.bakiye || 0), 0) * pFactor);
-      const totalReadyCash = totalBanka + totalKasa;
 
       const aliciRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("120"));
       const saticiRows = cariRows.filter(r => String(r.cari_kod || "").startsWith("320"));
@@ -5861,13 +6760,24 @@
       const totalOverdueAlacak = Math.round(overdueAlacakRows.reduce((a, b) => a + Math.max(0, Number(b.bakiye || 0)), 0) * pFactor);
 
       const musteriCekToplam = Math.round(cekRows.filter(r => !String(r.evrak_turu || "").includes("Verilen") && !String(r.durum || "").includes("Karşılıksız")).reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor);
-      const totalAllReceivables = totalCariAlacak + musteriCekToplam;
 
       const totalCariBorc = Math.round(saticiRows.reduce((a, b) => a + Number(b.alacak_bakiyesi || Math.abs(b.bakiye || 0)), 0) * pFactor);
       const kendiCekToplam = Math.round(cekRows.filter(r => String(r.evrak_turu || "").includes("Verilen") || String(r.durum || "").includes("Kendi")).reduce((a, b) => a + Number(b.tutar || 0), 0) * pFactor);
       const totalKrediBorc = Math.round(krediRows.reduce((a, b) => a + Number(b.toplam_taksit || 0), 0) * pFactor);
-      const totalAllPayables = totalCariBorc + kendiCekToplam + totalKrediBorc;
 
+      // KULLANICININ SEÇTİĞİ HESAPLARA GÖRE 4 ANA KUTU TOPLAMLARINI HESAPLA
+      const universalAccounts = buildUniversalSelectableAccountsCatalog();
+      const cashSelIds = getSelectedAccountIdsForPulseBox("CASH", universalAccounts);
+      const recSelIds = getSelectedAccountIdsForPulseBox("RECEIVABLE", universalAccounts);
+      const paySelIds = getSelectedAccountIdsForPulseBox("PAYABLE", universalAccounts);
+
+      const cashItems = universalAccounts.filter(it => cashSelIds.has(it.id));
+      const recItems = universalAccounts.filter(it => recSelIds.has(it.id));
+      const payItems = universalAccounts.filter(it => paySelIds.has(it.id));
+
+      const totalReadyCash = cashItems.reduce((a, b) => a + b.amount, 0);
+      const totalAllReceivables = recItems.reduce((a, b) => a + b.amount, 0);
+      const totalAllPayables = payItems.reduce((a, b) => a + b.amount, 0);
       const netLiquidity = (totalReadyCash + totalAllReceivables) - totalAllPayables;
 
       if (pulseMount) {
@@ -5883,41 +6793,53 @@
           `;
         } else {
           pulseMount.innerHTML = `
-            <div onclick="openDashboardWidgetFullDetail('wdg-banka-durumu')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
-              <div style="font-size:11px; font-weight:700; color:#99f6e4; text-transform:uppercase;">💵 1. Hazır Nakit Gücümüz</div>
+            <div onclick="openPulseBoxBreakdownDrawer('CASH')" title="Seçili raporların ve mizan hesaplarının dökümünü görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <div style="font-size:11px; font-weight:700; color:#99f6e4; text-transform:uppercase;">💵 1. Hazır Nakit Gücümüz</div>
+                <button type="button" class="btn btn-amber" style="padding:2px 7px; font-size:9.8px; font-weight:800;" onclick="openPulseAccountSelectorModal('CASH', event)" title="Hazır Nakit Gücümüzün İçine Hangi Ticari Modül Raporlarının veya Mizan Hesaplarının Gireceğini Seçin">⚙️ Rapor / Mizan Seç (${cashItems.length})</button>
+              </div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalReadyCash, 0)}</div>
-              <div style="font-size:10.8px; color:#cbd5e1;">Banka: <strong>${fmtPara(totalBanka, 0)}</strong> • Kasa: <strong>${fmtPara(totalKasa, 0)}</strong></div>
+              <div style="font-size:10.5px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dahil: <strong>${cashItems.length} Rapor/Hesap</strong> (${cashItems.slice(0, 2).map(i => i.code).join(", ")}${cashItems.length > 2 ? '...' : ''})</div>
               <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
                 <div style="width:${Math.round((totalBanka / Math.max(totalReadyCash, 1)) * 100)}%; background:#2dd4bf;"></div>
                 <div style="flex:1; background:#fbbf24;"></div>
               </div>
-              <div style="font-size:9.8px; color:#5eead4; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
+              <div style="font-size:9.8px; color:#5eead4; margin-top:4px; font-weight:700;">📊 Seçili Kalemler Dökümü › • ⚙️ Mizan / Rapor Seç</div>
             </div>
-            <div onclick="openDashboardWidgetFullDetail('wdg-cari-alacak')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
-              <div style="font-size:11px; font-weight:700; color:#fde68a; text-transform:uppercase;">📥 2. İçerideki Toplam Alacağımız</div>
+            <div onclick="openPulseBoxBreakdownDrawer('RECEIVABLE')" title="Seçili raporların ve mizan hesaplarının dökümünü görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <div style="font-size:11px; font-weight:700; color:#fde68a; text-transform:uppercase;">📥 2. İçerideki Toplam Alacağımız</div>
+                <button type="button" class="btn btn-amber" style="padding:2px 7px; font-size:9.8px; font-weight:800;" onclick="openPulseAccountSelectorModal('RECEIVABLE', event)" title="Toplam Alacağımızın İçine Hangi Ticari Modül Raporlarının veya Mizan Hesaplarının Gireceğini Seçin">⚙️ Rapor / Mizan Seç (${recItems.length})</button>
+              </div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllReceivables, 0)}</div>
-              <div style="font-size:10.8px; color:#fda4af;">⚠️ <strong>${fmtPara(totalOverdueAlacak, 0)}</strong> Vadesi Geçmiş (${overdueAlacakRows.length} Müşteri)</div>
+              <div style="font-size:10.5px; color:#fda4af;">Dahil: <strong>${recItems.length} Rapor/Hesap</strong> • ⚠️ ${fmtPara(totalOverdueAlacak, 0)} Gecikmiş</div>
               <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
                 <div style="width:${Math.round((totalOverdueAlacak / Math.max(totalAllReceivables, 1)) * 100)}%; background:#fb7185;"></div>
                 <div style="flex:1; background:#38bdf8;"></div>
               </div>
-              <div style="font-size:9.8px; color:#fde68a; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
+              <div style="font-size:9.8px; color:#fde68a; margin-top:4px; font-weight:700;">📊 Seçili Kalemler Dökümü › • ⚙️ Mizan / Rapor Seç</div>
             </div>
-            <div onclick="openDashboardWidgetFullDetail('wdg-cari-borc')" title="Detayını görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
-              <div style="font-size:11px; font-weight:700; color:#fecdd3; text-transform:uppercase;">📤 3. Toplam Ödeyeceğimiz Borç</div>
+            <div onclick="openPulseBoxBreakdownDrawer('PAYABLE')" title="Seçili raporların ve mizan hesaplarının dökümünü görmek için dokunun" style="cursor:pointer; background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <div style="font-size:11px; font-weight:700; color:#fecdd3; text-transform:uppercase;">📤 3. Toplam Ödeyeceğimiz Borç</div>
+                <button type="button" class="btn btn-amber" style="padding:2px 7px; font-size:9.8px; font-weight:800;" onclick="openPulseAccountSelectorModal('PAYABLE', event)" title="Toplam Borcumuzun İçine Hangi Ticari Modül Raporlarının veya Mizan Hesaplarının Gireceğini Seçin">⚙️ Rapor / Mizan Seç (${payItems.length})</button>
+              </div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${fmtPara(totalAllPayables, 0)}</div>
-              <div style="font-size:10.8px; color:#cbd5e1;">Cari: <strong>${fmtPara(totalCariBorc, 0)}</strong> • Çek+Kredi: <strong>${fmtPara(kendiCekToplam + totalKrediBorc, 0)}</strong></div>
+              <div style="font-size:10.5px; color:#cbd5e1;">Dahil: <strong>${payItems.length} Rapor/Hesap</strong> (${payItems.slice(0, 2).map(i => i.code).join(", ")}${payItems.length > 2 ? '...' : ''})</div>
               <div style="margin-top:6px; height:6px; background:rgba(255,255,255,0.15); border-radius:99px; overflow:hidden; display:flex;">
                 <div style="width:${Math.round((totalCariBorc / Math.max(totalAllPayables, 1)) * 100)}%; background:#f59e0b;"></div>
                 <div style="flex:1; background:#a855f7;"></div>
               </div>
-              <div style="font-size:9.8px; color:#fecdd3; margin-top:4px; font-weight:700;">📊 Grafiğe & Detaya Git ›</div>
+              <div style="font-size:9.8px; color:#fecdd3; margin-top:4px; font-weight:700;">📊 Seçili Kalemler Dökümü › • ⚙️ Mizan / Rapor Seç</div>
             </div>
-            <div onclick="openDashboardWidgetFullDetail('wdg-satislar-ozeti')" title="Detayını görmek için dokunun" style="cursor:pointer; background:${netLiquidity >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)'}; border:1.5px solid ${netLiquidity >= 0 ? '#34d399' : '#fb7185'}; border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
-              <div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">⚖️ 4. Net Likidite Farkımız</div>
+            <div onclick="openPulseBoxBreakdownDrawer('CASH')" title="Detayını görmek için dokunun" style="cursor:pointer; background:${netLiquidity >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.25)'}; border:1.5px solid ${netLiquidity >= 0 ? '#34d399' : '#fb7185'}; border-radius:12px; padding:12px 14px; transition:transform 0.15s;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">⚖️ 4. Net Likidite Farkımız</div>
+                <button type="button" class="btn btn-outline" style="padding:2px 7px; font-size:9.5px; color:#fff; border-color:rgba(255,255,255,0.35);" onclick="openPulseAccountSelectorModal('CASH', event)">⚙️ Formül</button>
+              </div>
               <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">${netLiquidity >= 0 ? '+' : ''}${fmtPara(netLiquidity, 0)}</div>
-              <div style="font-size:10.8px; color:#ecfdf5;">${netLiquidity >= 0 ? '✅ Nakit + Alacaklar Borçları Fazlasıyla Karşılıyor' : '⚠️ Borç Yükü Nakit + Alacaklardan Yüksek'}</div>
-              <div style="font-size:9.8px; color:#a7f3d0; margin-top:8px; font-weight:700;">📊 Satış & Karlılık Detayını Aç ›</div>
+              <div style="font-size:10.5px; color:#ecfdf5;">(${cashItems.length} Nakit + ${recItems.length} Alacak) - ${payItems.length} Borç Kalemi</div>
+              <div style="font-size:9.8px; color:#a7f3d0; margin-top:8px; font-weight:700;">📊 Hesaplama Detayını Aç ›</div>
             </div>
           `;
         }

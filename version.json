@@ -1,6 +1,7 @@
 {
-  "name": "Zirve Finansman Mobil Raporlama & Analiz",
-  "version": "13.5.0",
-  "build": 1350,
-  "released_at": "2026-11-28T23:55:00Z"
+  "version": "14.2.0",
+  "build": 1420,
+  "released_at": "2026-11-29T00:30:00Z",
+  "mandatory": true,
+  "changelog": "v14.2.0: 4 Ana Patron Kutusuna (Hazır Nakit Gücümüz, Toplam Alacağımız, Toplam Borcumuz, Net Likidite) hem Ticari Modül Raporlarından (Örn: Portföydeki Çekler Raporu, Tahsildeki Çekler, POS Bloke, Vadesiz Banka, Nakit Kasa) hem de Genel Muhasebe Mizan Hesap Planından (100, 101, 101.01, 102, 103, 108, 120, 153, 300, 320, 335, 360, 361) veya Tekil Kartlardan istediğiniz tüm hesapları seçip dahil etme özelliği eklendi."
 }
