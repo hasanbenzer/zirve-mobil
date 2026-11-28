@@ -1538,67 +1538,164 @@
     </div>
   </div>
 
-  <!-- MODAL 6: HIZLI RAPOR DETAY, GÖRSEL GRAFİK & ARAMA ÇEKMECESİ (SAYFA KAYDIRMADAN ANINDA AÇILAN DRAWER) -->
+  <!-- MODAL 6: HIZLI RAPOR DETAY, GÖRSEL GRAFİK & ARAMA ÇEKMECESİ (SAYFA KAYDIRMADAN ANINDA AÇILAN DRAWER + İÇERİK DEĞİŞTİRME ÇUBUĞU) -->
   <div class="modal-backdrop" id="patronQuickDetailDrawerModal" onclick="if(event.target===this) closeModal('patronQuickDetailDrawerModal')">
-    <div class="modal-sheet" style="max-width:960px; max-height:92vh; padding:16px;">
+    <div class="modal-sheet" style="max-width:980px; max-height:92vh; padding:16px;">
       <div class="modal-header">
         <div>
-          <span class="badge badge-teal">⚡ Hızlı Kokpit Detay & Grafik Penceresi</span>
+          <span class="badge badge-teal">⚡ Hızlı Kokpit Detay, Grafik & Anında İçerik Değiştirme</span>
           <div class="modal-title" id="patronDrawerTitle" style="margin-top:3px;">📊 Rapor Detayı</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
-          <button class="btn btn-teal" id="patronDrawerEditBtn" style="padding:5px 10px; font-size:11px;">🎙️ / 💬 Bu Raporu Konuşarak Değiştir →</button>
+          <button class="btn btn-amber" id="patronDrawerFullConfigBtn" style="padding:5px 10px; font-size:11px;">⚙️ Kart İçeriğini & Sütunları Seç</button>
           <button class="close-btn" onclick="closeModal('patronQuickDetailDrawerModal')">✕</button>
         </div>
       </div>
+
+      <!-- HIZLI DETAY İÇİNDE TEK DOKUNUŞLA KART İÇERİĞİNİ DEĞİŞTİRME ÇUBUĞU -->
+      <div style="background:linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%); border:1.5px solid #5eead4; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:11.8px; font-weight:900; color:var(--navy); margin-bottom:6px;">
+          ✏️ Bu Kartın İçeriğini Hemen Burada Değiştirin (Yazın, Konuşun veya Hızlı Tuşa Dokunun — Ana Kartınız Anında Güncellenir):
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
+          <input type="text" class="form-input" id="drawerInlineModifyInput" style="flex:1; min-width:220px; font-size:12.2px; font-weight:600; background:#fff;" placeholder="Örn: Yanına telefonlarını ekle / Sadece 100 bin üstünü göster / Ankara müşterilerini getir..." onkeydown="if(event.key==='Enter') applyDrawerInlineModification()" />
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:5px 10px; font-size:11px; font-weight:800;" onclick="startVoiceForDrawerModify()">🎙️ Sesle Söyle</button>
+          <button type="button" class="btn btn-teal" style="padding:5px 12px; font-size:11.5px;" onclick="applyDrawerInlineModification()">⚡ Kartı Güncelle</button>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('Yanına telefonlarını ve şehri de ekle')">➕ Telefon & Şehir Ekle</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('Bir de sadece vadesi geçenleri getir')">🚨 Sadece Vadesi Geçenler</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('100 binin altında olanları çıkar')">💰 Sadece 100.000 TL Üstü</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('İlk 5 kaydı getir')">🔢 İlk 5 Kayıt</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('Küçükten büyüğe sırala')">⇅ Küçükten Büyüğe Sırala</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('Büyükten küçüğe sırala')">⇅ Büyükten Küçüğe Sırala</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:3px 8px; font-size:10.3px;" onclick="quickModifyActiveDrawerCard('Bu raporu aylık olarak da göster')">📅 Aylık Dağılım Ekle</button>
+        </div>
+      </div>
+
       <div id="patronDrawerTableMount"></div>
     </div>
   </div>
 
-  <!-- MODAL 7: KART DÜZENLEME (BAŞLIK, GRAFİK TÜRÜ, GENİŞLİK VE GÖSTERGELER) -->
+  <!-- MODAL 7: PATRON İÇİN EN KOLAY KART İÇERİĞİ DEĞİŞTİRME PENCERESİ (KONUŞARAK / HAZIR ŞABLONLA / SÜTUN SEÇEREK) -->
   <div class="modal-backdrop" id="editWidgetConfigModal" onclick="if(event.target===this) closeModal('editWidgetConfigModal')">
-    <div class="modal-sheet" style="max-width:540px;">
+    <div class="modal-sheet" style="max-width:720px; max-height:92vh;">
       <div class="modal-header">
-        <div class="modal-title">⚙️ Özet Kartı & Grafik Görünümünü Özelleştir</div>
+        <div>
+          <span class="badge badge-amber">👔 3 Saniyelik Patron Kart Editörü</span>
+          <div class="modal-title" style="margin-top:2px;">✏️ Ana Ekran Kartının İçeriğini Değiştir</div>
+        </div>
         <button class="close-btn" onclick="closeModal('editWidgetConfigModal')">✕</button>
       </div>
       <input type="hidden" id="editWidgetIdInput" />
+
+      <!-- YÖNTEM 1: EN KOLAY YOL — NE GÖRMEK İSTEDİĞİNİ YAZ VEYA SÖYLE -->
+      <div style="background:linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%); border:2px solid var(--teal); border-radius:11px; padding:11px 13px; margin-bottom:11px;">
+        <div style="font-size:12.5px; font-weight:900; color:var(--navy); margin-bottom:4px;">
+          1️⃣ En Kolay Yol: Bu Kartta Ne Görmek İstiyorsunuz? (Yazın veya Mikrofona Söyleyin)
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:7px;">
+          Örn: <em>"Bursa'daki borçlu müşterileri telefonlarıyla göster"</em> veya <em>"En çok kazandıran 10 ürünü göster"</em> yazıp <strong>"⚡ İçeriği Dönüştür"</strong> butonuna basın:
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" class="form-input" id="editWidgetNlPromptInput" style="flex:1; min-width:210px; font-weight:700; font-size:12.5px;" placeholder="Bu kart neyi göstersin? İstediğiniz gibi yazın..." onkeydown="if(event.key==='Enter') applyNlPromptToEditedWidget()" />
+          <button type="button" class="btn btn-outline" style="font-weight:800;" onclick="startVoiceForEditWidgetModal()">🎙️ Sesle Söyle</button>
+          <button type="button" class="btn btn-teal" onclick="applyNlPromptToEditedWidget()">⚡ İçeriği Dönüştür</button>
+        </div>
+      </div>
+
+      <!-- YÖNTEM 2: TEK DOKUNUŞLA HAZIR PATRON KONUSU SEÇ (12 HAZIR ŞABLON) -->
+      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:11px; padding:10px 12px; margin-bottom:11px;">
+        <div style="font-size:12px; font-weight:900; color:#92400e; margin-bottom:6px;">
+          2️⃣ Veya Tek Dokunuşla Hazır Bir Patron Konusu Seçin (Dokunduğunuz Anda Kartın İçeriği Değişir):
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Cari Alacaklar & Gecikenler', 'Bize borcu olan müşterileri telefon numarası, gecikme günü ve kalan riskleriyle göster')">💰 Müşteri Alacakları</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('30 Günü Geçen Kritik Alacaklar', 'Vadesi 30 günden fazla gecikmiş alacaklarımızı telefon numarasıyla göster')">🚨 30+ Gün Geciken Alacaklar</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Tedarikçi Borçlarımız (320)', 'Tedarikçilere olan borçlarımızı (320 satıcılar) vade tarihine göre listele')">🏭 Tedarikçi Borçlarımız</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Banka Mevduat Durumu', 'Hangi bankada ne kadar mevduat paramız var, IBAN ve döviz cinsiyle göster')">🏦 Banka Mevduatlarımız</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Nakit Kasa Durumu', 'Kasa bakiyelerimizi, giren tahsilat ve çıkan tediye toplamlarıyla göster')">💵 Nakit Kasa Durumu</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Müşteri Çek & Senet Portföyü', 'Bankada tahsilde olan müşteri çeklerimizi vade tarihine göre ve kalan günleriyle listele')">🧾 Müşteri Çekleri</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Ödenecek Kendi Çeklerimiz', 'Kendi verdiğimiz firma çeklerimizi ve ödeme vadelerini göster')">📤 Ödenecek Firma Çeklerimiz</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Banka Kredi Borç & Taksitleri', 'Banka bazında kalan kredi borçlarımızı, anapara, faiz ve taksit tutarlarını göster')">💳 Banka Kredilerimiz</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Satış Faturaları & KDV Özeti', 'Satış faturalarımızı, KDV matrahını ve hesaplanan KDV tutarlarını göster')">📈 Satışlar Özeti</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('En Çok Kazandıran Ürünler', 'En çok kazandıran mal ve ürünlerin satış cirosu, brüt kar ve kar marjı listesi')">📦 En Çok Kazandıran Ürünler</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Kritik Biten Stoklar', 'Kritik stok seviyesinin altına düşen ürünleri, mevcut miktarlarını ve eksik sipariş maliyetlerini getir')">⚠️ Bitmek Üzere Olan Stoklar</button>
+          <button type="button" class="btn btn-outline" style="background:#fff; padding:4px 9px; font-size:10.8px;" onclick="applyPresetTopicToEditedWidget('Çapraz Toplam Müşteri Riski', 'Müşterilerin açık cari bakiyesini, tahsildeki çeklerini, kasadaki çeklerini ve bekleyen siparişlerini çapraz birleştirerek göster')">⚖️ Çapraz Müşteri Riski</button>
+        </div>
+      </div>
+
+      <!-- YÖNTEM 3: KART BAŞLIĞI, VERİ TABLOSU, GRAFİK TİPİ VE SÜTUNLARI SEÇ -->
       <div class="form-grid-2">
         <div>
           <label class="form-label">Kart Başlığı</label>
           <input type="text" class="form-input" id="editWidgetTitleInput" />
         </div>
         <div>
-          <label class="form-label">Alt Başlık / Açıklama</label>
-          <input type="text" class="form-input" id="editWidgetSubtitleInput" />
+          <label class="form-label">Veri Modülü (Tablosu)</label>
+          <select class="form-select" id="editWidgetTableKeySelect" onchange="onEditWidgetTableKeyChanged()">
+            <option value="CARI_CARIHAR">Cari Hesaplar (Müşteri Alacak & Tedarikçi Borç)</option>
+            <option value="CAPRAZ_MASTER">Çapraz Birleşik Risk (Cari + Çek + Sipariş)</option>
+            <option value="BANKA_BANKAHAR">Banka Hesapları & POS Mevduat</option>
+            <option value="KASA_KASAHAR">Nakit Kasa & Döviz Kasası</option>
+            <option value="CEKSENET">Çek ve Senet Portföyü</option>
+            <option value="BANKAKREDI">Banka Kredileri & Taksitler</option>
+            <option value="FATURA_FATURAHAR">Satış & Alış Faturaları</option>
+            <option value="STOK_STOKHAR">Stok Envanter & Ürün Karlılık</option>
+            <option value="SIPARIS_IRSALIYE">Siparişler & Açık İrsaliyeler</option>
+            <option value="YEVMIYE_MIZAN">Mizan, Bilanço & Gelir Tablosu</option>
+            <option value="PERSONEL_BORDRO">Personel Maaş & Bordro</option>
+            <option value="DEMIRBAS_URETIM">Demirbaş & Masraf Merkezi</option>
+          </select>
         </div>
       </div>
-      <div class="form-grid-2">
+
+      <div class="form-grid-3" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:10px;">
         <div>
           <label class="form-label">Kart İçi Grafik Türü</label>
           <select class="form-select" id="editWidgetChartTypeSelect">
-            <option value="BAR">📊 Yatay Çubuk Grafik (İlk 4 Kayıt)</option>
-            <option value="DONUT">🍩 Halkasal (Donut) Pay Grafiği</option>
-            <option value="NONE">🔢 Sadece Büyük Rakamlar (Grafiksiz)</option>
+            <option value="BAR">📊 Yatay Çubuk Grafik</option>
+            <option value="DONUT">🍩 Halkasal (Donut) Grafik</option>
+            <option value="NONE">🔢 Sadece Büyük Rakamlar</option>
           </select>
         </div>
         <div>
-          <label class="form-label">Kart Genişliği (Boyutu)</label>
+          <label class="form-label">Kart Genişliği</label>
           <select class="form-select" id="editWidgetSpanSelect">
             <option value="NORMAL">▫ Normal Boyut (Yan Yana)</option>
-            <option value="FULL">↔️ Tam Genişlik (Büyük Vitrin Kartı)</option>
+            <option value="FULL">↔️ Tam Genişlik (Vitrin Kartı)</option>
           </select>
         </div>
+        <div>
+          <label class="form-label">Alt Açıklama</label>
+          <input type="text" class="form-input" id="editWidgetSubtitleInput" />
+        </div>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-        <button class="btn btn-outline" onclick="closeModal('editWidgetConfigModal')">İptal</button>
-        <button class="btn btn-teal" onclick="saveEditedWidgetConfig()">💾 Kart Ayarlarını Kaydet</button>
+
+      <!-- KARTTA GÖSTERİLECEK 4 ÖZET RAKAM SEÇİCİSİ -->
+      <div style="margin-bottom:10px;">
+        <label class="form-label">📊 Kartın Üstünde Gösterilecek Özet Rakamlar (İlk Seçilen Büyük Ana Rakam Olur):</label>
+        <div id="editWidgetMetricsCheckboxesMount" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:5px; margin-top:4px;"></div>
+      </div>
+
+      <!-- DETAY TABLOSUNDA GÖSTERİLECEK SÜTUNLAR SEÇİCİSİ -->
+      <div style="margin-bottom:12px;">
+        <label class="form-label">📋 Karta Tıklanınca Açılan Detay Tablosundaki Sütunlar (İstediğiniz Sütunu İşaretleyin):</label>
+        <div id="editWidgetColumnsCheckboxesMount" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; max-height:115px; overflow-y:auto; padding:6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:11px; color:var(--text-muted);">💡 Kaydettiğinizde ana ekrandaki kartınız anında güncellenir.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeModal('editWidgetConfigModal')">Vazgeç</button>
+          <button class="btn btn-teal" onclick="saveEditedWidgetConfig()">💾 Kart İçeriğini Güncelle</button>
+        </div>
       </div>
     </div>
   </div>
   <script>
-    const APP_VERSION = "12.0.0";
-    const APP_BUILD = 1200;
+    const APP_VERSION = "12.5.0";
+    const APP_BUILD = 1250;
     let PATRON_PERIOD_FILTER = "YEAR"; // TODAY | WEEK | MONTH | Q1 | YEAR
     let PATRON_PRESET_MODE = "ALL"; // ALL | CASH | SALES
     let PATRON_ALARM_DAYS = 30;
@@ -5464,16 +5561,131 @@
       renderPersonalDashboardScreen();
     }
 
+    let EDITING_WIDGET_TEMP_DEF = null;
+
     function openEditWidgetConfigModal(widgetId) {
       const widgets = loadPersonalDashboardWidgets();
       const w = widgets.find(x => x.id === widgetId);
       if (!w) return;
+      EDITING_WIDGET_TEMP_DEF = JSON.parse(JSON.stringify(w.definition || {
+        targetCatalogKey: "CARI_CARIHAR",
+        selectedCols: ["cari_kod", "unvan", "bakiye"],
+        uiFilters: [],
+        groupByKey: "NONE",
+        layoutMode: "DETAIL_LIST",
+        sortMode: "PRIMARY_DESC",
+        topN: 50
+      }));
       document.getElementById("editWidgetIdInput").value = w.id;
       document.getElementById("editWidgetTitleInput").value = w.title || "";
       document.getElementById("editWidgetSubtitleInput").value = w.subtitle || "";
+      document.getElementById("editWidgetNlPromptInput").value = w.prompt || "";
+      document.getElementById("editWidgetTableKeySelect").value = EDITING_WIDGET_TEMP_DEF.targetCatalogKey || "CARI_CARIHAR";
       document.getElementById("editWidgetChartTypeSelect").value = w.chartType || "BAR";
       document.getElementById("editWidgetSpanSelect").value = w.spanMode || "NORMAL";
+
+      renderEditWidgetMetricsAndColumnsUI(EDITING_WIDGET_TEMP_DEF.targetCatalogKey, w.metricDefs || [], EDITING_WIDGET_TEMP_DEF.selectedCols || []);
       document.getElementById("editWidgetConfigModal").classList.add("open");
+    }
+
+    function renderEditWidgetMetricsAndColumnsUI(tblKey, currentMetricDefs = [], currentSelectedCols = []) {
+      const allMetrics = [
+        { key: "total_receivable", label: "Toplam Alacak (120)", type: "PARA" },
+        { key: "overdue_receivable", label: "Vadesi Geçmiş Alacak", type: "PARA" },
+        { key: "due_today", label: "Yaklaşan / Bugün Tahsilat", type: "PARA" },
+        { key: "total_payable", label: "Toplam Tedarikçi Borcu (320)", type: "PARA" },
+        { key: "overdue_payable", label: "Vadesi Geçmiş Borç", type: "PARA" },
+        { key: "upcoming_payment", label: "Yaklaşan Ödeme", type: "PARA" },
+        { key: "primary_sum", label: "Genel Toplam Tutar / Bakiye", type: "PARA" },
+        { key: "max_val", label: "En Yüksek Kayıt Tutarı", type: "PARA" },
+        { key: "avg_val", label: "Ortalama Kayıt Tutarı", type: "PARA" },
+        { key: "inflow_sum", label: "Toplam Giriş / Yatırılan", type: "PARA" },
+        { key: "prev_period_est", label: "Önceki Dönem Tutar", type: "PARA" },
+        { key: "change_pct", label: "Önceki Döneme Göre Değişim %", type: "ORAN" },
+        { key: "kdv_sum", label: "KDV Toplamı", type: "PARA" },
+        { key: "portfolio_cek", label: "Portföy / Tahsildeki Çek", type: "PARA" },
+        { key: "payable_cek", label: "Ödenecek Firma Çekimiz", type: "PARA" },
+        { key: "approaching_cek", label: "Vadesi Yaklaşan Çek (≤30 Gün)", type: "PARA" },
+        { key: "top_entity", label: "En Yüksek Cari / Banka / Ürün Adı", type: "METIN" },
+        { key: "row_count", label: "Toplam Kayıt / Cari Sayısı", type: "SAYI" }
+      ];
+
+      const activeMetricKeys = currentMetricDefs.length
+        ? currentMetricDefs.map(m => m.key)
+        : getSuggestedMetricsForCatalogTable(tblKey).slice(0, 4).map(m => m.key);
+
+      const mMount = document.getElementById("editWidgetMetricsCheckboxesMount");
+      if (mMount) {
+        mMount.innerHTML = allMetrics.map(m => {
+          const checked = activeMetricKeys.includes(m.key);
+          return `
+            <label style="display:flex; align-items:center; gap:6px; background:${checked ? '#f0fdfa' : '#fff'}; border:1px solid ${checked ? '#14b8a6' : '#cbd5e1'}; border-radius:7px; padding:5px 8px; font-size:10.8px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" class="edit-wdg-metric-cb" data-key="${m.key}" data-label="${m.label}" data-type="${m.type}" ${checked ? "checked" : ""} />
+              <span>${m.label}</span>
+            </label>
+          `;
+        }).join("");
+      }
+
+      const tbl = SQL_TABLES_CATALOG[tblKey] || SQL_TABLES_CATALOG.CARI_CARIHAR;
+      const cMount = document.getElementById("editWidgetColumnsCheckboxesMount");
+      if (cMount) {
+        cMount.innerHTML = (tbl.fields || []).map(f => {
+          const checked = currentSelectedCols.includes(f.key);
+          return `
+            <label style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:4px 8px; font-size:10.8px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" class="edit-wdg-col-cb" data-col="${f.key}" ${checked ? "checked" : ""} />
+              <span>${f.label}</span>
+            </label>
+          `;
+        }).join("");
+      }
+    }
+
+    function onEditWidgetTableKeyChanged() {
+      const newTblKey = document.getElementById("editWidgetTableKeySelect").value;
+      const meta = NL_SCHEMA_METADATA[newTblKey] || NL_SCHEMA_METADATA.CARI_CARIHAR;
+      const suggestedMetrics = getSuggestedMetricsForCatalogTable(newTblKey).slice(0, 4);
+      if (EDITING_WIDGET_TEMP_DEF) {
+        EDITING_WIDGET_TEMP_DEF.targetCatalogKey = newTblKey;
+        EDITING_WIDGET_TEMP_DEF.selectedCols = [...meta.defaultCols];
+        EDITING_WIDGET_TEMP_DEF.uiFilters = [];
+      }
+      renderEditWidgetMetricsAndColumnsUI(newTblKey, suggestedMetrics, meta.defaultCols);
+    }
+
+    function applyNlPromptToEditedWidget() {
+      const promptText = (document.getElementById("editWidgetNlPromptInput")?.value || "").trim();
+      if (!promptText) return;
+      const parsed = analyzeNaturalLanguagePromptJS(promptText, null);
+      if (!parsed.success) {
+        alert(parsed.error);
+        return;
+      }
+      EDITING_WIDGET_TEMP_DEF = {
+        targetCatalogKey: parsed.targetCatalogKey,
+        selectedCols: parsed.selectedCols,
+        uiFilters: parsed.uiFilters,
+        groupByKey: parsed.groupByKey,
+        layoutMode: parsed.layoutMode,
+        sortMode: parsed.sortMode,
+        topN: parsed.topN
+      };
+      document.getElementById("editWidgetTableKeySelect").value = parsed.targetCatalogKey;
+      document.getElementById("editWidgetSubtitleInput").value = `${parsed.tablesUsed.join("+")} • ${parsed.selectedCols.length} Sütun • TOP ${parsed.topN}`;
+      const suggestedMetrics = getSuggestedMetricsForCatalogTable(parsed.targetCatalogKey).slice(0, 4);
+      renderEditWidgetMetricsAndColumnsUI(parsed.targetCatalogKey, suggestedMetrics, parsed.selectedCols);
+      saveEditedWidgetConfig();
+    }
+
+    function applyPresetTopicToEditedWidget(presetTitle, presetPrompt) {
+      document.getElementById("editWidgetTitleInput").value = presetTitle;
+      document.getElementById("editWidgetNlPromptInput").value = presetPrompt;
+      applyNlPromptToEditedWidget();
+    }
+
+    function startVoiceForEditWidgetModal() {
+      startVoiceCommand("editWidgetNlPromptInput", false);
     }
 
     function saveEditedWidgetConfig() {
@@ -5481,14 +5693,97 @@
       const widgets = loadPersonalDashboardWidgets();
       const w = widgets.find(x => x.id === wId);
       if (!w) return;
+
+      const tblKey = document.getElementById("editWidgetTableKeySelect").value || "CARI_CARIHAR";
+      const chosenCols = [];
+      document.querySelectorAll(".edit-wdg-col-cb").forEach(cb => {
+        if (cb.checked) chosenCols.push(cb.getAttribute("data-col"));
+      });
+      const chosenMetrics = [];
+      document.querySelectorAll(".edit-wdg-metric-cb").forEach(cb => {
+        if (cb.checked) {
+          chosenMetrics.push({
+            key: cb.getAttribute("data-key"),
+            label: cb.getAttribute("data-label"),
+            type: cb.getAttribute("data-type")
+          });
+        }
+      });
+
       w.title = (document.getElementById("editWidgetTitleInput").value || w.title).trim();
       w.subtitle = (document.getElementById("editWidgetSubtitleInput").value || "").trim();
+      w.prompt = (document.getElementById("editWidgetNlPromptInput").value || w.prompt || w.title).trim();
       w.chartType = document.getElementById("editWidgetChartTypeSelect").value;
       w.spanMode = document.getElementById("editWidgetSpanSelect").value;
+      w.definition = EDITING_WIDGET_TEMP_DEF || w.definition || {};
+      w.definition.targetCatalogKey = tblKey;
+      w.definition.selectedCols = chosenCols.length ? chosenCols : (NL_SCHEMA_METADATA[tblKey]?.defaultCols || ["cari_kod", "unvan", "bakiye"]);
+      if (chosenMetrics.length) w.metricDefs = chosenMetrics.slice(0, 4);
       w.updatedAt = new Date().toLocaleTimeString("tr-TR");
+
       savePersonalDashboardWidgets(widgets);
       closeModal("editWidgetConfigModal");
       renderPersonalDashboardScreen();
+    }
+
+    // HIZLI DETAY PENCERESİ (DRAWER) İÇİNDEN TEK TUŞLA KART İÇERİĞİNİ DEĞİŞTİRME
+    function applyDrawerInlineModification() {
+      const cmd = (document.getElementById("drawerInlineModifyInput")?.value || "").trim();
+      if (!cmd) return;
+      quickModifyActiveDrawerCard(cmd);
+      document.getElementById("drawerInlineModifyInput").value = "";
+    }
+
+    function quickModifyActiveDrawerCard(cmdText) {
+      if (!ACTIVE_DASHBOARD_DETAIL_ID) return;
+      const widgets = loadPersonalDashboardWidgets();
+      const w = widgets.find(x => x.id === ACTIVE_DASHBOARD_DETAIL_ID);
+      if (!w) return;
+
+      const prevCtx = {
+        targetCatalogKey: w.definition?.targetCatalogKey || "CARI_CARIHAR",
+        tablesUsed: NL_SCHEMA_METADATA[w.definition?.targetCatalogKey || "CARI_CARIHAR"]?.realTables || ["CARI"],
+        joinRel: NL_SCHEMA_METADATA[w.definition?.targetCatalogKey || "CARI_CARIHAR"]?.joinRel || "",
+        selectedCols: [...(w.definition?.selectedCols || ["cari_kod", "unvan", "bakiye"])],
+        uiFilters: JSON.parse(JSON.stringify(w.definition?.uiFilters || [])),
+        groupByKey: w.definition?.groupByKey || "NONE",
+        layoutMode: w.definition?.layoutMode || "DETAIL_LIST",
+        sortMode: w.definition?.sortMode || "PRIMARY_DESC",
+        topN: w.definition?.topN || 50
+      };
+
+      const norm = normalizeTurkishPromptJS(cmdText);
+      let updated;
+      if (isFollowupCommandJS(norm.normalized, prevCtx)) {
+        updated = applyFollowupRefinementJS(cmdText, norm.normalized, prevCtx);
+      } else {
+        const fresh = analyzeNaturalLanguagePromptJS(cmdText, prevCtx);
+        if (!fresh.success) {
+          alert(fresh.error);
+          return;
+        }
+        updated = fresh;
+      }
+
+      w.definition = {
+        targetCatalogKey: updated.targetCatalogKey,
+        selectedCols: updated.selectedCols,
+        uiFilters: updated.uiFilters || [],
+        groupByKey: updated.groupByKey || "NONE",
+        layoutMode: updated.layoutMode || "DETAIL_LIST",
+        sortMode: updated.sortMode || "PRIMARY_DESC",
+        topN: updated.topN || 50
+      };
+      w.subtitle = `${(updated.followupChanges || [cmdText]).join(" • ")}`;
+      w.prompt = cmdText;
+      w.updatedAt = new Date().toLocaleTimeString("tr-TR");
+      savePersonalDashboardWidgets(widgets);
+
+      openDashboardWidgetFullDetail(w.id);
+    }
+
+    function startVoiceForDrawerModify() {
+      startVoiceCommand("drawerInlineModifyInput", false);
     }
 
     function getPatronPeriodFactor() {
@@ -5834,9 +6129,9 @@
                 <div style="font-size:11px; color:var(--text-muted); margin-top:1px;">${w.subtitle || ''}</div>
               </div>
               <div style="display:flex; gap:3px; flex-shrink:0;" onclick="event.stopPropagation();">
+                <button class="btn btn-amber" style="padding:2px 7px; font-size:10px; font-weight:800;" onclick="openEditWidgetConfigModal('${w.id}')" title="Bu Kartın İçeriğini, Konusunu, Sütunlarını ve Grafiğini Değiştir">✏️ İçeriği Değiştir</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="cycleWidgetChartType('${w.id}')" title="Grafik Türünü Değiştir (Çubuk / Halka / Sadece Rakam)">${chartIconLabel}</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="toggleWidgetFullWidth('${w.id}')" title="Kart Genişliğini Büyüt / Küçült">↔️</button>
-                <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="openEditWidgetConfigModal('${w.id}')" title="Kart Başlığını ve Grafik Ayarını Düzenle">⚙️</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, -1)" title="Sırasını Değiştir">◀</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px;" onclick="moveDashboardWidget(${idx}, 1)" title="Sırasını Değiştir">▶</button>
                 <button class="btn btn-outline" style="padding:2px 6px; font-size:10px; color:var(--rose);" onclick="removeDashboardWidget('${w.id}')" title="Kartı Kaldır">✕</button>
@@ -5886,11 +6181,11 @@
         computed.cfg.showChart = true;
         const titleEl = document.getElementById("patronDrawerTitle");
         if (titleEl) titleEl.textContent = `${w.title} — Tam Detay Tablosu, Grafik & Hızlı Arama`;
-        const editBtn = document.getElementById("patronDrawerEditBtn");
-        if (editBtn) {
-          editBtn.onclick = () => {
+        const fullCfgBtn = document.getElementById("patronDrawerFullConfigBtn");
+        if (fullCfgBtn) {
+          fullCfgBtn.onclick = () => {
             closeModal("patronQuickDetailDrawerModal");
-            openWidgetInConversationalEditor(w.id);
+            openEditWidgetConfigModal(w.id);
           };
         }
         renderUniversalTable("patronDrawerTableMount", computed.cfg);
